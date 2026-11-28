@@ -8991,3 +8991,23 @@ Nur die Bilder in `assets/forscher/hoehenmesser/haengen/` sind neu, am Code aend
 **So wurde es angeschaut.** Verify PASS. Flugansicht bei Flugkraft 50 und 100: zehn und zwanzig eisblaue Laempchen, vor dem blauen Himmel gut zu unterscheiden. Nicht angeschaut: in Bewegung.
 
 **Frage.** Warum wird das graue Gehaeuse nicht blau, obwohl die Regel auf jeden Bildpunkt des Hoehenmessers angewendet wird?
+
+### Nachtrag: Hoehenmesser auch am Boden (stehen, warten, Aufprall, Knien) (28.11.2026)
+
+Am Boden ist die Flugkraft immer 0, der Hoehenmesser ist dort also immer leer. Darum ist er hier kein eigener Knoten, sondern fest ins Koerperbild gemalt: sechs neue Bilder neben den alten, mit `-hoehenmesser` im Namen:
+
+- `assets/forscher/stehen/stehen-koerper-1-hoehenmesser.png`, `stehen-koerper-2-...`, `warten-koerper-1-...`, `warten-koerper-2-...`
+- `assets/forscher/aufstehen/aufprall-hoehenmesser.png`, `kniend-hoehenmesser.png`
+
+**`szenen/spiel.tscn`.** Nur sechs `ext_resource`-Zeilen zeigen auf die neuen Dateien, zum Beispiel
+
+```
+[ext_resource type="Texture2D" path="res://assets/forscher/stehen/stehen-koerper-1-hoehenmesser.png" id="st_koerper1"]
+```
+Die `id` bleibt gleich. Die Animationen `stehen`, `warten` (Knoten `Figur/Koerper`) und `aufstehen` (Knoten `Aufstehen`) nehmen ihre Bilder ueber diese id, darum muss dort nichts geaendert werden. Die alten Bilder ohne Hoehenmesser bleiben liegen.
+
+Lage: Bei stehen 2, warten 1 und warten 2 so, wie du sie in Krita gesetzt hast. Bei stehen 1 (Arm unten), Aufprall und Knien habe ich deine haengende Fassung an den Unterarm gelegt, mit der Hand-Seite am Aermelende und gedreht wie der Arm. Die Groesse ist 0,84 deiner haengenden Fassung (wie bei stehen 2), bei Aufprall und Knien 0,94, weil das Spiel diese Bilder kleiner zeigt (0,836 statt 0,935). Werkzeug: `tools/hoehenmesser-bau/boden.py`.
+
+**So wurde es angeschaut.** Verify PASS. Probe: Totale am Start, jedes Bild von stehen und warten einzeln, dann Aufstehen mit Aufprall und Knien: in allen sechs sitzt der leere Hoehenmesser am Unterarm. Nicht angeschaut: die sechs Fallen-Bilder (in der Luft, dort ist kein Hoehenmesser), und ob dir die Lage bei stehen 1, Aufprall und Knien gefaellt.
+
+**Frage.** Warum genuegt es, nur die `ext_resource`-Zeilen zu aendern, und die Animationen selbst bleiben unberuehrt?
