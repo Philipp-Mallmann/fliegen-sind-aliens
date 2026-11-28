@@ -9358,3 +9358,17 @@ Gemessen wird mit `UV * groesse`: UV geht ueber das Bild von 0 bis 1, `groesse` 
 Angeschaut: Schnellcheck PASS (`ende.gd`, `titel.gd`), Verify PASS. Probe im Fenster mit sieben Nadeln und je einer Fliege: Forscher wird klein, ganz im Bild (Fuesse ueber dem Rand), baumelt, Untertasse kommt ueber ihn, er steigt hinein, ueber der Untertasse keine Fliege und kein Seil. Glanz gemessen am Wert von `glanz_ort`: Titel von 0 bis etwa 7 Sekunden, danach Symbol 1,4 Sekunden, dann Pause. Nicht angeschaut: ob der Glanz auf dem Symbol fuer dich gleich hell wirkt.
 
 **Fragen.** 1. Warum hat die Maske die Fliegen nicht abgeschnitten, den Kopf aber schon? 2. Was waere, wenn `glanz_laufen` kein `await` haette? 3. Warum misst `glanzstreifen` mit UV und nicht mit VERTEX wie der Titel?
+
+## Gesicht 143 am Ende (`skripte/ende.gd`, `szenen/ende.tscn`, 28.11.2026)
+
+Dein Wunsch: Am Ende hat der Forscher einen anderen Gesichtsausdruck. Du hast in Krita alle Gesichter am haengenden Koerper angesehen und Gesicht 143 gewaehlt.
+
+**Das Bild (`assets/forscher/haengen/haengen-kopf-ende.png`).** Gleich gross wie die anderen Haenge-Bilder (410 x 1647), damit es an derselben Stelle sitzt wie `haengen-kopf.png`. Darin ist `gesicht-143.png`, auf seinen Inhalt zugeschnitten, so verkleinert, dass es genauso breit ist wie der alte Kopf (218 Pixel), und mit seiner Mitte auf die Mitte des alten Kopfes gesetzt. In Krita hattest du nichts verschoben, die Lage ist also diese ausgerechnete.
+
+**`ende.gd`.** Neue Einstellung `kopf_ende` (das Bild). In `forscher_klein`, gleich nachdem der Kanonenarm wieder da ist: `haenger.get_node("Inhalt/Kopf").texture = kopf_ende`. Der Knoten `Kopf` zeigt ab da das neue Bild. `if kopf_ende != null` sorgt dafuer, dass ohne Bild einfach der alte Kopf bleibt.
+
+**`ende.tscn`.** Eine Zeile `ext_resource` fuer das Bild und `kopf_ende = ExtResource("kopf_ende")` am Knoten `Ende`.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Probe ohne Fenster: Vor dem Ende zeigt `Kopf` `haengen-kopf.png`, 2 Sekunden nach dem Start des Endes `haengen-kopf-ende.png`. Standbild am Koerper (vorher und nachher nebeneinander): Das Gesicht sitzt auf dem Kragen. Im Spiel im Kleinen nicht angeschaut.
+
+**Fragen.** 1. Warum ist das Bild 410 x 1647 gross und nicht nur so gross wie das Gesicht? 2. Was passiert, wenn `kopf_ende` im Inspector leer ist?

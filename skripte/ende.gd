@@ -34,6 +34,8 @@ extends Node2D
 @export var breite_anteil: float = 0.2
 # Wie breit Forscher und Fliegen in voller Groesse etwa sind, in Pixeln (der Faecher ist hoechstens 1152 breit).
 @export var gruppen_breite: float = 1200.0
+# Sein Gesicht am Ende (Philipp, 28.11.: Gesicht 143), so gross und an derselben Stelle wie der Kopf beim Haengen.
+@export var kopf_ende: Texture2D
 # Wie gross der haengende Forscher in der Totale ist (spiel.gd, hand_groesse ist die Groesse im Flug).
 @export var koerper_groesse: float = 0.935
 # Wie lange er braucht, um klein zu werden, und wie hoch auf dem Bildschirm dann seine Hand ist (1080 ist der untere Rand).
@@ -153,6 +155,9 @@ func forscher_klein() -> void:
 	for knoten in [figur, haenger, kanone.get_node("Faecher"), kanone.get_node("Griff")]:
 		knoten.reparent(abflug)
 	figur.ende_haengen(deg_to_rad(arm_winkel))
+	# Er schaut jetzt anders: der Kopf bekommt das Bild fuer das Ende.
+	if kopf_ende != null:
+		haenger.get_node("Inhalt/Kopf").texture = kopf_ende
 	var hin: Tween = create_tween()
 	hin.set_parallel(true)
 	hin.tween_property(abflug, "position", Vector2(orte[2].x + untertasse_versatz.x, haenger_y), klein_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
