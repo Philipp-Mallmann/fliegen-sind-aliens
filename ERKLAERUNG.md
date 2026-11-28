@@ -8986,8 +8986,8 @@ Angeschaut: Verify war zuerst FAIL (die Variable hiess zweimal `massstab`, der S
 
 ### Nachtrag: Hoehenmesser leuchtet eisblau statt gelb (28.11.2026)
 
-Nur die Bilder in `assets/forscher/hoehenmesser/haengen/` sind neu, am Code aendert sich nichts. Umgefaerbt wurden nur die leuchtenden Teile: Bildpunkte mit kraeftigem Orange-Gelb (Farbton 12 bis 72 Grad, Saettigung ueber 0,2) bekommen den Farbton 190 Grad (Eisblau), Helligkeit 5 Prozent mehr. Je naeher ein Punkt an Orange liegt, desto mehr wird er umgefaerbt, darum gibt es keine harte Kante. Das graue Gehaeuse, die Hand und der Aermel haben kaum Saettigung und bleiben gleich. Stufe 0 hat kein Leuchten und ist Punkt fuer Punkt unveraendert. Werkzeug: `tools/hoehenmesser-bau/umfaerben.py` (Variante 4 von sechs, die du ausgesucht hast).
+Nur die Bilder in `assets/forscher/hoehenmesser/haengen/` sind neu, am Code aendert sich nichts. Umgefaerbt wurden nur die leuchtenden Teile: Bildpunkte mit kraeftigem Orange-Gelb (Farbton 12 bis 72 Grad, Saettigung ueber 0,2) bekommen den Farbton 190 Grad (Eisblau), Helligkeit 5 Prozent mehr. Je naeher ein Punkt an Orange liegt, desto mehr wird er umgefaerbt, darum gibt es keine harte Kante. Das graue Gehaeuse hat kaum Saettigung und bleibt gleich. Hand und Aermel sind eigene Bilder des Forschers und werden gar nicht angefasst. Stufe 0 hat kein Leuchten und ist Punkt fuer Punkt unveraendert. Werkzeug: `tools/hoehenmesser-bau/umfaerben.py` (Variante 4 von sechs, die du ausgesucht hast).
 
 **So wurde es angeschaut.** Verify PASS. Flugansicht bei Flugkraft 50 und 100: zehn und zwanzig eisblaue Laempchen, vor dem blauen Himmel gut zu unterscheiden. Nicht angeschaut: in Bewegung.
 
-**Frage.** Warum bleibt die Hand hautfarben, obwohl Haut auch orange-gelb ist?
+**Frage.** Warum wird das graue Gehaeuse nicht blau, obwohl die Regel auf jeden Bildpunkt des Hoehenmessers angewendet wird?
