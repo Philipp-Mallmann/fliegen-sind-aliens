@@ -9449,3 +9449,27 @@ Dein Hinweis: Die Steuerungs-Bretter haben einen weissen Rand, aber keine Papier
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe im Fenster: Steuerungs-Bretter und Settings-Wand, vorher gerade Streifen, jetzt gerissen. Nicht angeschaut: im Browser.
 
 **Fragen.** 1. Was gibt `texture()` zurueck, wenn man ausserhalb des Bildes fragt? 2. Warum braucht `brett_aussen` mehr Platz als `brett_breite`?
+
+
+## Ab halber Hoehe langsameres Vorwarnen; erste Pappe wieder kraeftig blau (`skripte/hindernis.gd`, `skripte/hintergrund.gd`, 28.11.2026)
+
+Dein Wunsch: Ab der halben Hoehe blinkt das Warnschild schon 2 Sekunden vor dem schnellen Blinken, halb so schnell. Und die erste, blaue Pappe soll wieder so aussehen wie vor dem Blass-Machen: In der ersten Zone sind zwei blau gezeichnete Fliegen, und auf der blassen Pappe hatten sie zu wenig Kontrast. Der Rest bleibt blass.
+
+### `hindernis.gd`
+
+- Neue Einstellungen `vorwarn_ab` (0,5: ab halber Flugkraft bis ins All), `vorwarn_dauer` (2 Sekunden) und `vorwarn_takt` (1,2 Sekunden je Blinken, das Doppelte von 0,6, mit dem das schnelle Blinken anfaengt: halb so schnell).
+- In `warnen`: Ist es noch nicht die letzte Sekunde, aber hoechstens 1 + 2 = 3 Sekunden bis zum Fall, und `ab_halber_hoehe()` ist true, blinkt es mit `vorwarn_takt`. `seit` zaehlt ab dem Beginn dieses Abschnitts, darum beginnt es mit "an".
+- `ab_halber_hoehe()` - neu: fragt das Spiel (`kanone.get_parent()`, die Kanone haengt direkt am Spiel) nach `flugkraft` und `ziel`. true ab 50 von 100.
+- In `_ready`: `$Warnung.visible = false`. In der Szene ist das Schild sichtbar, damit man es im Editor sieht. Ohne diese Zeile blitzte es im allerersten Bild jedes Steins kurz auf (in der Probe gemessen: an bei 5,00 Sekunden vor dem Fall).
+
+### `hintergrund.gd`
+
+Pappe und naechste Pappe teilen sich in `spiel.tscn` ein Material mit dem Shader `blass` (weniger Farbe, etwas heller). Neu:
+- `blass_saettigung` (0,7) und `blass_aufhellen` (0,08): die Werte fuer alle Pappen ausser der ersten, so wie sie bisher fuer alle galten.
+- `_ready`: Die naechste Pappe bekommt eine eigene Kopie des Materials (`duplicate()`). Sonst haetten beide immer dieselben Werte, und waehrend der Ueberblendung von Blau zur zweiten Pappe muesste eine von beiden falsch aussehen.
+- `blass_setzen(pappe)`: Zeigt die Pappe das erste Bild (`bilder[0]`), bekommt sie Saettigung 1 und Aufhellen 0, also das Bild unveraendert. Sonst die blassen Werte. `1.0 if erste else blass_saettigung` heisst: 1,0, wenn `erste` true ist, sonst der andere Wert.
+- `_process` ruft `blass_setzen` fuer beide Pappen auf, jedes Bild, gleich nachdem ihr Bild gesetzt ist.
+
+Angeschaut: Schnellcheck PASS (`hindernis.gd`, `hintergrund.gd`), Verify PASS. Probe ohne Fenster mit einem Stein, 5 Sekunden Warnung. Bei Flugkraft 20: Schild an erst 0,95 Sekunden vor dem Fall, dann immer schneller. Bei Flugkraft 60: an bei 3,0 und 1,8 Sekunden vorher (langsam), danach ab 0,95 schnell. Am Boden: erste Pappe Saettigung 1,0 und Aufhellen 0, die naechste 0,7. Nicht angeschaut: die blaue Pappe mit den blauen Fliegen im Bild.
+
+**Fragen.** 1. Warum braucht die naechste Pappe ein eigenes Material? 2. Was waere, wenn `vorwarn_ab` 0 ist? 3. Warum faengt das Vorwarnen mit "an" an?

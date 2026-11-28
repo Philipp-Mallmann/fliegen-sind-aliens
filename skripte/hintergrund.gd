@@ -22,6 +22,26 @@ extends CanvasLayer
 var nummer: int = 0
 
 
+# Die erste Pappe (blau) wird nicht blass gemacht (Philipp, 28.11.): In der ersten Zone sind zwei blau gezeichnete Fliegen,
+# und auf der blassen Pappe hatten sie zu wenig Kontrast. Alle anderen Pappen bleiben blass (shader/blass.gdshader).
+# So viel Farbe und Aufhellen haben die anderen Pappen; die erste bekommt 1 und 0, also das Bild, wie es ist.
+@export var blass_saettigung: float = 0.7
+@export var blass_aufhellen: float = 0.08
+
+
+func _ready() -> void:
+	# Pappe und Naechste teilen sich in spiel.tscn ein Material. Die naechste Pappe bekommt eine eigene Kopie,
+	# damit jede ihre eigenen Werte haben kann (die eine blau und kraeftig, die andere blass).
+	$Naechste.material = $Naechste.material.duplicate()
+
+
+# Stellt das Material einer Pappe passend zu ihrem Bild ein: die erste kraeftig, alle anderen blass.
+func blass_setzen(pappe: CanvasItem) -> void:
+	var erste: bool = pappe.texture == bilder[0]
+	pappe.material.set_shader_parameter("saettigung", 1.0 if erste else blass_saettigung)
+	pappe.material.set_shader_parameter("aufhellen", 0.0 if erste else blass_aufhellen)
+
+
 func _process(_delta: float) -> void:
 	var hoehe: float = -kanone.position.y / get_parent().hoehe_je_flugkraft
 	nummer = int(hoehe / flugkraft_je_bild)
@@ -29,6 +49,8 @@ func _process(_delta: float) -> void:
 	var naechste: int = mini(nummer + 1, bilder.size() - 1)
 	$Pappe.texture = bilder[nummer]
 	$Naechste.texture = bilder[naechste]
+	blass_setzen($Pappe)
+	blass_setzen($Naechste)
 	var schon_geflogen: float = hoehe - nummer * flugkraft_je_bild
 	var beginn: float = flugkraft_je_bild - uebergang
 	$Naechste.modulate.a = clampf((schon_geflogen - beginn) / uebergang, 0.0, 1.0)

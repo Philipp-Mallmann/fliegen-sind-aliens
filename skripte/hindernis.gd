@@ -12,6 +12,11 @@ extends Node2D
 # Ein Blinken dauert dabei erst blinken_anfang Sekunden und wird bis zum Fall auf blinken_ende schneller. Kleiner heisst schneller.
 @export var blinken_anfang: float = 0.6
 @export var blinken_ende: float = 0.1
+# Ab der halben Hoehe (vorwarn_ab mal 100 Flugkraft) blinkt es schon vorwarn_dauer Sekunden vor dem schnellen Blinken,
+# halb so schnell wie dessen Anfang: ein Blinken dauert dann vorwarn_takt Sekunden (2 mal 0,6). Philipp, 28.11.
+@export var vorwarn_ab: float = 0.5
+@export var vorwarn_dauer: float = 2.0
+@export var vorwarn_takt: float = 1.2
 @export var schnell_ab: float = 1.0
 # So weit ragen Stein und Spalte ueber den Bildrand hinaus, in Pixeln: der Stein nach oben, die Spalte nach oben und unten.
 # Wackelt das Bild oder steigt die Kamera schnell, sieht man so nie das Ende der Spalte oder den wartenden Stein.
@@ -84,6 +89,9 @@ var unterkante: PackedVector2Array = []
 
 
 func _ready() -> void:
+	# In der Szene ist das Schild sichtbar (damit man es im Editor sieht). Im Spiel erst, wenn warnen es einschaltet,
+	# sonst blitzt es im allerersten Bild auf.
+	$Warnung.visible = false
 	$Klotz.texture = steine.pick_random()
 	breite = $Klotz.texture.get_width()
 	hoehe = $Klotz.texture.get_height()
@@ -118,6 +126,10 @@ func warnen(delta: float) -> void:
 	if rest <= schnell_ab:
 		var takt: float = blink_takt(rest)
 		an = fmod(gewarnt, takt) < takt / 2.0
+	elif rest <= schnell_ab + vorwarn_dauer and ab_halber_hoehe():
+		# Das langsamere Vorwarnen. Gezaehlt wird ab seinem Beginn, damit es mit "an" anfaengt.
+		var seit: float = schnell_ab + vorwarn_dauer - rest
+		an = fmod(seit, vorwarn_takt) < vorwarn_takt / 2.0
 	if an and not $Warnung.visible and not $TonWarnung.playing:
 		$TonWarnung.volume_db = lerpf(ton_leise, ton_laut, anteil)
 		$TonWarnung.play()
@@ -138,6 +150,13 @@ func warnen(delta: float) -> void:
 # Gefragt von spiel.gd (ausspielen): Erst dann steht der abgestuerzte Forscher auf.
 func noch_zu_sehen() -> bool:
 	return z_index != hinter_gras
+
+
+# true heisst: Die Kanone hat mindestens die halbe Flugkraft bis ins All (spiel.gd: flugkraft und ziel).
+# Die Kanone haengt direkt am Spiel, darum ist kanone.get_parent() das Spiel.
+func ab_halber_hoehe() -> bool:
+	var spiel: Node = kanone.get_parent()
+	return spiel.flugkraft >= spiel.ziel * vorwarn_ab
 
 
 # Wie lange ein Blinken gerade dauert, in den letzten schnell_ab Sekunden. rest: Sekunden bis zum Fall.
