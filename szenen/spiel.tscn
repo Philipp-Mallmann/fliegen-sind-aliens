@@ -302,6 +302,7 @@ height = 200
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gruen"]
 shader = ExtResource("gruen_shader")
 shader_parameter/korn = ExtResource("papier_korn")
+shader_parameter/korn_staerke = 0.15
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_regenbogen"]
 shader = ExtResource("regenbogen_shader")
@@ -969,6 +970,7 @@ vertical_alignment = 1
 layer = 120
 script = ExtResource("filter_skript")
 kanone = NodePath("../Kanone")
+folie_oben = Color(0.8, 0.9, 1, 1)
 
 [node name="Folie" type="ColorRect" parent="Filter"]
 material = SubResource("ShaderMaterial_gruen")

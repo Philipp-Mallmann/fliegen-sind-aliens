@@ -200,12 +200,39 @@ func stecken_in(grosse: Node2D) -> void:
 	get_tree().call_group("punktanzeige", "boss_treffer", global_position, grosse.leben_voll - grosse.leben, grosse.leben_voll)
 	grosse.angeschossen()
 	$TonTreffer.play()
+	# Die Trefferflaeche des Bosses ist groesser als sein Bild. Darum wird der Nagel an die Unterkante des Bilds gesetzt,
+	# genau ueber der Stelle, an der er getroffen hat. So steckt er wirklich im Kaefer.
+	global_position = unterkante_an(grosse, global_position)
 	var fleck: Node2D = blutfleck_szene.instantiate()
 	fleck.modulate = grosse.blut_farbe
 	fleck.scale = Vector2.ONE * blut_groesse / grosse.scale.x
 	grosse.add_child(fleck)
 	fleck.global_position = global_position
 	reparent(grosse)
+
+
+# Wo die Unterkante des Bilds einer Fliege an der Stelle ort liegt (seitlich bei ort, Hoehe: der unterste deckende
+# Bildpunkt in dieser Spalte). Ist in der Spalte gar nichts, wird die naechste Spalte daneben genommen.
+func unterkante_an(fliege: Node2D, ort: Vector2) -> Vector2:
+	var bild: Sprite2D = fliege.get_node("Bild")
+	var pixel: Image = bild.texture.get_image()
+	if pixel.is_compressed():
+		pixel.decompress()
+	var groesse: Vector2 = bild.texture.get_size()
+	var lokal: Vector2 = bild.to_local(ort)
+	# Die Spalte im Bild. Ist das Bild gespiegelt (flip_h), zaehlt sie von der anderen Seite.
+	var spalte: int = int(lokal.x + groesse.x / 2.0)
+	if bild.flip_h:
+		spalte = int(groesse.x / 2.0 - lokal.x)
+	for weiter in range(0, int(groesse.x)):
+		for x in [spalte - weiter, spalte + weiter]:
+			if x < 0 or x >= int(groesse.x):
+				continue
+			for y in range(int(groesse.y) - 1, -1, -1):
+				if pixel.get_pixel(x, y).a > 0.5:
+					var kante: Vector2 = bild.to_global(Vector2(lokal.x, y - groesse.y / 2.0))
+					return Vector2(ort.x, kante.y)
+	return ort
 
 
 # Der Faden geht ab: Er haengt nirgends mehr fest und wird nicht mehr gezeichnet.

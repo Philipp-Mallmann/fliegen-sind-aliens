@@ -9295,3 +9295,13 @@ Der Stein misst weiter mit `halbe_groesse` mal der Groesse der Fliege, daran hat
 **So wurde es angeschaut.** Schnellcheck PASS (`fliege.gd`, `nadel.gd`), Verify PASS. Probe mit einer echten Nadel je Fliegenart: 2 Pixel innerhalb des Rands trifft sie, 2 Pixel ausserhalb nicht, bei allen sieben. (Die Teleport-Fliege ist waehrend des Teleportierens absichtlich nicht zu treffen, `entkommt`; das ist unveraendert.) Nicht angeschaut: wie es sich im Spiel anfuehlt.
 
 **Fragen.** 1. Warum ist die Trefferflaeche in der Szene in Welt-Pixeln angegeben und nicht in Bildpunkten? 2. Was passiert bei einer neuen Fliegenart, bei der niemand `trefferflaeche` eintraegt?
+
+### Nachtrag: Boss unverwundbar, Naegel an der Unterkante, Korn und Filter nach Hoehe an (28.11.2026)
+
+**Neue Regel: Der Boss kann nicht zermatscht werden.** `skripte/hindernis.gd`: neu `unverwundbar(fliege)`. Wahr fuer den Boss selbst (`leben_voll > 1`) und, wenn er gefangen ist, fuer jede Fliege an seiner Nadel (`get_parent().aufgespiesste`). Beim Fallen trifft der Stein nur Fliegen, die nicht unverwundbar sind, und nur sie bekommen den Warnumriss. Weil die Nadel mit dem Boss nie aus dem Faecher genommen wird, bleiben seine 15 Flugkraft immer: Man kann danach nicht mehr bis zum Boden stuerzen.
+
+**Naegel am Boss.** Die Trefferflaeche des Bosses (500) ist groesser als sein Bild, darum steckten die ersten beiden Naegel weit unter ihm. `skripte/nadel.gd`, `stecken_in`: Vor dem Anheften setzt `unterkante_an(grosse, global_position)` den Nagel an die Unterkante des Kaeferbilds, seitlich genau dort, wo er getroffen hat. `unterkante_an` rechnet die Stelle in das Bild um (`bild.to_local`; ist das Bild gespiegelt, wird die Spalte von der anderen Seite gezaehlt) und sucht in dieser Spalte von unten nach oben den ersten deckenden Bildpunkt. Ist die Spalte leer, nimmt es die naechste daneben.
+
+**Korn und Filter.** `szenen/spiel.tscn`: Papierkorn leicht (`korn_staerke` 0,15, Z41), Filter nach Hoehe an (`folie_oben` 0,8 / 0,9 / 1: oben bläulich, Z51).
+
+Angeschaut: Schnellcheck PASS (`hindernis.gd`, `nadel.gd`), Verify PASS. Probe: zwei Naegel 230 Pixel unter der Boss-Mitte, danach an der Unterkante (Zeile 680 -> 481 und 543), im Bild sichtbar am Kaefer; `unverwundbar` fuer den Boss wahr.

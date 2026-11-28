@@ -116,7 +116,7 @@ func warnen(delta: float) -> void:
 	# Jede Fliege in der Spalte bekommt den blinkenden Umriss (fliege.gd, gefahr_zeigen). 0,1 Sekunden reichen:
 	# Der Wert wird ja in jedem Bild neu gesetzt, solange gewarnt wird.
 	for fliege in get_tree().get_nodes_in_group("fliegen"):
-		if in_spalte(fliege):
+		if in_spalte(fliege) and not unverwundbar(fliege):
 			fliege.gefahr_noch = 0.1
 			fliege.gefahr_farbe = gefahr_farben[hintergrund.nummer]
 			fliege.gefahr_rand_farbe = gefahr_rand_farben[hintergrund.nummer]
@@ -134,7 +134,7 @@ func fallen(delta: float) -> void:
 	if global_position.y - ueberstand > gras_oben:
 		z_index = hinter_gras
 	for fliege in get_tree().get_nodes_in_group("fliegen"):
-		if im_klotz(fliege):
+		if im_klotz(fliege) and not unverwundbar(fliege):
 			zermatschen(fliege)
 	# Der Stein verschwindet erst, wenn seine Oberkante mit klarem Abstand unter dem Bild liegt.
 	# Gemessen wird am Bild, das die Kamera gerade zeigt, nicht an der Kanone.
@@ -208,6 +208,19 @@ func im_klotz(fliege: Node2D) -> bool:
 	var seitlich: float = absf(fliege.global_position.x - global_position.x)
 	var senkrecht: float = absf(fliege.global_position.y - $Klotz.global_position.y)
 	return seitlich <= breite / 2.0 + groesse and senkrecht <= hoehe / 2.0 + groesse
+
+
+# true heisst: Ein Stein kann diese Fliege nicht treffen (Regel ab 28.11.: der Boss). Das gilt fuer den freien Boss
+# und, wenn er gefangen ist, fuer die ganze Nadel, an der er haengt: So bleibt er im Faecher, seine 15 Flugkraft
+# gehen nie verloren, und man stuerzt nicht mehr bis zum Boden.
+func unverwundbar(fliege: Node2D) -> bool:
+	if fliege.leben_voll > 1:
+		return true
+	if fliege.gefangen:
+		for andere in fliege.get_parent().aufgespiesste:
+			if andere.leben_voll > 1:
+				return true
+	return false
 
 
 func zermatschen(fliege: Node2D) -> void:
