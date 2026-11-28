@@ -9305,3 +9305,7 @@ Der Stein misst weiter mit `halbe_groesse` mal der Groesse der Fliege, daran hat
 **Korn und Filter.** `szenen/spiel.tscn`: Papierkorn leicht (`korn_staerke` 0,15, Z41), Filter nach Hoehe an (`folie_oben` 0,8 / 0,9 / 1: oben bläulich, Z51).
 
 Angeschaut: Schnellcheck PASS (`hindernis.gd`, `nadel.gd`), Verify PASS. Probe: zwei Naegel 230 Pixel unter der Boss-Mitte, danach an der Unterkante (Zeile 680 -> 481 und 543), im Bild sichtbar am Kaefer; `unverwundbar` fuer den Boss wahr.
+
+### Nachtrag: Gruene Wolke doppelt so gross wie die andere (28.11.2026)
+
+`szenen/spiel.tscn`, `Wolken/NeuMitte` und `Wolken/NeuAnfang` (die zweite, gruenliche Wolkenart, `wolke_bewegt2.tscn`): Groesse 3,4 statt 2,27. Die andere Wolkenart steht auf 1,7, die gruene ist also jetzt genau doppelt so gross (vorher 1,33-mal).

@@ -360,7 +360,7 @@ scale = Vector2(1.7, 1.7)
 
 [node name="NeuMitte" parent="Wolken" unique_id=1684295379 instance=ExtResource("w5")]
 position = Vector2(1700, 420)
-scale = Vector2(2.27, 2.27)
+scale = Vector2(3.4, 3.4)
 animation = &"mitte"
 autoplay = "mitte"
 
@@ -372,7 +372,7 @@ autoplay = "mitte"
 
 [node name="NeuAnfang" parent="Wolken" unique_id=2131816653 instance=ExtResource("w5")]
 position = Vector2(2250, 1040)
-scale = Vector2(2.27, 2.27)
+scale = Vector2(3.4, 3.4)
 
 [node name="Boden" type="Parallax2D" parent="." unique_id=1568352170]
 scroll_offset = Vector2(0, 1212)
