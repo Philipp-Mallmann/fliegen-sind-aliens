@@ -9,6 +9,11 @@ extends Node
 @export var bereiche: Array[Node] = []
 # Diese Knoten (und alles unter ihnen) bekommen keinen Rand, zum Beispiel das Feuer der Triebwerke.
 @export var auslassen: Array[Node] = []
+# Der Rand um die Holzbretter in den Menues: wie breit er im Mittel ist, wie grob er reisst und wie weit die Flaeche
+# nach aussen waechst (alles in Bildschirm-Pixeln). Breiter und groeber als bei Figuren, damit er wie gerissenes Papier aussieht.
+@export var brett_breite: float = 9.0
+@export var brett_zacken: float = 22.0
+@export var brett_aussen: float = 18.0
 
 
 func _ready() -> void:
@@ -29,6 +34,9 @@ func einrahmen(knoten: Node) -> void:
 			var eigenes: ShaderMaterial = material.duplicate()
 			eigenes.set_shader_parameter("flaeche", knoten.size)
 			eigenes.set_shader_parameter("innen_rand", false)
+			eigenes.set_shader_parameter("breite_px", brett_breite)
+			eigenes.set_shader_parameter("zacken_px", brett_zacken)
+			eigenes.set_shader_parameter("aussen_px", brett_aussen)
 			knoten.material = eigenes
 	for kind in knoten.get_children():
 		einrahmen(kind)

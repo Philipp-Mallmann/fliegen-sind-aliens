@@ -97,7 +97,12 @@ void fragment() {
 		for (int i = 0; i < 8; i++) {
 			float winkel = float(i) * 0.785398;
 			vec2 nachbar = UV + vec2(cos(winkel), sin(winkel)) * breite * px;
-			rand = max(rand, texture(TEXTURE, nachbar).a);
+			// Ausserhalb des Bildes ist nichts. Ohne diese Zeile liefert texture() dort den naechsten Randpunkt des Bildes
+			// (bei den Brettern deckend): Dann wurde der ganze vergroesserte Streifen gleichmaessig weiss und gerade.
+			bool draussen = nachbar.x < 0.0 || nachbar.x > 1.0 || nachbar.y < 0.0 || nachbar.y > 1.0;
+			if (!draussen) {
+				rand = max(rand, texture(TEXTURE, nachbar).a);
+			}
 		}
 		rand = smoothstep(schwelle * 0.6, schwelle * 1.6, rand);
 	} else if (innen_rand) {

@@ -9436,3 +9436,16 @@ Dein Wunsch: Nach dem Absturz auf den Boden verschwand beim Aufstehen alles, was
 Angeschaut: Schnellcheck PASS (`spiel.gd`, `hindernis.gd`), Verify PASS. Probe ohne Fenster: Flugkraft 2, ein Stein mit 4 Sekunden Warnung, nach 0,5 Sekunden Absturz auf 0. Er liegt mit Bild 1 still, der Stein warnt und faellt, nach 6,35 Sekunden (Stein im Gras) steht er auf, nach etwa 7 Sekunden ist das Aufstehen fertig. Das Schild war 3,5 Sekunden vor dem Fall unsichtbar, spaeter sichtbar, Groesse immer 1,5. Nicht angeschaut: im Fenster.
 
 **Fragen.** 1. Warum laufen die Steine weiter, obwohl `$Hindernisse.set_process(false)` gesetzt ist? 2. Was passiert ohne die Zeile `if not liegt: return`? 3. Warum piept es vor der letzten Sekunde nicht mehr?
+## Papierrand der Bretter gerissen statt gerade (`shader/papierrand.gdshader`, `skripte/papierrand.gd`, 28.11.2026)
+
+Dein Hinweis: Die Steuerungs-Bretter haben einen weissen Rand, aber keine Papierform. Er soll uneben sein wie gerissenes Papier.
+
+**Warum er gerade war.** Ein Brett geht bis an den Rand seines Bildes. Damit der Rand aussen liegt, wird die Flaeche um `aussen_px` vergroessert (`flaeche`). Fuer jeden Punkt dort fragt der Shader acht Nachbarn: Liegt in Randbreite das Bild? Die Nachbarn liegen aber oft ausserhalb des Bildes, und `texture()` gibt dort den naechsten Randpunkt zurueck, beim Brett also Holz, deckend. So war der ganze Streifen gleichmaessig weiss, eine gerade Kante. Das galt fuer alle Bretter, auch im Settings-Menue; dort sah man nur Stufen, die im Brett-Bild selbst stecken.
+
+**Shader.** Neu: `draussen` ist true, wenn der Nachbar ausserhalb des Bildes liegt (UV kleiner 0 oder groesser 1). Dann zaehlt er nicht. Jetzt entscheidet das Rauschen (`rauschen`), wie breit der Rand an jeder Stelle ist, und er reisst.
+
+**`papierrand.gd`.** Drei neue Einstellungen nur fuer die Bretter: `brett_breite` 9 (Rand im Mittel 9 Pixel, je nach Rauschen etwa 5 bis 13), `brett_zacken` 22 (groebere Ausrisse als bei den Figuren, dort 10) und `brett_aussen` 18 (so weit waechst die Flaeche, damit der breiteste Riss noch Platz hat). Sie werden in dieselbe Kopie des Materials geschrieben, die schon `flaeche` bekommt.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Probe im Fenster: Steuerungs-Bretter und Settings-Wand, vorher gerade Streifen, jetzt gerissen. Nicht angeschaut: im Browser.
+
+**Fragen.** 1. Was gibt `texture()` zurueck, wenn man ausserhalb des Bildes fragt? 2. Warum braucht `brett_aussen` mehr Platz als `brett_breite`?
