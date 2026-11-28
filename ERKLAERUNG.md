@@ -8424,3 +8424,18 @@ Bis zum Zoom vergehen damit nach dem Treffer 0,45 + 0,7 + 1,0 = 2,15 Sekunden st
 Angeschaut: Schnellcheck PASS (beide Dateien), Verify PASS. Probe ohne Fenster: Sprung auf Flugkraft 10 (3000 Pixel), alle 0,1 Sekunden die Hoehe gemessen: 51, 201, 445, 769, 1146, 1549, 1949, 2315, 2622, 2848, 2975, 3000. Die Schritte werden erst groesser, dann kleiner, nach 1,2 Sekunden ist sie oben. Nicht gemessen, nur gerechnet: die 2,15 Sekunden in der Totale. Ob es sich gut anfuehlt, entscheidest du.
 
 **Fragen.** 1. Warum steht `sequenz_fertig` jetzt im Ablauf und nicht mehr in `loslassen`? 2. Was aendert sich, wenn du `EASE_IN_OUT` durch `EASE_OUT` ersetzt? 3. Warum faehrt beim ersten Fang auch die Kamera langsamer heran?
+
+## "Abgestuerzt!" weg, Kombo-Wort tiefer, seitlich und schraeg (`skripte/spiel.gd`, `szenen/spiel.tscn`, `skripte/punktanzeige.gd`, 28.11.2026)
+
+Dein Wunsch: Die Schrift "Abgestuerzt!" beim Aufschlag faellt weg. "Triple Kill" und die anderen Kombo-Woerter stehen etwas weiter unten, ein bisschen seitlich und schraeg statt genau in der Mitte.
+
+**"Abgestuerzt!" weg.** In `szenen/spiel.tscn` ist der Knoten `Bedienung/Absturz` (ein `Label` mit dem Text) geloescht. In `spiel.gd` sind die zwei Zeilen weg, die ihn ein- und ausschalteten: `$Bedienung/Absturz.visible = true` in `aufstehen` und `= false` in `aufstehen_abbrechen`. Der Ton beim Absturz (`Ton/Absturz`) heisst gleich, ist aber ein anderer Knoten und bleibt.
+
+**`punktanzeige.gd`.**
+- `kombo_ort` ist jetzt (960, 480) statt (720, 330): 240 Pixel rechts von der Mitte und 150 tiefer. Das Bild ist 1440 x 1080.
+- Neu `kombo_winkel = -10.0`: So schraeg steht das Wort, in Grad. Minus dreht gegen den Uhrzeigersinn, das rechte Ende steht also hoeher.
+- `zeigen` gibt jetzt das `Label` zurueck (`-> Label`, am Ende `return zahl`). So kann `gefangen` das Kombo-Wort danach drehen: `wort.rotation_degrees = kombo_winkel`. Gedreht wird um `pivot_offset` aus `zahl.tscn`, das ist die Mitte des Textes. Die anderen Aufrufe ("+4", "-4", "1/3") benutzen den Rueckgabewert nicht, sie bleiben gerade.
+
+Angeschaut: Schnellcheck PASS (`spiel.gd`, `punktanzeige.gd`), Verify PASS. Standbild im Spiel 0,2 Sekunden nach dem Erscheinen: "Triple Kill" rechts der Mitte, schraeg, ueber der Hand. Nicht angeschaut: der Aufschlag ohne Schrift.
+
+**Fragen.** 1. Warum dreht sich das Wort um seine Mitte und nicht um seine linke obere Ecke? 2. Was muesste man aendern, damit das Kombo-Wort links von der Mitte steht? 3. Warum bleibt "+4" gerade?

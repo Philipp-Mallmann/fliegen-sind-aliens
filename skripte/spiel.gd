@@ -301,7 +301,6 @@ func aufstehen() -> void:
 	$Kanone/Figur.visible = false
 	$Kanone/Aufstehen.visible = true
 	$Kanone/Aufstehen.play("aufstehen")
-	$Bedienung/Absturz.visible = true
 	$Ton/Aufstehen.play()
 	wackeln(wackeln_aufprall, aufprall_dauer)
 
@@ -316,7 +315,6 @@ func aufstehen_abbrechen() -> void:
 	$Kanone/Aufstehen.visible = false
 	$Kanone/Figur.visible = true
 	kanone_zeigen(true)
-	$Bedienung/Absturz.visible = false
 	# Nach dem ersten Treffer haengt der Forscher wieder an der Hand (beim ersten Fang macht das hand_in_die_ecke).
 	if not $Kanone/Figur.aktiv:
 		$Kanone/Haenger.visible = true

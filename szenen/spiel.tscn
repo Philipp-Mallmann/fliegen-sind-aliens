@@ -744,18 +744,6 @@ text = "Im All!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Absturz" type="Label" parent="Bedienung" unique_id=589743630]
-visible = false
-offset_top = 440.0
-offset_right = 1440.0
-offset_bottom = 640.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 140
-text = "Abgestuerzt!"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Zone" type="Label" parent="Bedienung" unique_id=308955573]
 offset_left = 20.0
 offset_top = 10.0

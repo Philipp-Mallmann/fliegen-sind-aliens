@@ -16,7 +16,9 @@ extends CanvasLayer
 # Wie gross das Kombo-Wort ist, verglichen mit einer Zahl. 1.5 heisst: anderthalbmal so gross.
 @export var kombo_groesse: float = 1.5
 # Wo das Kombo-Wort auf dem Bildschirm steht, in Pixeln. Das Bild ist 1440 breit und 1080 hoch.
-@export var kombo_ort: Vector2 = Vector2(720, 330)
+@export var kombo_ort: Vector2 = Vector2(960, 480)
+# Wie schraeg das Kombo-Wort steht, in Grad. Minus heisst: rechts hoeher als links.
+@export var kombo_winkel: float = -10.0
 # Das Spiel (spiel.gd). Seine Funktion wackeln laesst das Bild wackeln.
 @export var spiel: Node
 # Die Treffer-Anzeige am Boss ("1/3"): Farbe, Groesse und wie stark das Bild wackelt, in Pixeln und Sekunden.
@@ -33,7 +35,8 @@ func gefangen(nadel: Node2D) -> void:
 	var anzahl: int = nadel.aufgespiesste.size()
 	if anzahl >= 2:
 		var nummer: int = mini(anzahl - 2, kombo_woerter.size() - 1)
-		zeigen(kombo_ort, kombo_woerter[nummer], farbe_kombo, kombo_groesse)
+		var wort: Label = zeigen(kombo_ort, kombo_woerter[nummer], farbe_kombo, kombo_groesse)
+		wort.rotation_degrees = kombo_winkel
 
 
 # Ein Treffer auf den Boss: "1/3", "2/3", "3/3" an der Trefferstelle, dazu wackelt das Bild, beim letzten staerker.
@@ -55,11 +58,12 @@ func im_bild(ort: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform() * ort
 
 
-# ort: wo auf dem Bildschirm die Mitte des Textes steht.
-func zeigen(ort: Vector2, text: String, farbe: Color, groesse: float) -> void:
+# ort: wo auf dem Bildschirm die Mitte des Textes steht. Gibt den Text zurueck, damit man ihn noch drehen kann.
+func zeigen(ort: Vector2, text: String, farbe: Color, groesse: float) -> Label:
 	var zahl: Label = zahl_szene.instantiate()
 	zahl.text = text
 	zahl.modulate = farbe
 	zahl.scale = Vector2.ONE * groesse
 	add_child(zahl)
 	zahl.position = ort - zahl.pivot_offset
+	return zahl
