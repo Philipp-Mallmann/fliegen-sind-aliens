@@ -46,6 +46,10 @@ extends Node2D
 # In der Startszene gibt es unten keine Wolken (Philipp, 28.11.): Ab diesem Anteil der Bildhoehe (0 oben, 1 unten)
 # sind sie weg. 0.56 ist die Linie auf Philipps Foto, etwa auf Brusthoehe der stehenden Figur. Mit dem ersten Fang kommen sie in steigdauer Sekunden.
 @export var wolken_intro_ab: float = 0.56
+# Der Hinweis, wie man faehrt. Er steht oben, sobald die Kanone da ist, und geht weg, wenn man so weit gefahren ist, in Pixeln.
+@export var hinweis_weg: float = 300.0
+@export_multiline var hinweis_maus: String = "Maus zur Seite, A/D oder Pfeiltasten: fahren"
+@export_multiline var hinweis_handy: String = "Joystick zur Seite: fahren"
 
 # Die Flugkraft aller Fliegen, die oben im Faecher haengen.
 var flugkraft: int = 0
@@ -72,6 +76,8 @@ var griff_platz: Vector2 = Vector2.ZERO
 # Die Fahrt der Hand aus dem Bild und zurueck, und die Fahrt der Kanone von unten. null heisst: Es gab noch keine.
 var armfahrt: Tween = null
 var kanonenfahrt: Tween = null
+# Wo die Kanone stand, als der Hinweis zum Fahren erschien.
+var hinweis_start_x: float = 0.0
 # true heisst: 100 Flugkraft sind erreicht, das Ende mit der Untertasse laeuft. Ab dann zaehlt kein Fang und kein Verlust mehr.
 var im_all: bool = false
 # true heisst: Er ist abgestuerzt und liegt am Boden, bis alle Steine durch sind (aufstehen).
@@ -119,6 +125,7 @@ func _process(delta: float) -> void:
 	# Die Wiese und die Einstellungsfliege fahren zur Seite mit der Kanone mit. So landet man immer an derselben Stelle.
 	$Boden.scroll_offset.x = $Kanone.position.x
 	$Einstellungsfliege.position.x = $Kanone.position.x + fliege_abstand
+	hinweis_pruefen()
 
 
 func wackeln(staerke: float, dauer: float) -> void:
@@ -171,6 +178,30 @@ func kanone_kommt() -> void:
 func spielen() -> void:
 	$Kanone.set_process(true)
 	$Hindernisse.set_process(true)
+	hinweis_zeigen()
+
+
+# Zeigt oben, wie man faehrt: am Handy mit dem Joystick, sonst mit Maus oder Tasten. Merkt sich, wo die Kanone dabei steht.
+func hinweis_zeigen() -> void:
+	var hinweis: Label = $Bedienung/Hinweis
+	if DisplayServer.is_touchscreen_available():
+		hinweis.text = hinweis_handy
+	else:
+		hinweis.text = hinweis_maus
+	hinweis.visible = true
+	hinweis_start_x = $Kanone.position.x
+
+
+# Ist die Kanone weit genug gefahren, hat man es verstanden: Der Hinweis blendet in einer halben Sekunde aus.
+func hinweis_pruefen() -> void:
+	var hinweis: Label = $Bedienung/Hinweis
+	if not hinweis.visible or hinweis.modulate.a < 1.0:
+		return
+	if absf($Kanone.position.x - hinweis_start_x) < hinweis_weg:
+		return
+	var weg: Tween = create_tween()
+	weg.tween_property(hinweis, "modulate:a", 0.0, 0.5)
+	weg.tween_callback(hinweis.hide)
 
 
 # Wird von der Figur gerufen, wenn die Einstiegs-Sequenz nach dem ersten Treffer vorbei ist. Mit dabei: die Nadel mit der Fliege.
@@ -202,7 +233,7 @@ func fliege_zaehlen(dazu: int) -> void:
 		steigen.tween_callback($Kanone/Ende.starten)
 		# Keine neuen Fliegen mehr, die freien fliegen davon, jede von der Kanone weg.
 		$Erzeuger.set_process(false)
-		get_tree().call_group("steuerung", "wegfahren")
+		$Bedienung/Hinweis.visible = false
 		for fliege in $Erzeuger.get_children():
 			fliege.flucht = $Kanone.position.direction_to(fliege.position)
 		$Ton/Sieg.play()
