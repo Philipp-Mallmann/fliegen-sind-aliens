@@ -8500,3 +8500,42 @@ Ausserdem: Philipp hat im Editor die normale Fliege (Groesse 0,57 auf 0,77) und 
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe: Teleport-Fliege weit weg von der Kanone, eine Nadel fliegt schraeg auf sie zu: Ab 320 Pixel Abstand ist `nadel_kommt()` wahr, sie glitcht und `entkommt` ist wahr, die Nadel fliegt durch.
 
 Weil die normale und die schnelle Fliege groesser sind, waere ihr Warnumriss mitgewachsen (er ist ein Kind der Fliege). Die Bilder `umriss/gefahr-normal-*` und `gefahr-schnell-*` (mit `gefahr-rand-*`) sind darum fuer die neue Groesse neu gerechnet, damit die Striche wieder 3 bis 8 Bildschirm-Pixel breit sind wie bei den anderen.
+
+### Nachtrag: Hoehenmesser am Arm statt der grauen Leiste, Stichstelle auf dem Handruecken (28.11.2026)
+
+**Bilder.** `assets/forscher/hoehenmesser/haengen/`: 21 Bilder `hoehenmesser-000.png` bis `-100.png` (die Zahl ist die Flugkraft, je Bild leuchtet ein Laempchen mehr, 0 bis 20) und `guertel.png`. Der Lampenkasten kommt aus deiner Reel-Werkstatt, Lage, Verzerrung und Radiertes aus deiner Krita-Fassung am haengenden Arm. Wie das gerechnet wurde, steht in `WERKZEUGE.md` (P5); im Spiel ist nur das Ergebnis.
+
+**`szenen/spiel.tscn`.** Zwei neue `Sprite2D` unter `Kanone/Haenger/Inhalt`, nach `Oberkoerper`:
+
+```
+[node name="Guertel" type="Sprite2D" parent="Kanone/Haenger/Inhalt"]
+z_index = 1
+position = Vector2(-11, 131)
+
+[node name="Hoehenmesser" type="Sprite2D" parent="Kanone/Haenger/Inhalt"]
+z_index = 1
+position = Vector2(14, 146)
+```
+Sie haengen am selben Knoten wie Kopf, Hose und Oberkoerper, darum pendeln und wachsen sie mit dem Forscher mit und verschwinden mit ihm beim Absturz. Die Koerperbilder liegen bei (-219, -23); der Hoehenmesser liegt im Koerperbild bei (233, 169), also bei -219 + 233 = 14 und -23 + 169 = 146. `z_index = 1` wie der Oberkoerper, und weil sie in der Liste danach kommen, liegen sie davor (erst Guertel, dann Hoehenmesser). `centered = false` heisst: `position` ist die linke obere Ecke. Den Papierrand bekommen sie von selbst (`papierrand.gd`).
+
+Geloescht: `Kanone/RechteHand/Leiste` (die graue ProgressBar). Verschoben: `Kanone/RechteHand/Stichstelle` von (140, 240)-(200, 440) nach (100, 50)-(200, 140), also vom Unterarm auf den Handruecken, weil dort jetzt der Hoehenmesser sitzt.
+
+Am Knoten `Spiel` steht die Liste der 21 Bilder: `hoehenmesser_bilder = Array[Texture2D]([ExtResource("hm_000"), ...])`.
+
+**`skripte/spiel.gd`.**
+
+```gdscript
+@export var hoehenmesser_bilder: Array[Texture2D] = []
+```
+Eine Liste von Bildern, im Inspector am Knoten `Spiel` zu sehen. Platz 0 ist das Bild ohne Laempchen, Platz 20 das mit allen.
+
+```gdscript
+func anzeige_schreiben() -> void:
+	var nummer: int = clampi(flugkraft / 5, 0, hoehenmesser_bilder.size() - 1)
+	$Kanone/Haenger/Inhalt/Hoehenmesser.texture = hoehenmesser_bilder[nummer]
+```
+`flugkraft / 5` mit zwei ganzen Zahlen gibt eine ganze Zahl, der Rest faellt weg: 0 bis 4 ergibt 0, 5 bis 9 ergibt 1, 100 ergibt 20. `clampi` haelt die Nummer zwischen 0 und 20, falls die Flugkraft einmal ueber 100 geht. Dann bekommt der Hoehenmesser das passende Bild. Die Zeilen, die vorher die Leiste gefuellt, ihren Hoechstwert gesetzt und sie beim Absturz ausgeblendet haben, sind weg.
+
+**So wurde es angeschaut.** Schnellcheck PASS (`spiel.gd`), Verify PASS. Probe: Abheben, dann in die Flugansicht, Flugkraft 0, 5, 50, 100 gesetzt und Bilder gemacht: 0, 1, 10 und 20 Laempchen, der Hoehenmesser sitzt auf dem Unterarm zwischen Hand und Aermel. Die Stichstelle (rot gezeigt) liegt auf dem Handruecken. Nicht angeschaut: wie es beim Pendeln und in Bewegung wirkt, und eine echte Stechfliege an der neuen Stelle.
+
+**Fragen.** 1. Welches Bild zeigt der Hoehenmesser bei Flugkraft 49? 2. Warum verschwindet der Hoehenmesser beim Absturz, ohne dass eine Zeile dafuer da ist? 3. Was passiert, wenn man im Inspector nur 20 statt 21 Bilder eintraegt?

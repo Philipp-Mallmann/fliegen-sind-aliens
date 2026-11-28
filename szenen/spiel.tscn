@@ -72,6 +72,28 @@
 [ext_resource type="Texture2D" uid="uid://cjxi35vrrrtec" path="res://assets/forscher/haengen/haengen-hose.png" id="hg_hose"]
 [ext_resource type="Texture2D" uid="uid://brwnvcnwhxykl" path="res://assets/forscher/haengen/haengen-kopf.png" id="hg_kopf"]
 [ext_resource type="Texture2D" uid="uid://c1lsyiem3hqg3" path="res://assets/forscher/haengen/haengen-oberkoerper.png" id="hg_oberkoerper"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-000.png" id="hm_000"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-005.png" id="hm_005"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-010.png" id="hm_010"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-015.png" id="hm_015"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-020.png" id="hm_020"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-025.png" id="hm_025"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-030.png" id="hm_030"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-035.png" id="hm_035"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-040.png" id="hm_040"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-045.png" id="hm_045"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-050.png" id="hm_050"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-055.png" id="hm_055"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-060.png" id="hm_060"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-065.png" id="hm_065"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-070.png" id="hm_070"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-075.png" id="hm_075"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-080.png" id="hm_080"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-085.png" id="hm_085"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-090.png" id="hm_090"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-095.png" id="hm_095"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-100.png" id="hm_100"]
+[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/guertel.png" id="hm_guertel"]
 [ext_resource type="Texture2D" uid="uid://dvpbbqtn603vf" path="res://assets/hintergrund/riffel/riffel-1-blau.png" id="p01"]
 [ext_resource type="Texture2D" uid="uid://bdl0imbn3qaak" path="res://assets/hintergrund/riffel/riffel-2-gelb.png" id="p02"]
 [ext_resource type="Texture2D" uid="uid://d2xht8namsnb4" path="res://assets/hintergrund/riffel/riffel-3-creme.png" id="p03"]
@@ -264,6 +286,7 @@ shader_parameter/papier_korn = ExtResource("papier_korn")
 
 [node name="Spiel" type="Node2D" unique_id=218368046]
 script = ExtResource("5_spiel")
+hoehenmesser_bilder = Array[Texture2D]([ExtResource("hm_000"), ExtResource("hm_005"), ExtResource("hm_010"), ExtResource("hm_015"), ExtResource("hm_020"), ExtResource("hm_025"), ExtResource("hm_030"), ExtResource("hm_035"), ExtResource("hm_040"), ExtResource("hm_045"), ExtResource("hm_050"), ExtResource("hm_055"), ExtResource("hm_060"), ExtResource("hm_065"), ExtResource("hm_070"), ExtResource("hm_075"), ExtResource("hm_080"), ExtResource("hm_085"), ExtResource("hm_090"), ExtResource("hm_095"), ExtResource("hm_100")])
 
 [node name="Hintergrund" type="CanvasLayer" parent="." unique_id=817190884 node_paths=PackedStringArray("kanone")]
 layer = -1
@@ -524,6 +547,18 @@ position = Vector2(-219, -23)
 texture = ExtResource("hg_oberkoerper")
 centered = false
 
+[node name="Guertel" type="Sprite2D" parent="Kanone/Haenger/Inhalt"]
+z_index = 1
+position = Vector2(-11, 131)
+texture = ExtResource("hm_guertel")
+centered = false
+
+[node name="Hoehenmesser" type="Sprite2D" parent="Kanone/Haenger/Inhalt"]
+z_index = 1
+position = Vector2(14, 146)
+texture = ExtResource("hm_000")
+centered = false
+
 [node name="Arm" type="Node2D" parent="Kanone" unique_id=1776390834]
 z_index = 1
 
@@ -570,23 +605,12 @@ offset_right = 580.0
 offset_bottom = -620.0
 color = Color(0.6, 0.6, 0.6, 0)
 
-[node name="Leiste" type="ProgressBar" parent="Kanone/RechteHand" unique_id=552392177]
-layout_mode = 0
-offset_left = -120.0
-offset_top = 65.0
-offset_right = -40.0
-offset_bottom = 500.0
-rotation = 0.328
-pivot_offset = Vector2(40, 435)
-fill_mode = 3
-show_percentage = false
-
 [node name="Stichstelle" type="ReferenceRect" parent="Kanone/RechteHand" unique_id=674756912]
 layout_mode = 0
-offset_left = 140.0
-offset_top = 240.0
+offset_left = 100.0
+offset_top = 50.0
 offset_right = 200.0
-offset_bottom = 440.0
+offset_bottom = 140.0
 mouse_filter = 2
 border_color = Color(1, 0.2, 0.2, 1)
 border_width = 3.0

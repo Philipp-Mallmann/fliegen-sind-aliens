@@ -39,6 +39,8 @@ extends Node2D
 # arm_dauer Sekunden zurueck an den Griff.
 @export var arm_weg: float = 800.0
 @export var arm_dauer: float = 0.4
+# Die 21 Bilder des Hoehenmessers am Arm: 0, 1, 2 ... 20 Laempchen an. Je 5 Flugkraft leuchtet eines mehr.
+@export var hoehenmesser_bilder: Array[Texture2D] = []
 
 # Die Flugkraft aller Fliegen, die oben im Faecher haengen.
 var flugkraft: int = 0
@@ -72,7 +74,6 @@ func _ready() -> void:
 	$Kanone/Figur.spielstart.connect(erster_fang)
 	$Kanone/Faecher.verloren.connect(fliege_verlieren)
 	$Kanone/Aufstehen.animation_finished.connect(neustart)
-	$Kanone/RechteHand/Leiste.max_value = ziel
 	$Kanone/Kamera.zoom = Vector2.ONE * zoom_totale
 	$Kanone/Kamera.offset.y = versatz_totale
 	$Kanone/Arm.visible = false
@@ -260,11 +261,10 @@ func kanone_halten() -> void:
 
 
 # Blendet beim Absturz alles aus, was zur Kanone und zur Hand gehoert, und danach wieder ein:
-# die Kanone, die Flugkraft-Leiste und den Draht jeder Nadel, der gerade an der Kanone haengt.
+# die Kanone und den Draht jeder Nadel, der gerade an der Kanone haengt. (Der Hoehenmesser sitzt am Arm und verschwindet mit ihm.)
 # Die Kanone gibt es erst, wenn sie nach dem ersten Fang von unten gekommen ist (kanone_da).
 func kanone_zeigen(sichtbar: bool) -> void:
 	$Kanone/Arm.visible = sichtbar and kanone_da
-	$Kanone/RechteHand/Leiste.visible = sichtbar
 	for nadel in get_tree().get_nodes_in_group("nadeln"):
 		# Einblenden: alle. Ausblenden: nur die, deren Draht an der Kanone festhaengt (Anker im Knoten Arm).
 		if sichtbar or (nadel.anker != null and $Kanone/Arm.is_ancestor_of(nadel.anker)):
@@ -330,5 +330,8 @@ func entsperren() -> void:
 	$Kanone.steigt = false
 
 
+# Zeigt die Flugkraft am Hoehenmesser: Bild Nummer flugkraft / 5 (ganze Zahl, 7 / 5 ist 1).
+# clampi haelt die Nummer zwischen 0 und dem letzten Bild, auch wenn die Flugkraft einmal ueber 100 geht.
 func anzeige_schreiben() -> void:
-	$Kanone/RechteHand/Leiste.value = flugkraft
+	var nummer: int = clampi(flugkraft / 5, 0, hoehenmesser_bilder.size() - 1)
+	$Kanone/Haenger/Inhalt/Hoehenmesser.texture = hoehenmesser_bilder[nummer]
