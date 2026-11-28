@@ -19,6 +19,11 @@ uniform bool innen_rand = true;
 // Ein Rechteck (x, y, Breite, Hoehe in Bildschirm-Koordinaten der Ebene), in dem KEIN Rand gemalt wird. Breite 0 heisst: aus.
 // Die Naegel auf dem Regler bekommen so nur dort einen Rand, wo sie ueber das Brett hinausragen. Setzt regler.gd.
 uniform vec4 aussparen = vec4(0.0);
+// Nur fuer Menuebilder, die bis an ihren Rand gehen (die Holzbretter): ihre Groesse in Pixeln. Dann wird die Flaeche,
+// auf die gemalt wird, um aussen_px nach aussen vergroessert, und der Rand liegt aussen statt innen. 0 heisst: aus.
+// Setzt papierrand.gd.
+uniform vec2 flaeche = vec2(0.0);
+uniform float aussen_px = 12.0;
 // Nur fuer die Wolken in der Startszene (spiel.gd): Unterhalb von unten_ab (Anteil der Bildhoehe, 0 oben, 1 unten)
 // wird das Bild so deckend wie unten_deckkraft. Mit 1.0 und 1.0 (so steht es hier) aendert sich nichts.
 uniform float unten_ab = 1.0;
@@ -53,12 +58,22 @@ void vertex() {
 	knoten_farbe = COLOR;
 	// Wie stark das Bild auf dem Bildschirm vergroessert ist: eigene Groesse mal Kamera-Zoom.
 	massstab = length((CANVAS_MATRIX * MODEL_MATRIX)[0].xy);
+	if (flaeche.x > 0.0) {
+		// UV ist an den Ecken 0 oder 1. richtung zeigt darum von der Mitte weg zur Ecke (-1 oder +1 je Achse).
+		vec2 richtung = UV * 2.0 - 1.0;
+		VERTEX += richtung * aussen_px;
+		UV += richtung * aussen_px / flaeche;
+	}
 	welt = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	lokal = VERTEX;
 }
 
 void fragment() {
 	vec4 farbe = texture(TEXTURE, UV);
+	// Ausserhalb des Bildes (in der vergroesserten Flaeche) ist es durchsichtig.
+	if (UV.x < 0.0 || UV.x > 1.0 || UV.y < 0.0 || UV.y > 1.0) {
+		farbe = vec4(0.0);
+	}
 	COLOR = farbe * knoten_farbe;
 	vec2 px = TEXTURE_PIXEL_SIZE;
 	// Ein Menuebild (TextureRect) zeigt seine Textur oft verkleinert, ohne dass der Knoten selbst verkleinert ist.

@@ -8,6 +8,8 @@ extends Node2D
 @export var groesster_winkel: float = 3.0
 # Wie weit der erste Schwung ausschlagen darf, wenn die Kanone in eine neue Richtung losfaehrt, in Grad.
 @export var erster_winkel: float = 5.0
+# Wie viel staerker die Feder ueber der Grenze zurueckzieht als das Pendel selbst.
+@export var wand: float = 6.0
 # Wie lange eine ganze Schwingung (hin und zurueck) dauert, in Sekunden.
 @export var schwingdauer: float = 1.6
 # Wie schnell das Schwingen abklingt. 0 heisst: nie.
@@ -54,22 +56,26 @@ func _process(delta: float) -> void:
 	# darum + ruck. (Bis 28.11. stand hier - ruck, da schwang er in Fahrtrichtung.)
 	var eigen: float = TAU / schwingdauer
 	var beschleunigung: float = -eigen * eigen * winkel - daempfung * winkeltempo + ruck * mitnahme
+	# Ueber der Grenze zieht eine viel staerkere Feder zurueck (eine weiche Wand). Vorher wurde dort hart abgeschnitten
+	# und der Schwung auf 0 gesetzt; dann klebte der Arm an der Grenze, solange gefahren wurde.
+	if absf(winkel) > grenze:
+		beschleunigung -= wand * eigen * eigen * (absf(winkel) - grenze) * signf(winkel)
+		# Laeuft er weiter hinaus, schluckt die Wand den Schwung (bremst stark), statt ihn zurueckzuwerfen.
+		if winkel * winkeltempo > 0.0:
+			beschleunigung -= wand * eigen * winkeltempo
 	winkeltempo += beschleunigung * delta
 	winkel += winkeltempo * delta
-	# Faehrt der Drehpunkt in eine neue Richtung los, darf der erste Schwung weiter ausschlagen.
+	# Faehrt der Drehpunkt in eine neue Richtung los, darf der erste Schwung weiter ausschlagen. Aber nur, wenn der
+	# Koerper nicht schon auf diese Seite haengt (beim Abbremsen schwingt er bereits dorthin); sonst haengt er erst
+	# bei der normalen Grenze und schwingt dann noch weiter.
 	if absf(tempo) > 50.0 and signf(tempo) != fahrtrichtung:
 		fahrtrichtung = signf(tempo)
-		grenze = deg_to_rad(erster_winkel)
-		erste_seite = 0.0
-	# Weiche Grenze statt hartem Anschlag. Gerechnet wird mit dem Winkel des Pendels; gezeigt wird er durch tanh:
-	# tanh waechst bei kleinen Werten fast gleich mit und wird zur Grenze hin immer langsamer. So bremst der Schwung
-	# vor der Grenze ab, wie ein echtes Pendel. Das Pendel selbst darf hoechstens doppelt so weit, dort ist tanh(2)
-	# schon 96 Prozent; geteilt durch tanh(2) liegt die gezeigte Grenze genau bei grenze.
-	if absf(winkel) > 2.0 * grenze:
-		winkel = clampf(winkel, -2.0 * grenze, 2.0 * grenze)
-		if winkel * winkeltempo > 0.0:
-			winkeltempo = 0.0
-	rotation = grenze * tanh(winkel / grenze) / tanh(2.0)
+		if winkel * fahrtrichtung < deg_to_rad(1.0):
+			grenze = deg_to_rad(erster_winkel)
+			erste_seite = 0.0
+	# Weiche Grenze beim Zeigen: tanh waechst bei kleinen Werten fast gleich mit und wird zur Grenze hin immer
+	# langsamer. So bremst der Schwung vor der Grenze ab, wie ein echtes Pendel.
+	rotation = grenze * tanh(winkel / grenze)
 	# Der erste Schwung ist vorbei, wenn der Koerper auf die andere Seite zurueckschwingt. Dann gilt wieder die normale Grenze.
 	if grenze > deg_to_rad(groesster_winkel):
 		if erste_seite == 0.0 and absf(winkel) > deg_to_rad(1.0):

@@ -9011,3 +9011,15 @@ Lage: Bei stehen 2, warten 1 und warten 2 so, wie du sie in Krita gesetzt hast. 
 **So wurde es angeschaut.** Verify PASS. Probe: Totale am Start, jedes Bild von stehen und warten einzeln, dann Aufstehen mit Aufprall und Knien: in allen sechs sitzt der leere Hoehenmesser am Unterarm. Nicht angeschaut: die sechs Fallen-Bilder (in der Luft, dort ist kein Hoehenmesser), und ob dir die Lage bei stehen 1, Aufprall und Knien gefaellt.
 
 **Frage.** Warum genuegt es, nur die `ext_resource`-Zeilen zu aendern, und die Animationen selbst bleiben unberuehrt?
+
+### Nachtrag: Rand der Holzbretter aussen, Pendeln ohne Haengenbleiben (28.11.2026)
+
+**Holzbretter.** Die Bretter gehen bis an den Rand ihres Bildes. Darum lag der Papierrand innen (`innen_rand`), und seine gerissene Seite zeigte nach innen. Ein Shader kann nur auf der Flaeche malen, die der Knoten hat; deshalb wird die Flaeche jetzt vergroessert:
+- `shader/papierrand.gdshader`: neu `flaeche` (Groesse des Bildes in Pixeln) und `aussen_px` (12). Im `vertex`-Teil wird jede Ecke um `aussen_px` nach aussen geschoben (`richtung` ist -1 oder +1 je Achse, weil `UV` an den Ecken 0 oder 1 ist), und `UV` um genau so viel weiter, damit das Bild selbst nicht verzerrt. Was dann ausserhalb von 0 bis 1 liegt, ist durchsichtig, und dort hat der Rand Platz.
+- `skripte/papierrand.gd`: Ein `TextureRect`, dessen Bild am Rand deckend ist (`bis_an_den_rand`: ein Pixel links in der Mitte und oben in der Mitte), bekommt eine eigene Kopie des Materials mit seiner `flaeche` und ohne `innen_rand`.
+
+**Pendeln.** `skripte/haengen.gd`: Zwei Ursachen fuer das Haengenbleiben bei 3 Grad und den Schwung auf 5 danach.
+1. Ueber der Grenze wurde der Winkel abgeschnitten und der Schwung auf 0 gesetzt; so klebte der Arm an der Grenze. Jetzt zieht dort eine viel staerkere Feder zurueck (`wand`, 6-mal so stark wie das Pendel), und laeuft er weiter hinaus, bremst sie ihn stark (`- wand * eigen * winkeltempo`). Gezeigt wird `grenze * tanh(winkel / grenze)`.
+2. Beim Richtungswechsel haengt der Koerper vom Abbremsen schon auf der neuen Seite. Die 5 Grad fuer den ersten Schwung gibt es jetzt nur, wenn er noch nicht dorthin haengt (`winkel * fahrtrichtung < 1 Grad`).
+
+Angeschaut: Schnellcheck PASS (`papierrand.gd`, `haengen.gd`), Verify PASS. Probe Einstellungen: der gerissene Rand liegt aussen um die Bretter. Probe Pendel mit dem Tempo der Kanone (360 Pixel pro Sekunde, 720 Beschleunigung): Anfahren 4,7 Grad, Abbremsen ruhig auf 3, Richtungswechsel ohne Sprung auf 5, kein Hin- und Herschlagen.

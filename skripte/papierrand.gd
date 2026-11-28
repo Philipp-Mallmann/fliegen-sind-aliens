@@ -23,5 +23,22 @@ func einrahmen(knoten: Node) -> void:
 		return
 	if (knoten is Sprite2D or knoten is AnimatedSprite2D or knoten is TextureRect) and knoten.material == null:
 		knoten.material = material
+		if knoten is TextureRect and bis_an_den_rand(knoten.texture):
+			# Ein Brett geht bis an den Rand seines Bildes. Dann bekommt es ein eigenes Material, das seine Flaeche
+			# nach aussen vergroessert (shader/papierrand.gdshader, flaeche). So liegt der gerissene Rand aussen.
+			var eigenes: ShaderMaterial = material.duplicate()
+			eigenes.set_shader_parameter("flaeche", knoten.size)
+			eigenes.set_shader_parameter("innen_rand", false)
+			knoten.material = eigenes
 	for kind in knoten.get_children():
 		einrahmen(kind)
+
+
+# true heisst: Das Bild ist an seinem Rand deckend (links in der Mitte und oben in der Mitte gemessen).
+func bis_an_den_rand(bild: Texture2D) -> bool:
+	if bild == null:
+		return false
+	var pixel: Image = bild.get_image()
+	var links: float = pixel.get_pixel(0, pixel.get_height() / 2).a
+	var oben: float = pixel.get_pixel(pixel.get_width() / 2, 0).a
+	return links > 0.5 and oben > 0.5
