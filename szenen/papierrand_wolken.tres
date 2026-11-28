@@ -8,3 +8,5 @@ shader = ExtResource("1_shader")
 shader_parameter/papier_korn = ExtResource("2_korn")
 shader_parameter/schwelle = 0.06
 shader_parameter/innen_rand = false
+shader_parameter/bild_saettigung = 0.7
+shader_parameter/bild_aufhellen = 0.08

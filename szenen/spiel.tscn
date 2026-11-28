@@ -128,6 +128,8 @@
 [ext_resource type="Shader" path="res://shader/regenbogen.gdshader" id="regenbogen_shader"]
 [ext_resource type="Script" path="res://skripte/titel.gd" id="titel_skript"]
 [ext_resource type="Shader" path="res://shader/farbton.gdshader" id="farbton_shader"]
+[ext_resource type="Shader" path="res://shader/blass.gdshader" id="blass_shader"]
+[ext_resource type="Script" path="res://skripte/filter.gd" id="filter_skript"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
 animations = [{
@@ -299,6 +301,7 @@ height = 200
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gruen"]
 shader = ExtResource("gruen_shader")
+shader_parameter/korn = ExtResource("papier_korn")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_regenbogen"]
 shader = ExtResource("regenbogen_shader")
@@ -309,6 +312,9 @@ variation_embolden = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_feuer"]
 shader = ExtResource("farbton_shader")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blass"]
+shader = ExtResource("blass_shader")
 
 [node name="Spiel" type="Node2D" unique_id=218368046]
 script = ExtResource("5_spiel")
@@ -322,6 +328,7 @@ bilder = Array[Texture2D]([ExtResource("p01"), ExtResource("p02"), ExtResource("
 flugkraft_je_bild = 12.5
 
 [node name="Pappe" type="TextureRect" parent="Hintergrund" unique_id=1702718226]
+material = SubResource("ShaderMaterial_blass")
 offset_right = 592.0
 offset_bottom = 2352.0
 scale = Vector2(2.4324, 1.8367)
@@ -331,6 +338,7 @@ expand_mode = 1
 stretch_mode = 1
 
 [node name="Naechste" type="TextureRect" parent="Hintergrund" unique_id=1896913251]
+material = SubResource("ShaderMaterial_blass")
 modulate = Color(1, 1, 1, 0)
 offset_right = 592.0
 offset_bottom = 2352.0
@@ -957,8 +965,10 @@ text = "Flies are aliens"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Filter" type="CanvasLayer" parent="."]
+[node name="Filter" type="CanvasLayer" parent="." node_paths=PackedStringArray("kanone")]
 layer = 120
+script = ExtResource("filter_skript")
+kanone = NodePath("../Kanone")
 
 [node name="Folie" type="ColorRect" parent="Filter"]
 material = SubResource("ShaderMaterial_gruen")

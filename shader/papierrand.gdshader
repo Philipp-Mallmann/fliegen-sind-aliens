@@ -23,6 +23,10 @@ uniform vec4 aussparen = vec4(0.0);
 // auf die gemalt wird, um aussen_px nach aussen vergroessert, und der Rand liegt aussen statt innen. 0 heisst: aus.
 // Setzt papierrand.gd.
 uniform vec2 flaeche = vec2(0.0);
+// Wie viel Farbe das Bild selbst behaelt (1 = alles) und wie weit es zu Weiss hin aufgehellt wird (0 = gar nicht).
+// Fuer die Wolken, damit der Hintergrund hinter Fliegen und Figur zuruecktritt. Der Papierrand bleibt weiss.
+uniform float bild_saettigung = 1.0;
+uniform float bild_aufhellen = 0.0;
 uniform float aussen_px = 12.0;
 // Nur fuer die Wolken in der Startszene (spiel.gd): Unterhalb von unten_ab (Anteil der Bildhoehe, 0 oben, 1 unten)
 // wird das Bild so deckend wie unten_deckkraft. Mit 1.0 und 1.0 (so steht es hier) aendert sich nichts.
@@ -75,6 +79,8 @@ void fragment() {
 		farbe = vec4(0.0);
 	}
 	COLOR = farbe * knoten_farbe;
+	float grau = dot(COLOR.rgb, vec3(0.299, 0.587, 0.114));
+	COLOR.rgb = mix(mix(vec3(grau), COLOR.rgb, bild_saettigung), vec3(1.0), bild_aufhellen);
 	vec2 px = TEXTURE_PIXEL_SIZE;
 	// Ein Menuebild (TextureRect) zeigt seine Textur oft verkleinert, ohne dass der Knoten selbst verkleinert ist.
 	// dFdx misst, wie viel sich ein Wert von einem Bildpunkt zum naechsten aendert: einmal die Flaeche, einmal die Textur.

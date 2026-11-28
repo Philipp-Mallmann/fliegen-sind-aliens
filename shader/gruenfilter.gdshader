@@ -8,8 +8,17 @@ uniform sampler2D bildschirm : hint_screen_texture, filter_linear_mipmap;
 uniform vec4 folie : source_color = vec4(1.0, 0.92, 0.75, 1.0);
 // Wie stark die Folie wirkt: 0 heisst gar nicht, 1 heisst voll.
 uniform float staerke = 0.3;
+// Papierkorn ueber allem: das Korn-Bild (aus Pineapple), gekachelt, so viele Pixel gross wie korn_groesse.
+// korn_staerke 0 heisst: kein Korn.
+uniform sampler2D korn : repeat_enable, filter_linear;
+uniform float korn_staerke = 0.0;
+uniform float korn_groesse = 600.0;
 
 void fragment() {
 	vec3 bild = texture(bildschirm, SCREEN_UV).rgb;
-	COLOR = vec4(mix(bild, bild * folie.rgb, staerke), 1.0);
+	vec3 gefaerbt = mix(bild, bild * folie.rgb, staerke);
+	// Das Korn: hell und dunkel um die Mitte (0,5) herum, malgenommen. Wo das Korn-Bild hell ist, wird es etwas heller.
+	float k = texture(korn, FRAGCOORD.xy / korn_groesse).r - 0.5;
+	gefaerbt *= 1.0 + k * korn_staerke;
+	COLOR = vec4(gefaerbt, 1.0);
 }

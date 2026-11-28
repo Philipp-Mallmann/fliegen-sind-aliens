@@ -9255,3 +9255,15 @@ Der Schatten der Steine hoerte genau an der Oberkante des Grases auf (`gras_oben
 - `szenen/hindernis.tscn`: `Spalte` hat `z_index = -2`. Damit liegt der Schatten hinter der Wiese (und hinter den Wolken), und das Gras verdeckt sein Ende.
 
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe: zwei warnende Steine in der Totale, beide Schatten laufen hinter dem Gras aus, kein sichtbares Ende.
+
+### Nachtrag: Hintergrund und Wolken blasser; Papierkorn und Filter nach Hoehe vorbereitet (28.11.2026)
+
+**Blasser Hintergrund** (Philipps Wahl Z34: Fliegen und Figur sollen staerker herausstechen).
+- `shader/blass.gdshader` (neu): Jede Farbe wird mit ihrem Grau gemischt (`saettigung` 0,7 heisst: 70 Prozent Farbe bleiben) und ein wenig zu Weiss hin aufgehellt (`aufhellen` 0,08). Das Grau ist die Helligkeit, wie das Auge sie sieht (`0.299` Rot, `0.587` Gruen, `0.114` Blau). Sitzt an `Hintergrund/Pappe` und `Hintergrund/Naechste`.
+- `shader/papierrand.gdshader`: neu `bild_saettigung` und `bild_aufhellen`, dieselbe Rechnung, nur fuer das Bild, nicht fuer den Papierrand. `szenen/papierrand_wolken.tres` setzt 0,7 und 0,08: Die Wolken sind blasser, ihr Rand bleibt weiss.
+
+**Vorbereitet, noch aus** (Philipp waehlt):
+- Papierkorn: `shader/gruenfilter.gdshader` hat `korn` (das Papierkorn-Bild), `korn_staerke` (0 = aus) und `korn_groesse`. Jede Farbe wird mit `1 + k * korn_staerke` malgenommen, `k` ist das Korn-Bild um seine Mitte (-0,5 bis 0,5); `FRAGCOORD` ist die Stelle auf dem Bildschirm, das Korn liegt also fest auf dem Bild wie Papier.
+- Filter nach Hoehe: `skripte/filter.gd` (neu, am Knoten `Filter`) mischt in jedem Bild `folie_unten` und `folie_oben` nach der Hoehe der Kanone (`lerp`, 0 am Boden bis 1 bei 30000 Pixeln). Beide stehen auf dem warmen Gelb, darum aendert sich bisher nichts.
+
+Angeschaut: Schnellcheck PASS (`filter.gd`), Verify PASS. Vergleichsbilder vorher/nachher am Boden und in der Luft, Korn 0,15 / 0,3 / 0,5, Filter warm gegen warm-nach-blau bei 12, 55 und 95 Flugkraft.
