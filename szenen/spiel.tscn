@@ -122,7 +122,6 @@
 [ext_resource type="Texture2D" uid="uid://1vlwr37wby86" path="res://assets/forscher/stehen/warten-kopf-1.png" id="wa_kopf1"]
 [ext_resource type="Texture2D" uid="uid://dd76awy0adhhy" path="res://assets/forscher/stehen/warten-kopf-2.png" id="wa_kopf2"]
 [ext_resource type="PackedScene" path="res://szenen/zahl.tscn" id="zahl_szene"]
-[ext_resource type="Material" path="res://szenen/papierrand_fliege.tres" id="papier_fliege"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
 animations = [{
@@ -785,7 +784,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-material = ExtResource("papier_fliege")
 texture = ExtResource("efliege_bild")
 expand_mode = 1
 stretch_mode = 5
@@ -862,7 +860,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-material = ExtResource("papier_fliege")
 texture = ExtResource("efliege_bild")
 expand_mode = 1
 stretch_mode = 5
