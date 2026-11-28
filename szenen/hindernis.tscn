@@ -15,11 +15,7 @@ script = ExtResource("1_hindernis")
 steine = Array[Texture2D]([ExtResource("4_stein1"), ExtResource("5_stein2"), ExtResource("6_stein3"), ExtResource("7_stein4"), ExtResource("8_stein5")])
 matsch_szene = ExtResource("2_matsch")
 
-[node name="Spalte" type="ColorRect" parent="."]
-offset_left = -100.0
-offset_right = 100.0
-offset_bottom = 1080.0
-mouse_filter = 2
+[node name="Spalte" type="Polygon2D" parent="."]
 color = Color(0, 0, 0, 0.5)
 
 [node name="Klotz" type="Sprite2D" parent="."]

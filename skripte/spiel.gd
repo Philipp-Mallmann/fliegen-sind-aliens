@@ -383,8 +383,9 @@ func entsperren() -> void:
 	$Kanone.steigt = false
 
 
-# Zeigt die Flugkraft am Hoehenmesser: Bild Nummer flugkraft / 5 (ganze Zahl, 7 / 5 ist 1).
-# clampi haelt die Nummer zwischen 0 und dem letzten Bild, auch wenn die Flugkraft einmal ueber 100 geht.
+# Zeigt die Flugkraft am Hoehenmesser. Das erste Laempchen geht schon beim ersten Fang an (Flugkraft 1 bis 5),
+# das zweite ab 6, das letzte ab 96. ceili rundet auf: 1 / 5.0 ist 0,2 und wird 1; 5 / 5.0 ist 1; 6 / 5.0 ist 1,2 und wird 2.
+# clampi haelt die Nummer zwischen 0 und dem letzten Bild, auch wenn die Flugkraft einmal ueber 100 geht oder unter 0.
 func anzeige_schreiben() -> void:
-	var nummer: int = clampi(flugkraft / 5, 0, hoehenmesser_bilder.size() - 1)
+	var nummer: int = clampi(ceili(flugkraft / 5.0), 0, hoehenmesser_bilder.size() - 1)
 	$Kanone/Haenger/Inhalt/Hoehenmesser.texture = hoehenmesser_bilder[nummer]

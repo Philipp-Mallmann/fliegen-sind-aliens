@@ -9023,3 +9023,40 @@ Lage: Bei stehen 2, warten 1 und warten 2 so, wie du sie in Krita gesetzt hast. 
 2. Beim Richtungswechsel haengt der Koerper vom Abbremsen schon auf der neuen Seite. Die 5 Grad fuer den ersten Schwung gibt es jetzt nur, wenn er noch nicht dorthin haengt (`winkel * fahrtrichtung < 1 Grad`).
 
 Angeschaut: Schnellcheck PASS (`papierrand.gd`, `haengen.gd`), Verify PASS. Probe Einstellungen: der gerissene Rand liegt aussen um die Bretter. Probe Pendel mit dem Tempo der Kanone (360 Pixel pro Sekunde, 720 Beschleunigung): Anfahren 4,7 Grad, Abbremsen ruhig auf 3, Richtungswechsel ohne Sprung auf 5, kein Hin- und Herschlagen.
+
+### Nachtrag: Schatten bis an die breiteste Stelle des Steins, Blutfleck an der Steinkante, erstes Laempchen sofort (28.11.2026)
+
+**Schatten (`szenen/hindernis.tscn`, `skripte/hindernis.gd`).** `Spalte` ist jetzt ein `Polygon2D` statt eines `ColorRect`. Ein Rechteck hat oben eine gerade Kante, darum war zwischen der runden Unterseite des Steins und dem Schatten eine Luecke. Ein Polygon ist eine Flaeche aus Punkten, die man selbst setzt.
+
+```gdscript
+var unterkante: PackedVector2Array = []
+```
+Eine Liste von Punkten: die Unterkante des Steins von links nach rechts.
+
+```gdscript
+func unterkante_messen() -> void:
+	var bild: Image = $Klotz.texture.get_image()
+	...
+	for x in range(0, bild.get_width(), 4):
+		for y in range(bild.get_height() - 1, -1, -1):
+			if bild.get_pixel(x, y).a > 0.5:
+				unterkante.append(Vector2(x - breite / 2.0, $Klotz.position.y - hoehe / 2.0 + y))
+				break
+```
+Fuer jede vierte Bildspalte wird von unten nach oben gesucht, bis ein Punkt nicht mehr durchsichtig ist (`a` ist die Deckkraft, 0 bis 1). `break` beendet die innere Schleife, sobald er gefunden ist. Ganz links und ganz rechts ist das die breiteste Stelle des Steins, links und rechts verschieden hoch. `x - breite / 2.0` und `$Klotz.position.y - hoehe / 2.0 + y` rechnen den Bildpunkt in die Lage des Hindernisses um (der Stein ist um seine Mitte gesetzt). `decompress()` braucht es nur, falls Godot das Bild gepackt hat; aus einem gepackten Bild kann man keine Punkte lesen.
+
+```gdscript
+	var flaeche: PackedVector2Array = unterkante.duplicate()
+	flaeche.append(Vector2(unterkante[unterkante.size() - 1].x, unten))
+	flaeche.append(Vector2(unterkante[0].x, unten))
+	$Spalte.polygon = flaeche
+```
+Die Schattenflaeche: oben die Unterkante, dann rechts senkrecht nach unten bis `unten` (Bildrand oder Gras, wie vorher) und zurueck nach links. Das wird in jedem Bild neu gesetzt, weil sich `unten` aendert. Weil der Stein (`z_index` 2) vor dem Schatten liegt, sieht man den Schatten genau ab der Steinkante.
+
+**Blutfleck.** `matsch.position = Vector2(x, unterkante_bei(x))`: Der Fleck sitzt an der Unterkante des Steins genau dort, wo die Fliege war. Vorher lag er bei y = 0, das sind 150 Pixel unter dem Stein (`ueberstand`). `unterkante_bei(x)` nimmt den gemessenen Punkt, der am naechsten an x liegt.
+
+**Erstes Laempchen (`skripte/spiel.gd`).** `ceili(flugkraft / 5.0)` statt `flugkraft / 5`. `5.0` macht daraus eine Kommazahl (sonst faellt der Rest weg), `ceili` rundet auf: Flugkraft 1 bis 5 ergibt 1, also leuchtet das erste Laempchen schon nach dem ersten Fang in der Totale. 6 bis 10 ergibt 2, ab 96 leuchten alle 20.
+
+**So wurde es angeschaut.** Schnellcheck PASS (`hindernis.gd`, `spiel.gd`), Verify PASS. Probe: alle fuenf Steine nebeneinander, Schatten kraeftig orange eingefaerbt: Er beginnt bei jedem Stein an der Unterkante und geht seitlich bis zur breitesten Stelle hoch, ohne Luecke. Ein Blutfleck je Stein sitzt auf der Kante. Hoehenmesser ueber die echten Signale: Flugkraft 3 = 1 Laempchen, 7 = 2, 44 = 9, 114 = 20. Nicht angeschaut: in Bewegung, und mit der echten Schattenfarbe auf jeder Pappe.
+
+**Fragen.** 1. Warum geht die Suche von unten nach oben und nicht von oben nach unten? 2. Was waere mit `flugkraft / 5` (ohne `.0`) bei Flugkraft 3? 3. Warum muss das Polygon in jedem Bild neu gesetzt werden?

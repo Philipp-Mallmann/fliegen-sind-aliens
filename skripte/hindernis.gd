@@ -69,6 +69,9 @@ var hoehe: float = 120.0
 var volle_warnzeit: float = 9.0
 # Wo die Kanone im letzten Bild war (Hoehe). Daran sieht der Stein, ob und wie schnell sie gerade abstuerzt.
 var kanone_vorher: float = 0.0
+# Die Unterkante des Steins, von links nach rechts: fuer jede Bildspalte (alle 4 Pixel) der unterste Punkt,
+# an dem der Stein nicht durchsichtig ist. In der Lage des Hindernisses. Wird in _ready aus dem Steinbild gemessen.
+var unterkante: PackedVector2Array = []
 
 
 func _ready() -> void:
@@ -76,9 +79,7 @@ func _ready() -> void:
 	breite = $Klotz.texture.get_width()
 	hoehe = $Klotz.texture.get_height()
 	$Klotz.position.y = -hoehe / 2.0 - ueberstand
-	$Spalte.offset_left = -breite / 2.0
-	$Spalte.offset_right = breite / 2.0
-	$Spalte.offset_top = -ueberstand
+	unterkante_messen()
 	# Kurz bevor das Bild gemalt wird, setzt sich die Warnung an den oberen Bildrand (an_den_rand).
 	# Erst dann sind Kanone und Kamera fuer dieses Bild fertig bewegt (auch das Steigen, ein Tween, kommt erst nach _process).
 	RenderingServer.frame_pre_draw.connect(an_den_rand)
@@ -144,14 +145,44 @@ func an_den_rand() -> void:
 		position.y = kamera.get_screen_center_position().y - 540.0 / kamera.zoom.y
 
 
-# Der Schatten faengt an der Unterkante des Steins an (offset_top, in _ready gesetzt) und reicht bis knapp unter
-# den unteren Bildrand, aber nie tiefer als bis zum Gras. Er wird in jedem Bild neu gezogen, waehrend der Warnung
-# und waehrend der Stein faellt. So ist er nie laenger als ein Bild hoch, auch wenn man ganz lang abstuerzt.
-# Liegt der Stein schon unter dem Bild oder im Gras, gibt es keinen Schatten mehr.
+# Misst die Unterkante des Steins am Bild: Fuer jede Bildspalte wird von unten nach oben gesucht, bis ein Punkt
+# nicht mehr durchsichtig ist (Deckkraft ueber 0,5). Ganz links und ganz rechts ist das die breiteste Stelle
+# des Steins, dazwischen die runde Unterseite. Spalten, in denen gar nichts vom Stein ist, fallen weg.
+func unterkante_messen() -> void:
+	var bild: Image = $Klotz.texture.get_image()
+	if bild.is_compressed():
+		bild.decompress()
+	unterkante.clear()
+	for x in range(0, bild.get_width(), 4):
+		for y in range(bild.get_height() - 1, -1, -1):
+			if bild.get_pixel(x, y).a > 0.5:
+				# Bildpunkt (x, y) liegt im Hindernis bei: x links von der Mitte, y ueber dem Klotz-Mittelpunkt.
+				unterkante.append(Vector2(x - breite / 2.0, $Klotz.position.y - hoehe / 2.0 + y))
+				break
+
+
+# Wie tief die Unterkante des Steins an dieser Stelle liegt (x in der Lage des Hindernisses).
+# Genommen wird der gemessene Punkt, der am naechsten an x liegt.
+func unterkante_bei(x: float) -> float:
+	var bester: Vector2 = unterkante[0]
+	for punkt in unterkante:
+		if absf(punkt.x - x) < absf(bester.x - x):
+			bester = punkt
+	return bester.y
+
+
+# Der Schatten ist eine Flaeche (Polygon2D): oben genau die Unterkante des Steins, von der breitesten Stelle links
+# ueber die runde Unterseite bis zur breitesten Stelle rechts. So gibt es keine Luecke zwischen Stein und Schatten.
+# Unten reicht er bis knapp unter den unteren Bildrand, aber nie tiefer als bis zum Gras. Er wird in jedem Bild
+# neu gezogen, waehrend der Warnung und waehrend der Stein faellt. Liegt der Stein unter dem Bild oder im Gras,
+# gibt es keinen Schatten mehr.
 func schatten_ziehen() -> void:
 	var unten: float = minf(bildrand_unten() + ueberstand, gras_oben) - global_position.y
-	$Spalte.offset_bottom = unten
-	$Spalte.visible = unten > $Spalte.offset_top
+	var flaeche: PackedVector2Array = unterkante.duplicate()
+	flaeche.append(Vector2(unterkante[unterkante.size() - 1].x, unten))
+	flaeche.append(Vector2(unterkante[0].x, unten))
+	$Spalte.polygon = flaeche
+	$Spalte.visible = unten > -ueberstand
 
 
 # Wo der untere Bildrand gerade in der Welt liegt: die Bildmitte der Kamera plus die halbe Bildhoehe.
@@ -202,5 +233,7 @@ func plattmachen(fliege: Node2D) -> void:
 	var matsch: Node2D = matsch_szene.instantiate()
 	matsch.modulate = fliege.blut_farbe
 	add_child(matsch)
-	matsch.position = Vector2(to_local(fliege.global_position).x, 0.0)
+	# Der Fleck sitzt genau an der Unterkante des Steins, an der Stelle, wo die Fliege getroffen wurde.
+	var x: float = to_local(fliege.global_position).x
+	matsch.position = Vector2(x, unterkante_bei(x))
 	fliege.queue_free()
