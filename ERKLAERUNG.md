@@ -8482,3 +8482,19 @@ Angeschaut: Schnellcheck PASS (`papierrand.gd`), Verify PASS. Probe: Totale und 
 Angeschaut: Schnellcheck PASS (`bildrand.gd`), Verify PASS. Probe: Totale und alle acht Pappen (Flugkraft 6, 19, 31, 44, 56, 69, 81, 94): Rand oben, links, rechts; unten nur ohne Wiese; Wiese oben mit Rand; Wolken nur aussen. Ein heller Streifen weiter unten in der Wiese ist kein Rand, sondern die hellen Grasspitzen im Foto (gleich ohne Material).
 
 **Nachtrag dazu, gleicher Tag:** Philipp: "der Bildschirm soll einfach komplett einmal in diesem Papier umrandet sein", also auch unten, wenn die Wiese zu sehen ist. Darum ist `skripte/bildrand.gd` wieder geloescht, der Knoten `Bildrand` hat kein Skript mehr, und im Shader ist `unten` weg: Alle vier Kanten haben immer den Rand. Die Oberkante der Wiese behaelt ihren Rand.
+
+### Nachtrag: Teleport-Fliege weicht auch in der Totale aus (28.11.2026)
+
+Bisher sprang die Teleport-Fliege nur, wenn die Kanone seitlich unter ihr war (`ausloese_weite`). In der Totale schiesst die Kanone aber schraeg aus der Hand der Figur, darum sprang sie dort nie.
+
+`skripte/fliege_teleport.gd`: neu `nadel_weite` (350 Pixel) und `nadel_kommt()`. Sie geht durch alle Knoten der Gruppe `nadeln` (jede Nadel ist in dieser Gruppe, `nadel.tscn`). Nadeln, die stecken oder schon Fliegen tragen (`aufgespiesste` nicht leer), zaehlen nicht. Fuer die anderen:
+```gdscript
+		var zu_mir: Vector2 = global_position - nadel.global_position
+		if zu_mir.length() < nadel_weite and zu_mir.dot(nadel.richtung) > 0.0:
+			return true
+```
+`zu_mir` ist der Pfeil von der Nadel zur Fliege. `length()` ist seine Laenge, also der Abstand. `dot` (Skalarprodukt) ist positiv, wenn zwei Pfeile ungefaehr in dieselbe Richtung zeigen: hier, wenn die Nadel auf die Fliege zufliegt und nicht schon an ihr vorbei ist. In `fliegen` steht jetzt `... < ausloese_weite or nadel_kommt()`: Eins von beiden reicht, dann glitcht sie weg wie bisher.
+
+Ausserdem: Philipp hat im Editor die normale Fliege (Groesse 0,57 auf 0,77) und die schnelle Fliege groesser gemacht (`fliege_normal.tscn`, `fliege_schnell.tscn`).
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Probe: Teleport-Fliege weit weg von der Kanone, eine Nadel fliegt schraeg auf sie zu: Ab 320 Pixel Abstand ist `nadel_kommt()` wahr, sie glitcht und `entkommt` ist wahr, die Nadel fliegt durch.

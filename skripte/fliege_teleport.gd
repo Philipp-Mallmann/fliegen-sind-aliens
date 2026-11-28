@@ -11,6 +11,9 @@ extends "res://skripte/fliege.gd"
 @export var strecke: float = 150.0
 # Wie nah die Kanone seitlich unter ihr sein muss, damit sie springt, in Pixeln.
 @export var ausloese_weite: float = 120.0
+# Sie springt auch, wenn eine fliegende Nadel so nah ist (Pixel) und auf sie zufliegt. So weicht sie auch in der Totale
+# aus, wo die Kanone schraeg schiesst und nicht unter ihr steht.
+@export var nadel_weite: float = 350.0
 # Wie oft sie hintereinander springen kann, bevor sie sich erholen muss.
 @export var spruenge: int = 3
 # Wie viele Sekunden sie sich danach erholt. So lange springt sie nicht.
@@ -75,7 +78,7 @@ func fliegen(delta: float) -> void:
 		if flackert_noch <= 0.0:
 			springen()
 		return
-	if absf(position.x - kanone.position.x) < ausloese_weite:
+	if absf(position.x - kanone.position.x) < ausloese_weite or nadel_kommt():
 		flackert_noch = flacker_zeit
 		entkommt = true
 
@@ -118,3 +121,16 @@ func leuchten_zeigen(ladung: float) -> void:
 func glitchen(staerke: float) -> void:
 	material.set_shader_parameter("staerke", clampf(staerke, 0.0, 1.0))
 	material.set_shader_parameter("zufall", randf() * 100.0)
+
+
+# true heisst: Eine leere Nadel ist nah und fliegt auf die Fliege zu.
+func nadel_kommt() -> bool:
+	for nadel in get_tree().get_nodes_in_group("nadeln"):
+		# Nur Nadeln, die noch leer fliegen. Steckt sie oder traegt sie schon Fliegen (im Faecher), ist sie keine Gefahr mehr.
+		if nadel.steckt or not nadel.aufgespiesste.is_empty():
+			continue
+		var zu_mir: Vector2 = global_position - nadel.global_position
+		# dot ist positiv, wenn die Nadel in Richtung der Fliege fliegt (die Fliege liegt vor ihr, nicht hinter ihr).
+		if zu_mir.length() < nadel_weite and zu_mir.dot(nadel.richtung) > 0.0:
+			return true
+	return false

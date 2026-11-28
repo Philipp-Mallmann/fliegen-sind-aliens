@@ -7,10 +7,10 @@
 [ext_resource type="Texture2D" uid="uid://dd7l47b1iam6y" path="res://assets/fluegel/schlag/normal-hinten-2.png" id="f_hinten_2"]
 [ext_resource type="Texture2D" uid="uid://dbk4cben2fr2l" path="res://assets/fluegel/schlag/normal-vorn-1.png" id="f_vorn_1"]
 [ext_resource type="Texture2D" uid="uid://b26jdle8qyjeh" path="res://assets/fluegel/schlag/normal-vorn-2.png" id="f_vorn_2"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-normal-1.png" id="g_1"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-normal-2.png" id="g_2"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-rand-normal-1.png" id="gr_1"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-rand-normal-2.png" id="gr_2"]
+[ext_resource type="Texture2D" uid="uid://d4hkn4c35i44p" path="res://assets/fliegen/spiel/umriss/gefahr-rand-normal-1.png" id="gr_1"]
+[ext_resource type="Texture2D" uid="uid://bqtlyctmvhs6y" path="res://assets/fliegen/spiel/umriss/gefahr-rand-normal-2.png" id="gr_2"]
+[ext_resource type="Texture2D" uid="uid://cxe0tt0vmvo7o" path="res://assets/fliegen/spiel/umriss/gefahr-normal-1.png" id="g_1"]
+[ext_resource type="Texture2D" uid="uid://bay5xacgm5hex" path="res://assets/fliegen/spiel/umriss/gefahr-normal-2.png" id="g_2"]
 
 [sub_resource type="Animation" id="Animation_flattern"]
 resource_name = "flattern"
@@ -72,10 +72,10 @@ _data = {
 
 [node name="Fliege" type="Node2D" unique_id=388245555 groups=["fliegen"]]
 z_index = 1
-scale = Vector2(0.5714356, 0.5714356)
+scale = Vector2(0.76687163, 0.76687163)
 script = ExtResource("1_fliege")
-blick_folgt = false
 blut_farbe = Color(0.82, 0.3, 0.47, 1)
+blick_folgt = false
 
 [node name="Fluegel" type="ColorRect" parent="." unique_id=1573888345]
 visible = false
@@ -95,13 +95,13 @@ offset_bottom = 50.0
 mouse_filter = 2
 color = Color(0.1, 0.1, 0.1, 1)
 
-[node name="Gefahr" type="Sprite2D" parent="."]
+[node name="Gefahr" type="Sprite2D" parent="." unique_id=1174031561]
 visible = false
 position = Vector2(0, -2.5)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("g_1")
 
-[node name="Rand" type="Sprite2D" parent="Gefahr"]
+[node name="Rand" type="Sprite2D" parent="Gefahr" unique_id=716125892]
 texture = ExtResource("gr_1")
 
 [node name="FluegelHinten" type="Sprite2D" parent="." unique_id=1022432824]

@@ -1,19 +1,17 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene format=3 uid="uid://b6c6i5qrm6bv6"]
 
-[ext_resource type="Script" path="res://skripte/fliege_schnell.gd" id="1_fliege"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/summen.ogg" id="2_summen"]
-
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/fliege-skizze-kraeftig.png" id="9_bild"]
-[ext_resource type="Texture2D" path="res://assets/fluegel/schlag/schnell-vorn-1.png" id="f_vorn_1"]
-[ext_resource type="Texture2D" path="res://assets/fluegel/schlag/schnell-vorn-2.png" id="f_vorn_2"]
-[ext_resource type="Texture2D" path="res://assets/fluegel/schlag/schnell-hinten-1.png" id="f_hinten_1"]
-[ext_resource type="Texture2D" path="res://assets/fluegel/schlag/schnell-hinten-2.png" id="f_hinten_2"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/fliege-skizze-schlag-1.png" id="k_1"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/fliege-skizze-schlag-2.png" id="k_2"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-schnell-1.png" id="g_1"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-schnell-2.png" id="g_2"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-rand-schnell-1.png" id="gr_1"]
-[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-rand-schnell-2.png" id="gr_2"]
+[ext_resource type="Script" uid="uid://det57yqk0y33s" path="res://skripte/fliege_schnell.gd" id="1_fliege"]
+[ext_resource type="AudioStream" uid="uid://dw1q8333j2j27" path="res://assets/audio/sfx/summen.ogg" id="2_summen"]
+[ext_resource type="Texture2D" uid="uid://g43oi78q4ota" path="res://assets/fluegel/schlag/schnell-hinten-1.png" id="f_hinten_1"]
+[ext_resource type="Texture2D" uid="uid://bjuxabqap8ofs" path="res://assets/fluegel/schlag/schnell-hinten-2.png" id="f_hinten_2"]
+[ext_resource type="Texture2D" uid="uid://deomdgbnhp742" path="res://assets/fluegel/schlag/schnell-vorn-1.png" id="f_vorn_1"]
+[ext_resource type="Texture2D" uid="uid://bpxfvajum153d" path="res://assets/fluegel/schlag/schnell-vorn-2.png" id="f_vorn_2"]
+[ext_resource type="Texture2D" uid="uid://bdeb0y4n272h6" path="res://assets/fliegen/spiel/umriss/gefahr-rand-schnell-1.png" id="gr_1"]
+[ext_resource type="Texture2D" uid="uid://dn2c41hma00fr" path="res://assets/fliegen/spiel/umriss/gefahr-rand-schnell-2.png" id="gr_2"]
+[ext_resource type="Texture2D" uid="uid://b3ptgtrjugsn7" path="res://assets/fliegen/spiel/umriss/gefahr-schnell-1.png" id="g_1"]
+[ext_resource type="Texture2D" uid="uid://d2eogqcpybr77" path="res://assets/fliegen/spiel/umriss/gefahr-schnell-2.png" id="g_2"]
+[ext_resource type="Texture2D" uid="uid://b41s15djpqr03" path="res://assets/fliegen/spiel/fliege-skizze-schlag-1.png" id="k_1"]
+[ext_resource type="Texture2D" uid="uid://bq1rhf3cfgomv" path="res://assets/fliegen/spiel/fliege-skizze-schlag-2.png" id="k_2"]
 
 [sub_resource type="Animation" id="Animation_flattern"]
 resource_name = "flattern"
@@ -85,15 +83,16 @@ _data = {
 &"flattern": SubResource("Animation_flattern")
 }
 
-[node name="Fliege" type="Node2D" groups=["fliegen"]]
+[node name="Fliege" type="Node2D" unique_id=1064667169 groups=["fliegen"]]
 z_index = 1
+scale = Vector2(1.1177502, 1.1122876)
 script = ExtResource("1_fliege")
-blut_farbe = Color(0.82, 0.3, 0.47, 1)
 tempo_langsam = 400.0
 tempo_schnell = 720.0
 flugkraft = 4
+blut_farbe = Color(0.82, 0.3, 0.47, 1)
 
-[node name="Fluegel" type="ColorRect" parent="."]
+[node name="Fluegel" type="ColorRect" parent="." unique_id=866783299]
 visible = false
 offset_left = -40.0
 offset_top = -50.0
@@ -102,7 +101,7 @@ offset_bottom = -25.0
 mouse_filter = 2
 color = Color(0.6, 0.6, 0.6, 1)
 
-[node name="Koerper" type="ColorRect" parent="."]
+[node name="Koerper" type="ColorRect" parent="." unique_id=1929050231]
 visible = false
 offset_left = -50.0
 offset_top = -25.0
@@ -111,36 +110,34 @@ offset_bottom = 50.0
 mouse_filter = 2
 color = Color(0.2, 0.2, 0.2, 1)
 
-[node name="Gefahr" type="Sprite2D" parent="."]
+[node name="Gefahr" type="Sprite2D" parent="." unique_id=2079448879]
 visible = false
-position = Vector2(0, -31.0)
+position = Vector2(0, -31)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("g_1")
 
-[node name="Rand" type="Sprite2D" parent="Gefahr"]
+[node name="Rand" type="Sprite2D" parent="Gefahr" unique_id=1660049350]
 texture = ExtResource("gr_1")
 
-[node name="FluegelHinten" type="Sprite2D" parent="."]
+[node name="FluegelHinten" type="Sprite2D" parent="." unique_id=175398430]
 position = Vector2(13.3, -45.6)
 scale = Vector2(0.2167, 0.2167)
 texture = ExtResource("f_hinten_1")
 
-[node name="Bild" type="Sprite2D" parent="."]
+[node name="Bild" type="Sprite2D" parent="." unique_id=1230802632]
 scale = Vector2(0.2167, 0.2167)
 texture = ExtResource("k_1")
 
-[node name="FluegelVorn" type="Sprite2D" parent="."]
+[node name="FluegelVorn" type="Sprite2D" parent="." unique_id=810182943]
 position = Vector2(23.7, -45.4)
 scale = Vector2(0.2167, 0.2167)
 texture = ExtResource("f_vorn_1")
 
-[node name="Flattern" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_fluegel")
-}
+[node name="Flattern" type="AnimationPlayer" parent="." unique_id=89390095]
+libraries/ = SubResource("AnimationLibrary_fluegel")
 autoplay = &"flattern"
 
-[node name="Art" type="Label" parent="."]
+[node name="Art" type="Label" parent="." unique_id=1695565813]
 visible = false
 offset_left = -50.0
 offset_top = -25.0
@@ -151,14 +148,14 @@ text = "S"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Summen" type="AudioStreamPlayer2D" parent="."]
+[node name="Summen" type="AudioStreamPlayer2D" parent="." unique_id=1864886215]
 stream = ExtResource("2_summen")
 volume_db = -20.0
 autoplay = true
 max_distance = 760.0
 bus = &"Effekte"
 
-[node name="Loch" type="ColorRect" parent="."]
+[node name="Loch" type="ColorRect" parent="." unique_id=1381715843]
 visible = false
 offset_left = -8.0
 offset_top = -8.0
