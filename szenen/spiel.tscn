@@ -125,6 +125,7 @@
 [ext_resource type="Shader" path="res://shader/gruenfilter.gdshader" id="gruen_shader"]
 [ext_resource type="Shader" path="res://shader/regenbogen.gdshader" id="regenbogen_shader"]
 [ext_resource type="Script" path="res://skripte/titel.gd" id="titel_skript"]
+[ext_resource type="Shader" path="res://shader/farbton.gdshader" id="farbton_shader"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
 animations = [{
@@ -304,6 +305,9 @@ shader = ExtResource("regenbogen_shader")
 base_font = ExtResource("schrift_freckle")
 variation_embolden = 1.0
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_feuer"]
+shader = ExtResource("farbton_shader")
+
 [node name="Spiel" type="Node2D" unique_id=218368046]
 script = ExtResource("5_spiel")
 hoehenmesser_bilder = Array[Texture2D]([ExtResource("hm_000"), ExtResource("hm_005"), ExtResource("hm_010"), ExtResource("hm_015"), ExtResource("hm_020"), ExtResource("hm_025"), ExtResource("hm_030"), ExtResource("hm_035"), ExtResource("hm_040"), ExtResource("hm_045"), ExtResource("hm_050"), ExtResource("hm_055"), ExtResource("hm_060"), ExtResource("hm_065"), ExtResource("hm_070"), ExtResource("hm_075"), ExtResource("hm_080"), ExtResource("hm_085"), ExtResource("hm_090"), ExtResource("hm_095"), ExtResource("hm_100")])
@@ -456,6 +460,7 @@ centered = false
 z_index = 1
 
 [node name="FeuerLinks" type="AnimatedSprite2D" parent="Kanone/Arm" unique_id=1793062495]
+material = SubResource("ShaderMaterial_feuer")
 visible = false
 position = Vector2(-124.7, -8.9)
 rotation = -1.5707964
@@ -465,6 +470,7 @@ autoplay = "default"
 flip_h = true
 
 [node name="FeuerRechts" type="AnimatedSprite2D" parent="Kanone/Arm" unique_id=1015791158]
+material = SubResource("ShaderMaterial_feuer")
 visible = false
 position = Vector2(123.8, -8.9)
 rotation = 1.5707964

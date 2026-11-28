@@ -9173,3 +9173,11 @@ Angeschaut: Verify PASS. Probe: Totale mit Titel zu zwei Zeitpunkten (Farben und
 Angeschaut: Verify PASS. Probe: Totale mit dunklerem Titel und warmem Filter.
 
 **Nachtrag Titel:** Der weisse Sticker-Rand (`Titel/Rand`, `outline_size`) ist doppelt so dick: 96 statt 48 Pixel (Philipp: "nochmal doppelt so dick").
+
+### Nachtrag: Feuer der Triebwerke eisblau (28.11.2026)
+
+`shader/farbton.gdshader` (neu) dreht den Farbton im Farbkreis: Die Farbe wird in Farbton, Saettigung und Helligkeit umgerechnet (`zu_hsv`), der Farbton um `drehung` Grad weitergeschoben (`fract` haelt ihn zwischen 0 und 1, also einmal rundherum) und zurueckgerechnet (`zu_rgb`). Helligkeit und Kraeftigkeit bleiben, die Bilddateien des Feuers auch.
+
+Gemessen: Das Leuchten des Hoehenmessers liegt bei 181 Grad (Eisblau), das Feuer im Mittel bei 44 Grad (Orange). Darum `drehung` 137. `szenen/spiel.tscn`: `Kanone/Arm/FeuerLinks` und `FeuerRechts` haben dieses Material.
+
+Angeschaut: Verify PASS. Probe: beide Feuer an, eisblau wie das Leuchten des Hoehenmessers daneben.
