@@ -20,6 +20,9 @@ signal spielstart(nadel: Node2D)
 @export var kippwinkel: float = 20.0
 # Wie schnell sie kippt, in Grad pro Sekunde.
 @export var kipptempo: float = 80.0
+# Um diesen Punkt kippt sie, gemessen vom Nullpunkt der Figur: die Unterkante ihres Bildes (Philipp, 29.11.: "ganz unten am Rand").
+# Das Bild beginnt bei y -1094,2 und ist 1516 Pixel hoch (bis zur untersten deckenden Zeile) mal 0,935: -1094,2 + 1417,5 = 323,3.
+@export var drehpunkt: Vector2 = Vector2(0, 323.3)
 # Wie lange die Figur nach dem ersten Treffer braucht, um ein Stueck abzuheben, in Sekunden.
 @export var einstieg_dauer: float = 0.3
 # Wie hoch die Figur dabei schon abhebt, in Pixeln. 132 ist eine Kopfhoehe.
@@ -99,6 +102,14 @@ func _process(delta: float) -> void:
 func kippen(delta: float) -> void:
 	var ziel: float = Input.get_axis("links", "rechts") * kippwinkel
 	rotation_degrees = move_toward(rotation_degrees, ziel, kipptempo * delta)
+	kipp_ort_setzen()
+
+
+# Die Figur dreht sich von sich aus um ihren Nullpunkt, und der liegt 323 Pixel ueber der Unterkante ihres Bildes.
+# Damit sie sich um drehpunkt (ganz unten) dreht, wird sie nachgeschoben: Dreht man drehpunkt um den Nullpunkt,
+# wandert er zu drehpunkt.rotated(rotation). Um genau dieses Stueck zurueck verschoben, bleibt er stehen.
+func kipp_ort_setzen() -> void:
+	position = start_lage.origin + drehpunkt - drehpunkt.rotated(rotation)
 
 
 func zielen() -> void:
@@ -139,6 +150,7 @@ func erster_treffer(nadel: Node2D) -> void:
 	# Der Koerper steht ab jetzt gerade. Der Arm behaelt dabei seine Richtung.
 	$Schulter.rotation += rotation
 	rotation = 0.0
+	kipp_ort_setzen()
 	anhaengen()
 
 

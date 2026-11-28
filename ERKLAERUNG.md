@@ -9538,3 +9538,18 @@ Dein Wunsch: Tim kommt in den Dank, er hat die normale Fliege gemalt. Sie dreht 
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe im Fenster, vier Bilder kurz nacheinander: Tim, beide Fliegen drehen spiegelbildlich und bleiben auf dem Brett. Nicht angeschaut: im Browser.
 
 **Fragen.** 1. Warum dreht sich der rechte Platz andersherum? 2. Was passiert ohne `platz.rotation = 0.0`, wenn man von Tim weiterblaettert? 3. Warum wuerde die Fliege im Kreis gehen, wenn das Schweben an der Figur saesse?
+
+
+## Kippen um die Fuesse (`skripte/start_totale.gd`, 29.11.2026)
+
+Dein Wunsch: Wenn man am Anfang mit A, D oder den Pfeiltasten kippt, soll der Forscher sich ganz unten drehen, dort wo sein Bild aufhoert, nicht so weit oben.
+
+Bisher drehte `kippen` die Figur mit `rotation_degrees` um ihren Nullpunkt. Der liegt bei der Kanone 1212 tiefer (dort beginnt die Wiese), das Bild des Koerpers geht aber noch 323 Pixel weiter nach unten.
+
+- Neu `drehpunkt = (0, 323.3)`: der Punkt, um den sie kippt, vom Nullpunkt aus gemessen. Das Bild beginnt bei -1094,2, die unterste deckende Zeile ist 1516 Pixel tiefer, mal der Groesse 0,935 sind das 1417,5. -1094,2 + 1417,5 = 323,3.
+- Neu `kipp_ort_setzen()`: Dreht man die Figur um ihren Nullpunkt, wandert der Drehpunkt von `drehpunkt` nach `drehpunkt.rotated(rotation)`. Die Figur wird um genau den Unterschied verschoben (`position = start_lage.origin + drehpunkt - drehpunkt.rotated(rotation)`). So bleibt der Drehpunkt stehen, und alles dreht sich um ihn. `start_lage` ist der Ort vom Anfang (aus `_ready`).
+- `kippen` ruft es nach jeder Drehung auf, `erster_treffer` nach dem Geradestellen (`rotation = 0`), damit sie dann wieder genau am Anfangsort steht.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Probe ohne Fenster: bei 0, +20 und -20 Grad liegt der Drehpunkt immer bei (130, 1535), der Kopf wandert zur Seite. Nicht angeschaut: im Fenster.
+
+**Fragen.** 1. Warum reicht `rotation_degrees` allein nicht? 2. Was passiert, wenn `drehpunkt` (0, 0) ist? 3. Warum muss `erster_treffer` den Ort zuruecksetzen?
