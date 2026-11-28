@@ -87,6 +87,7 @@ _data = {
 z_index = 1
 scale = Vector2(1.25, 1.244)
 script = ExtResource("1_fliege")
+trefferflaeche = 140.0
 tempo_langsam = 400.0
 tempo_schnell = 720.0
 flugkraft = 4

@@ -135,6 +135,7 @@ _data = {
 z_index = 1
 material = SubResource("ShaderMaterial_glitch")
 script = ExtResource("1_fliege")
+trefferflaeche = 186.0
 blut_farbe = Color(0.82, 0.56, 0.29, 1)
 tempo_langsam = 100.0
 tempo_schnell = 180.0

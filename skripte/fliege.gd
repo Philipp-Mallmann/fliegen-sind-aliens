@@ -30,6 +30,10 @@ extends Node2D
 @export var wende_weg: float = 20.0
 # Wie schnell der Warnstreifen-Umriss blinkt: so lange dauert einmal an und aus, in Sekunden.
 @export var gefahr_takt: float = 0.3
+# Wie gross die Trefferflaeche fuer die Nadel ist: ein Quadrat um die Mitte der Fliege, Seitenlaenge in Pixeln
+# (so wie die Welt ohne Zoom misst, egal wie gross die Fliege in ihrer Szene gezogen ist).
+# 0 heisst: aus dem Bild gerechnet (halbe_groesse mal trefferzugabe der Nadel).
+@export var trefferflaeche: float = 0.0
 
 # Das Tempo dieser einen Fliege. Wird beim Start ausgewuerfelt.
 var tempo: float = 0.0

@@ -132,6 +132,9 @@ func trifft(kandidat: Node2D, nur_darueber: bool) -> bool:
 	if kandidat.leben > 1 and not aufgespiesste.is_empty():
 		return false
 	var halb: float = kandidat.halbe_groesse * trefferzugabe
+	# Hat die Fliege eine eigene Trefferflaeche (fliege.gd), gilt die: halb so breit wie die Seitenlaenge.
+	if kandidat.trefferflaeche > 0.0:
+		halb = kandidat.trefferflaeche / 2.0
 	var seitlich: float = absf(kandidat.global_position.x - global_position.x)
 	if seitlich > halb:
 		return false

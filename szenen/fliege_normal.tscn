@@ -74,6 +74,7 @@ _data = {
 z_index = 1
 scale = Vector2(0.76687163, 0.76687163)
 script = ExtResource("1_fliege")
+trefferflaeche = 108.0
 blut_farbe = Color(0.82, 0.3, 0.47, 1)
 blick_folgt = false
 

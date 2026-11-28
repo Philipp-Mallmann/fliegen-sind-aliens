@@ -9267,3 +9267,31 @@ Angeschaut: Schnellcheck PASS, Verify PASS. Probe: zwei warnende Steine in der T
 - Filter nach Hoehe: `skripte/filter.gd` (neu, am Knoten `Filter`) mischt in jedem Bild `folie_unten` und `folie_oben` nach der Hoehe der Kanone (`lerp`, 0 am Boden bis 1 bei 30000 Pixeln). Beide stehen auf dem warmen Gelb, darum aendert sich bisher nichts.
 
 Angeschaut: Schnellcheck PASS (`filter.gd`), Verify PASS. Vergleichsbilder vorher/nachher am Boden und in der Luft, Korn 0,15 / 0,3 / 0,5, Filter warm gegen warm-nach-blau bei 12, 55 und 95 Flugkraft.
+
+### Nachtrag: Jede Fliegenart hat ihre eigene Trefferflaeche (28.11.2026)
+
+Bisher rechnete die Nadel die Trefferflaeche aus dem Bild (`halbe_groesse` mal `trefferzugabe`), aber ohne die Groesse, auf die die Fliege in ihrer Szene gezogen ist. Darum war sie beim Boss viel zu klein und bei der normalen Fliege groesser als die Fliege. Du hast die Groessen am Bild ausgesucht.
+
+**`skripte/fliege.gd`.**
+
+```gdscript
+@export var trefferflaeche: float = 0.0
+```
+Die Seitenlaenge des Treffer-Quadrats in Pixeln, so wie die Welt misst (die Groesse der Fliegenszene ist schon drin). 0 heisst: wie bisher aus dem Bild gerechnet.
+
+**`skripte/nadel.gd`**, in `trifft`:
+
+```gdscript
+	var halb: float = kandidat.halbe_groesse * trefferzugabe
+	if kandidat.trefferflaeche > 0.0:
+		halb = kandidat.trefferflaeche / 2.0
+```
+Hat die Fliege eine eigene Flaeche, gilt die. `halb` ist die halbe Seite: Die Nadel trifft, wenn sie seitlich und senkrecht hoechstens so weit von der Mitte der Fliege entfernt ist.
+
+**Szenen** (`szenen/fliege_*.tscn`, Knoten `Fliege`, im Inspector "Trefferflaeche"): normal 108, schnell 140, scheu 146, Koeder 185, Heuschrecke 166, Teleport 186, Boss 500. Normal, scheu, Koeder und Teleport sind die Werte von vorher (rot im Bild), die Heuschrecke der gruene, schnell und Boss deine eigenen.
+
+Der Stein misst weiter mit `halbe_groesse` mal der Groesse der Fliege, daran hat sich nichts geaendert.
+
+**So wurde es angeschaut.** Schnellcheck PASS (`fliege.gd`, `nadel.gd`), Verify PASS. Probe mit einer echten Nadel je Fliegenart: 2 Pixel innerhalb des Rands trifft sie, 2 Pixel ausserhalb nicht, bei allen sieben. (Die Teleport-Fliege ist waehrend des Teleportierens absichtlich nicht zu treffen, `entkommt`; das ist unveraendert.) Nicht angeschaut: wie es sich im Spiel anfuehlt.
+
+**Fragen.** 1. Warum ist die Trefferflaeche in der Szene in Welt-Pixeln angegeben und nicht in Bildpunkten? 2. Was passiert bei einer neuen Fliegenart, bei der niemand `trefferflaeche` eintraegt?
