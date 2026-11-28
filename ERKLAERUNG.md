@@ -9134,3 +9134,9 @@ Nach der Sitzzeit (`ablauf.tween_callback(vom_arm)`, direkt nach `tween_interval
 **So wurde es angeschaut.** Schnellcheck PASS, Verify PASS. Probe: Stechfliege losgeschickt, waehrend sie sass, pendelte der Arm von 0,5 bis 1,6 Grad: Der Stachel wanderte in der Welt mit (622 auf 617), auf der Hand blieb er an derselben Stelle (54, 121). Sichtbare Groesse blieb 1. Danach hing sie wieder an der Kanone, flog weg und wurde geloescht. Nicht angeschaut: in Bewegung, und ob sie beim Zurueckhaengen sichtbar ruckt.
 
 **Frage.** Warum muss `sitz_ort` in `vom_arm` neu gesetzt werden?
+
+### Nachtrag: Heuschrecke im Schwarm der Totale (28.11.2026)
+
+`szenen/spiel.tscn`, Knoten `Erzeuger`: In `schwarm_szenen` (die Arten, aus denen der Schwarm in der Totale gebaut wird) fehlte die Heuschrecke. Sie steht jetzt als sechste Art in der Liste (`ExtResource("40_heuschrecke")`).
+
+Angeschaut: Verify PASS. Probe: Schwarm in der Totale gezaehlt: normale 5, schnelle 3, scheue 5, Koeder 3, Teleport 5, Heuschrecke 4.

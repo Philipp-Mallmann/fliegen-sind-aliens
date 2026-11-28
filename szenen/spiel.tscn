@@ -360,7 +360,7 @@ region_rect = Rect2(0, 0, 640, 640)
 script = ExtResource("6_erzeuger")
 kanone = NodePath("../Kanone")
 zonen = NodePath("../Zonen")
-schwarm_szenen = Array[PackedScene]([ExtResource("3_fliege"), ExtResource("17_schnell"), ExtResource("18_scheu"), ExtResource("19_koeder"), ExtResource("20_teleport")])
+schwarm_szenen = Array[PackedScene]([ExtResource("3_fliege"), ExtResource("17_schnell"), ExtResource("18_scheu"), ExtResource("19_koeder"), ExtResource("20_teleport"), ExtResource("40_heuschrecke")])
 
 [node name="Hindernisse" type="Node2D" parent="." unique_id=635002288 node_paths=PackedStringArray("kanone", "faecher", "hintergrund")]
 script = ExtResource("8_hindernisse")
