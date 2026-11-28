@@ -119,6 +119,7 @@
 [ext_resource type="PackedScene" path="res://szenen/ende.tscn" id="ende_szene"]
 [ext_resource type="Script" path="res://skripte/wolken.gd" id="wolken_skript"]
 [ext_resource type="Shader" path="res://shader/glanzstreifen.gdshader" id="glanz_shader"]
+[ext_resource type="Shader" path="res://shader/glitch_gruppe.gdshader" id="glitch_gruppe_shader"]
 [ext_resource type="Script" uid="uid://cvku0lkffoxw1" path="res://skripte/warten.gd" id="warten_skript"]
 [ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-1-hoehenmesser.png" id="wa_koerper1"]
 [ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-2-hoehenmesser.png" id="wa_koerper2"]
@@ -310,6 +311,9 @@ shader = ExtResource("gruen_shader")
 shader_parameter/korn = ExtResource("papier_korn")
 shader_parameter/korn_staerke = 0.15
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glitch_titel"]
+shader = ExtResource("glitch_gruppe_shader")
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glanz"]
 shader = ExtResource("glanz_shader")
 
@@ -426,6 +430,7 @@ nadel_szene = ExtResource("2_nadel")
 joystick = NodePath("../Bedienung/Joystick")
 
 [node name="Aufstehen" type="AnimatedSprite2D" parent="Kanone" unique_id=1527670631]
+z_index = 3
 position = Vector2(18.999992, 1170)
 scale = Vector2(0.8322026, 0.840139)
 sprite_frames = SubResource("SpriteFrames_aufstehen")
@@ -1145,7 +1150,11 @@ script = ExtResource("titel_skript")
 figur = NodePath("../Kanone/Figur")
 ecke_glanz = NodePath("../Einstellungen/Ecke/Bild/Glanz")
 
-[node name="Rand" type="Label" parent="Titel"]
+[node name="Gruppe" type="CanvasGroup" parent="Titel"]
+material = SubResource("ShaderMaterial_glitch_titel")
+fit_margin = 130.0
+
+[node name="Rand" type="Label" parent="Titel/Gruppe"]
 offset_left = 20.0
 offset_top = 95.0
 offset_right = 1420.0
@@ -1160,7 +1169,7 @@ text = "Flies are aliens"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Schrift" type="Label" parent="Titel"]
+[node name="Schrift" type="Label" parent="Titel/Gruppe"]
 material = SubResource("ShaderMaterial_regenbogen")
 offset_left = 20.0
 offset_top = 95.0

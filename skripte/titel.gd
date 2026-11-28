@@ -5,8 +5,9 @@ extends CanvasLayer
 
 # Die Figur in der Totale. Ist sie nicht mehr aktiv, hat das Spiel begonnen.
 @export var figur: Node2D
-# Wie lange das Ausblenden dauert, in Sekunden.
-@export var ausblenden_dauer: float = 0.4
+# Wie lange das Erscheinen und das Verschwinden dauern, in Sekunden. Beides mit dem Glitch der Teleport-Fliege:
+# Der Schriftzug zerfaellt in Streifen (shader/glitch_gruppe.gdshader an der CanvasGroup Gruppe, Philipp 29.11.).
+@export var glitch_dauer: float = 0.4
 # Der Glanz: wie schnell er ueber die Schrift wandert, in Pixeln pro Sekunde (vorher 490, jetzt halb so schnell),
 # und wie lange danach Pause ist, in Sekunden.
 @export var glanz_tempo: float = 245.0
@@ -20,6 +21,9 @@ var geht: bool = false
 
 
 func _ready() -> void:
+	# Erscheinen: von ganz zerfallen (1) zu ganz da (0).
+	var auftauchen: Tween = create_tween()
+	auftauchen.tween_method(glitchen, 1.0, 0.0, glitch_dauer)
 	glanz_laufen()
 
 
@@ -29,7 +33,7 @@ func glanz_laufen() -> void:
 	while true:
 		# Schraeg gemessen (x + y * 0.6) ist die Schrift 1400 + 230 * 0.6 = 1538 Pixel lang. Der Streifen startet
 		# genau eine halbe Breite (84) vor ihr und endet eine halbe Breite hinter ihr.
-		await glanz_fahren($Schrift.material, -84.0, 1622.0)
+		await glanz_fahren($Gruppe/Schrift.material, -84.0, 1622.0)
 		if ecke_glanz != null:
 			# Gleich danach, ohne Pause, ueber das Symbol: 114 x 104 gross, schraeg gemessen 114 + 104 * 0.6 = 176.
 			await glanz_fahren(ecke_glanz.material, -84.0, 260.0)
@@ -69,7 +73,14 @@ func ausblenden() -> void:
 	if geht:
 		return
 	geht = true
+	# Verschwinden: von ganz da (0) zu ganz zerfallen (1), dann weg.
 	var weg: Tween = create_tween()
-	weg.tween_property($Schrift, "modulate:a", 0.0, ausblenden_dauer)
-	weg.parallel().tween_property($Rand, "modulate:a", 0.0, ausblenden_dauer)
+	weg.tween_method(glitchen, 0.0, 1.0, glitch_dauer)
 	weg.tween_callback(queue_free)
+
+
+# Wie bei der Teleport-Fliege (fliege_teleport.gd, glitchen): die Staerke setzen und jedes Bild neu wuerfeln,
+# damit die Streifen flackern.
+func glitchen(staerke: float) -> void:
+	$Gruppe.material.set_shader_parameter("staerke", staerke)
+	$Gruppe.material.set_shader_parameter("zufall", randf() * 100.0)

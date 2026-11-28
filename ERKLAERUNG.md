@@ -9597,3 +9597,30 @@ Dein Fund: Das Einstellungs-Symbol blieb mit dem Glanz darauf haengen, als waere
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe ohne Fenster: gewartet, bis der Streifen auf dem Symbol war (Ort 50), dann den Titel ausgeblendet. 1,5 Sekunden spaeter: Titel weg, Streifen bei -10000, also nicht mehr zu sehen.
 
 **Fragen.** 1. Warum reichte die Zeile am Ende von `glanz_fahren` nicht? 2. Was waere ohne `is_instance_valid`?
+
+## Titel erscheint und verschwindet mit dem Teleport-Glitch; fallender Forscher vor den Steinen (29.11.2026)
+
+Dein Wunsch: Der Schriftzug "Flies are aliens" soll beim Erscheinen und beim Verschwinden zerfallen wie die Teleport-Fliege, wenn sie wegspringt. Und die Felsen sollen hinter Koerper und Kopf des fallenden Forschers liegen.
+
+### Titel (`shader/glitch_gruppe.gdshader` neu, `skripte/titel.gd`, `szenen/spiel.tscn`)
+
+Der Glitch der Teleport-Fliege (`glitch.gdshader`) schneidet ein Bild in waagerechte Streifen, schiebt sie zur Seite und laesst einzelne wegfallen. Auf eine Schrift laesst er sich nicht direkt legen: Bei einem `Label` ist jeder Buchstabe ein eigenes kleines Bild, die Streifen waeren pro Buchstabe.
+
+**`spiel.tscn`.** Unter `Titel` liegt neu `Gruppe`, eine `CanvasGroup`. `Rand` und `Schrift` sind jetzt ihre Kinder. Eine CanvasGroup malt erst alles, was in ihr liegt, in einen Zwischenspeicher und zeichnet ihn dann als ein Bild, mit ihrem eigenen Material. `fit_margin = 130`: So viel Rand bekommt der Zwischenspeicher rundherum, damit Streifen, die bis 120 Pixel zur Seite rutschen, nicht abgeschnitten werden.
+
+**`glitch_gruppe.gdshader`.** Derselbe Glitch, aber er liest aus dem Zwischenspeicher (`screen_texture`, an der Stelle `SCREEN_UV`, mit `textureLod`), so wie es die Godot-Doku zu CanvasGroup zeigt. Die Streifen werden auf dem Bildschirm gezaehlt (`FRAGCOORD.y / streifen_hoehe`, 16 Pixel hoch), die Verschiebung ist in Bildschirm-Pixeln (`versatz` 120, mal `SCREEN_PIXEL_SIZE.x` in UV umgerechnet). `c.rgb /= c.a` steht so in der Doku: Im Zwischenspeicher ist die Farbe schon mit der Deckkraft malgenommen.
+
+**`titel.gd`.**
+- `glitch_dauer` (0,4) ersetzt `ausblenden_dauer`.
+- `_ready`: `tween_method(glitchen, 1.0, 0.0, glitch_dauer)`: Der Titel erscheint, von ganz zerfallen zu ganz da. Das passiert beim Spielstart und nach jedem Neustart (nach dem Aufstehen).
+- `ausblenden`: statt langsam durchsichtig zu werden `tween_method(glitchen, 0.0, 1.0, glitch_dauer)`, danach `queue_free`.
+- `glitchen(staerke)` - neu: setzt `staerke` und eine neue Zufallszahl im Material der Gruppe, wie `glitchen` in `fliege_teleport.gd`. Die neue Zufallszahl in jedem Bild laesst die Streifen flackern.
+- Der Glanz liest das Material jetzt bei `$Gruppe/Schrift`.
+
+### Fallender Forscher (`szenen/spiel.tscn`)
+
+`Kanone/Aufstehen` (der fallende, liegende und aufstehende Forscher) hat `z_index = 3`. Der Stein im Hindernis hat 2, das Warnschild auch. Hoeher heisst weiter vorn, also liegt der Forscher jetzt vor den Steinen.
+
+Angeschaut: Schnellcheck PASS (`titel.gd`), Verify PASS. Im Fenster: Titel normal (sieht aus wie vorher, mit Regenbogen und Rand), bei Staerke 0,4 verrutschte und fehlende Streifen, bei 0,8 fast weg. Nicht angeschaut: der Ablauf in Bewegung und der Forscher vor einem Stein.
+
+**Fragen.** 1. Warum braucht der Glitch beim Titel eine CanvasGroup und bei der Fliege nicht? 2. Was passiert, wenn `fit_margin` 0 ist? 3. Warum liegt der Forscher mit `z_index` 3 vor dem Stein, obwohl der Stein spaeter in der Liste steht?
