@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://34e4rxxavhu"
-path="res://.godot/imported/bockkaefer-skizze-schlag-2.png-880fd2d8cbebd220b20c2074cdc45000.ctex"
+uid="uid://xrip3vc27mvi"
+path="res://.godot/imported/bockkaefer-schnitt-2.png-ee1c2ffd51791e0a7c136af1e6d59043.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fliegen/spiel/bockkaefer-skizze-schlag-2.png"
-dest_files=["res://.godot/imported/bockkaefer-skizze-schlag-2.png-880fd2d8cbebd220b20c2074cdc45000.ctex"]
+source_file="res://assets/fliegen/spiel/bockkaefer-schnitt-2.png"
+dest_files=["res://.godot/imported/bockkaefer-schnitt-2.png-ee1c2ffd51791e0a7c136af1e6d59043.ctex"]
 
 [params]
 

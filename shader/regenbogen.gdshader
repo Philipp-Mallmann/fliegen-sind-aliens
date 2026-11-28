@@ -9,7 +9,7 @@ uniform vec4 farbe_2 : source_color = vec4(0.62, 0.6, 0.86, 1.0);
 uniform vec4 farbe_3 : source_color = vec4(0.47, 0.66, 0.45, 1.0);
 uniform vec4 farbe_4 : source_color = vec4(0.78, 0.9, 0.78, 1.0);
 // Wie stark die Farben zum Silberweiss hin aufgehellt werden. 0 heisst: die Farben wie sie sind.
-uniform float silber = 0.45;
+uniform float silber = 0.1;
 // Ueber wie viele Pixel alle vier Farben einmal durchlaufen, und wie schnell sie wandern.
 uniform float breite = 700.0;
 uniform float tempo = 0.12;
@@ -50,6 +50,6 @@ void fragment() {
 		// Der Glanz: ein heller Streifen, der schraeg ueber die Schrift wandert.
 		float lage = fract((stelle.x + stelle.y * 0.6) / glanz_abstand - TIME * glanz_tempo);
 		float glanz = 1.0 - smoothstep(0.0, glanz_breite, abs(lage - 0.5));
-		COLOR.rgb = mix(holo, vec3(1.0), glanz * 0.8);
+		COLOR.rgb = mix(holo, vec3(1.0), glanz * 0.55);
 	}
 }

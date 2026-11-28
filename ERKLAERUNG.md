@@ -9163,3 +9163,11 @@ Angeschaut: Schnellcheck PASS (`titel.gd`), Verify PASS. Probe: Totale mit Titel
 **Filter.** `shader/gruenfilter.gdshader`: Staerke 0,15 statt 0,3 (sehr leicht gruen), bis Philipp zwischen gruen, warm und kuehl waehlt.
 
 Angeschaut: Verify PASS. Probe: Totale mit Titel zu zwei Zeitpunkten (Farben und Glanz wandern), mit vier Filtern (ohne, gruen 0,15, warm 0,3, kuehl 0,3); Kanonenspitze gemessen.
+
+### Nachtrag: Boss neu ausgeschnitten, Titel dunkler, warmer Filter (28.11.2026)
+
+- **Boss:** Philipp hat die beiden Koerperbilder des Kaefers in Photoshop neu ausgeschnitten: `assets/fliegen/spiel/bockkaefer-schnitt-1.png` und `-2.png` (die Fluegel sind eigene Bilder und bleiben). `szenen/fliege_boss.tscn` zeigt sie statt `bockkaefer-skizze-schlag-1/2.png`; die alten liegen nur noch lokal (`.gitignore`). Warnumriss, sein Rand und die Aura sind fuer die neue Form neu gerechnet.
+- **Titel:** `shader/regenbogen.gdshader`: `silber` 0,1 statt 0,45 (die Farben der Einstellungsfliege fast unverduennt, dunkler) und der Glanz etwas schwaecher (0,55 statt 0,8).
+- **Filter:** `shader/gruenfilter.gdshader`: warm-gelblich (`folie` 1 / 0,92 / 0,75, Staerke 0,3), Philipp: "Gelblich am besten". Der Dateiname bleibt, damit keine Verweise brechen.
+
+Angeschaut: Verify PASS. Probe: Totale mit dunklerem Titel und warmem Filter.
