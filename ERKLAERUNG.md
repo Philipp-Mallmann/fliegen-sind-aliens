@@ -8539,3 +8539,21 @@ func anzeige_schreiben() -> void:
 **So wurde es angeschaut.** Schnellcheck PASS (`spiel.gd`), Verify PASS. Probe: Abheben, dann in die Flugansicht, Flugkraft 0, 5, 50, 100 gesetzt und Bilder gemacht: 0, 1, 10 und 20 Laempchen, der Hoehenmesser sitzt auf dem Unterarm zwischen Hand und Aermel. Die Stichstelle (rot gezeigt) liegt auf dem Handruecken. Nicht angeschaut: wie es beim Pendeln und in Bewegung wirkt, und eine echte Stechfliege an der neuen Stelle.
 
 **Fragen.** 1. Welches Bild zeigt der Hoehenmesser bei Flugkraft 49? 2. Warum verschwindet der Hoehenmesser beim Absturz, ohne dass eine Zeile dafuer da ist? 3. Was passiert, wenn man im Inspector nur 20 statt 21 Bilder eintraegt?
+
+### Nachtrag: Die Hand faehrt beim Absturz schneller hinaus (`skripte/spiel.gd`, 28.11.2026)
+
+Dein Wunsch: Der Arm mit den Fliegen soll beim Fallen ungefaehr so schnell zur Seite hinausgehen, wie er nach einem Zwischenfall wieder hereinkommt. Hereinkommen dauert `arm_dauer`, 0,4 Sekunden. Hinaus dauerte bisher so lange wie der fallende Forscher zum Hereinkommen braucht (30 Prozent des Absturzes), bei einem langen Absturz fast 2 Sekunden.
+
+```gdscript
+@export var arm_raus_dauer: float = 0.4
+```
+Neu: So lange ist die Hand beim Hinausfahren hoechstens unterwegs. Einstellbar im Inspector an `Spiel`.
+
+```gdscript
+	hand_fahren(griff_platz + Vector2(arm_weg, 0.0), minf(arm_raus_dauer, dauer * koerper_anteil), Tween.EASE_IN)
+```
+Geaendert in `zwischenfall`. `minf` nimmt die kleinere von zwei Zahlen. Bei einem langen Absturz ist das `arm_raus_dauer`, also 0,4 Sekunden. Bei einem sehr kurzen Absturz braucht der Koerper weniger als 0,4 Sekunden zum Hereinkommen, dann bleibt es bei dieser kuerzeren Zeit. Sonst waere die Hand noch im Bild, wenn der fallende Forscher schon da ist, und man saehe ihn zweimal.
+
+**So wurde es angeschaut.** Schnellcheck PASS fuer `spiel.gd`, Verify PASS. Probe mit 60 Bildern pro Sekunde, Zeit bis die Hand ganz draussen ist: 5 Flugkraft verloren 0,20 s (vorher 0,19), 10 verloren 0,38 s (vorher 0,38), 20 verloren 0,40 s (vorher 0,75), 50 verloren 0,40 s (vorher 1,88). Wie es aussieht, entscheidest du am Spiel.
+
+**Fragen.** 1. Was macht `minf`? 2. Warum ist bei 5 verlorener Flugkraft nichts schneller geworden? 3. Warum darf die Hand nicht laenger brauchen als der Koerper zum Hereinkommen?

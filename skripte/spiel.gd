@@ -39,6 +39,8 @@ extends Node2D
 # arm_dauer Sekunden zurueck an den Griff.
 @export var arm_weg: float = 800.0
 @export var arm_dauer: float = 0.4
+# So lange braucht die Hand beim Absturz hoechstens, um aus dem Bild zu fahren, in Sekunden. Ein kurzer Absturz darf schneller sein.
+@export var arm_raus_dauer: float = 0.4
 # Die 21 Bilder des Hoehenmessers am Arm: 0, 1, 2 ... 20 Laempchen an. Je 5 Flugkraft leuchtet eines mehr.
 @export var hoehenmesser_bilder: Array[Texture2D] = []
 
@@ -216,9 +218,9 @@ func zwischenfall(dauer: float) -> void:
 	koerper.play("fallen")
 	kanone_zeigen(false)
 	# Die Hand fuehrt nach rechts hinaus, schneller werdend (EASE_IN). Der Griff, an dem die Faeden haengen, faehrt mit:
-	# So zeigen die Faeden aus dem Bild, als hielte der Forscher sie draussen fest. Sie braucht so lange wie der Koerper
-	# zum Hereinkommen, sonst saehe man den Forscher zweimal.
-	hand_fahren(griff_platz + Vector2(arm_weg, 0.0), dauer * koerper_anteil, Tween.EASE_IN)
+	# So zeigen die Faeden aus dem Bild, als hielte der Forscher sie draussen fest. Sie ist hoechstens arm_raus_dauer
+	# unterwegs, aber nie laenger als der Koerper zum Hereinkommen braucht, sonst saehe man den Forscher zweimal.
+	hand_fahren(griff_platz + Vector2(arm_weg, 0.0), minf(arm_raus_dauer, dauer * koerper_anteil), Tween.EASE_IN)
 	koerperfahrt = create_tween()
 	koerperfahrt.tween_property(koerper, "position:y", koerper_start - koerper_einflug, dauer * koerper_anteil)
 	koerperfahrt.tween_interval(dauer * (1.0 - 2.0 * koerper_anteil))
