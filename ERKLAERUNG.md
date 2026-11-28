@@ -9372,3 +9372,23 @@ Dein Wunsch: Am Ende hat der Forscher einen anderen Gesichtsausdruck. Du hast in
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe ohne Fenster: Vor dem Ende zeigt `Kopf` `haengen-kopf.png`, 2 Sekunden nach dem Start des Endes `haengen-kopf-ende.png`. Standbild am Koerper (vorher und nachher nebeneinander): Das Gesicht sitzt auf dem Kragen. Im Spiel im Kleinen nicht angeschaut.
 
 **Fragen.** 1. Warum ist das Bild 410 x 1647 gross und nicht nur so gross wie das Gesicht? 2. Was passiert, wenn `kopf_ende` im Inspector leer ist?
+
+## Gesicht am Ende neu platziert (`assets/forscher/haengen/haengen-kopf-ende.png`, 28.11.2026)
+
+Du hast in Krita (`assets/forscher/haengen/kra/kopf-ende.kra`) das Gesicht 143 etwas groesser gemacht und hoeher gesetzt. Diese Ebene ist jetzt das Bild `haengen-kopf-ende.png`, gleich gross wie vorher (410 x 1647). Im Code aendert sich nichts. Die Krita-Datei hat jetzt auch Guertel und Hoehenmesser, an derselben Stelle wie im Spiel (Guertel bei 208/154, Hoehenmesser bei 233/169 im Koerperbild). In der ersten Fassung fehlten sie dort. Im Spiel waren sie immer da, als eigene Knoten am Forscher.
+
+## Warnschild groesser und spaeter schnell blinkend (`skripte/hindernis.gd`, 28.11.2026)
+
+Dein Wunsch: Das Warnschild "Achtung Steinschlag" ist deutlich groesser und ragt mit beiden Ecken ueber den Schatten hinaus. Es blinkt laenger langsam und erst knapp vor dem Fall schnell: Man soll sich sicherer fuehlen und auf sein Gefuehl vertrauen koennen, aber trotzdem noch erwischt werden.
+
+**Groesse.** Vorher war das Schild am Ende 1,5 mal 120 = 180 Pixel breit, schmaler als jeder Stein (220 bis 300). Jetzt sind `groesse_anfang` (0,4) und `groesse_ende` (1,3) Anteile an der Breite des Steins (`breite`, so breit ist auch der Schatten). In `warnen`: `schild_breite` ist die Breite in Pixeln, der Massstab ist `schild_breite / 120` (die Breite des Bildes). Am Ende ist es also 1,3-mal so breit wie der Schatten und ragt links und rechts je 15 Prozent hinaus. Damit das grosse Schild nicht oben aus dem Bild ragt, wird es jedes Bild neu gesetzt: Seine Mitte liegt eine halbe Schildhoehe plus `schild_rand` (4 Pixel) unter dem oberen Rand. Vorher stand es fest bei 80.
+
+**Blinken.** Neue Funktion `blink_takt(rest)`: wie lange ein Blinken dauert, abhaengig von den Sekunden bis zum Fall (`rest`). Zwei Abschnitte:
+- Mehr als `schnell_ab` (1 Sekunde) vor dem Fall: von `blinken_anfang` (1,0) langsam auf `blinken_langsam` (0,6).
+- In der letzten Sekunde: von 0,6 auf `blinken_ende` (0,1).
+
+Gemessen (Sekunden vor dem Fall : Dauer eines Blinkens): vorher 4 : 0,50, 3 : 0,40, 2 : 0,30, 1 : 0,20. Jetzt 4 : 0,75, 3 : 0,70, 2 : 0,65, 1 : 0,60, 0,5 : 0,35, 0,25 : 0,22, 0 : 0,10. Schnell (0,3 und weniger) war es vorher ab 2 Sekunden vor dem Fall, jetzt ab etwa 0,4 Sekunden.
+
+Angeschaut: Schnellcheck PASS, Verify PASS, die Blink-Zahlen ohne Fenster aus `blink_takt` gelesen. Nicht angeschaut: das grosse Schild im Spiel (die Probe im Fenster hast du abgebrochen).
+
+**Fragen.** 1. Warum haengt die Groesse des Schilds jetzt vom Stein ab? 2. Was aendert sich, wenn `schnell_ab` 2 ist? 3. Warum muss die Hoehe des Schilds jedes Bild neu gesetzt werden?
