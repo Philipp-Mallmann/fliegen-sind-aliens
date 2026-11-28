@@ -16,6 +16,9 @@ uniform sampler2D papier_korn : repeat_enable, filter_linear;
 uniform float schwelle = 0.5;
 // true heisst: Reicht das Bild bis an den Rand seiner Datei, liegt dort der Papierrand innen.
 uniform bool innen_rand = true;
+// Ein Rechteck (x, y, Breite, Hoehe in Bildschirm-Koordinaten der Ebene), in dem KEIN Rand gemalt wird. Breite 0 heisst: aus.
+// Die Naegel auf dem Regler bekommen so nur dort einen Rand, wo sie ueber das Brett hinausragen. Setzt regler.gd.
+uniform vec4 aussparen = vec4(0.0);
 // Nur fuer die Wolken in der Startszene (spiel.gd): Unterhalb von unten_ab (Anteil der Bildhoehe, 0 oben, 1 unten)
 // wird das Bild so deckend wie unten_deckkraft. Mit 1.0 und 1.0 (so steht es hier) aendert sich nichts.
 uniform float unten_ab = 1.0;
@@ -25,6 +28,8 @@ uniform float unten_deckkraft = 1.0;
 varying float massstab;
 // Die Farbe des Knotens (modulate).
 varying vec4 knoten_farbe;
+// Wo dieser Bildpunkt auf der Ebene liegt. Zum Vergleich mit aussparen.
+varying vec2 welt;
 
 // Eine scheinbar zufaellige Zahl zwischen 0 und 1 fuer eine Stelle.
 float wuerfeln(vec2 stelle) {
@@ -45,6 +50,7 @@ void vertex() {
 	knoten_farbe = COLOR;
 	// Wie stark das Bild auf dem Bildschirm vergroessert ist: eigene Groesse mal Kamera-Zoom.
 	massstab = length((CANVAS_MATRIX * MODEL_MATRIX)[0].xy);
+	welt = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
 void fragment() {
@@ -67,6 +73,11 @@ void fragment() {
 		// Deckende Stelle ganz am Rand der Textur: Aussen ist kein Platz fuer Papier, darum liegt der Rand hier innen.
 		float bis_kante = min(min(UV.x, 1.0 - UV.x) / px.x, min(UV.y, 1.0 - UV.y) / px.y);
 		rand = 1.0 - smoothstep(breite * 0.6, breite, bis_kante);
+	}
+	// Im ausgesparten Rechteck kein Rand.
+	if (aussparen.z > 0.0 && welt.x > aussparen.x && welt.x < aussparen.x + aussparen.z
+			&& welt.y > aussparen.y && welt.y < aussparen.y + aussparen.w) {
+		rand = 0.0;
 	}
 	if (rand > 0.01) {
 		float korn = texture(papier_korn, UV / px * massstab / 400.0).r;

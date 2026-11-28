@@ -8945,3 +8945,18 @@ Angeschaut: Schnellcheck PASS, Verify PASS. Probe: sitzende Fliege, Stachelspitz
 **Stichstelle.** Philipp hat `Kanone/RechteHand/Stichstelle` im Editor auf (127, 144) bis (188, 234) gesetzt (vorher (100, 50) bis (200, 140)). Der Editor hat `spiel.tscn` dabei neu gespeichert (Reihenfolge, `unique_id`), am Inhalt sonst nichts.
 
 Angeschaut: Schnellcheck PASS (`regler.gd`), Verify PASS. Probe: Einstellungen geoeffnet, beide Regler mit 10 von 20 Naegeln; Totale mit der Fliege auf der Wiese, mit Papierrand; Spiel mit eingeblendetem Stichbereich: er liegt auf dem Handgelenk ueber dem Hoehenmesser.
+
+### Nachtrag: Papierrand in den Einstellungen, Einstellungsfliege ueberall (28.11.2026)
+
+**Einstellungsfliege.**
+- `assets/einstellungen/einstellungsfliege.png` neu gerechnet (aus dem unveraenderten Original im Bot): Der Schwanz (die helle Sichel rechts) war blass. Seine Farben sind jetzt kraeftiger: jede Farbe `255 - (255 - farbe) * 2.3`, also der Abstand zu Weiss 2,3-mal so gross. Gefunden wurde der Schwanz als zusammenhaengende helle Flaeche ab einem Punkt in seiner Mitte; die weisse Luecke zum Koerper trennt ihn vom Koerper, so bleibt der Koerper unveraendert.
+- Auf der Wiese: `z_index = 3`. Vorher stand sie hinter dem Gras und war halb verdeckt. 1,5-mal so gross (`scale` 0,39), und die Trefferflaeche `halbe_groesse` 150 statt 100.
+- Die zwei grauen Bloecke in den Einstellungen (`Einstellungen/Wand/Fliege` oben an der Wand und `Einstellungen/Ecke`, der Knopf oben rechts in der Luft) zeigen jetzt die Fliege: Die Farbe der Bloecke ist durchsichtig (`Color(..., 0)`), darin liegt ein `TextureRect` `Bild` mit der Fliege (`stretch_mode = 5`: in die Flaeche eingepasst, ohne zu verzerren). Die Bloecke selbst bleiben, weil `einstellungen.gd` mit ihrer Flaeche prueft, ob man daraufklickt. Die Fliege oben an der Wand ist 1,5-mal so gross (129 statt 86) und sitzt halb ueber der Kante. Die Woerter "Einst." sind versteckt.
+
+**Papierrand in den Einstellungen.**
+- `skripte/papierrand.gd`: rahmt jetzt auch `TextureRect` ein (so sind die Bilder in Menues gebaut). In `spiel.tscn` steht `Einstellungen` in den `bereiche`: alle Holzschilder, die Wiese der Wand, die Fliegenbilder.
+- Naegel: `shader/papierrand.gdshader` hat neu `aussparen`, ein Rechteck, in dem kein Rand gemalt wird, und `welt`, die Lage jedes Bildpunkts auf der Ebene (im `vertex`-Teil mit `MODEL_MATRIX` ausgerechnet). `skripte/regler.gd`: neu `nagel_rand` (das Papier-Material, in `regler.tscn` gesetzt). Jeder Regler macht sich in `_ready` eine eigene Kopie (`duplicate()`), gibt sie seinen Naegeln und schreibt in `_process` die Flaeche seines Bretts hinein (`$Brett.get_global_rect()`). In jedem Bild neu, weil das Brett mit der Wand hoch- und runterfaehrt. So haben die Naegel nur dort einen Rand, wo sie ueber das Brett ragen. Weil die Naegel schon ein Material haben, laesst `papierrand.gd` sie aus.
+
+**Stichstelle.** Philipp hat sie im Editor noch einmal verschoben: (140, 189) bis (193, 269).
+
+Angeschaut: Schnellcheck PASS (`regler.gd`, `papierrand.gd`), Verify PASS. Probe: Totale, die Fliege steht ganz vor dem Gras; Einstellungen: alle Schilder mit Rand, Naegel nur ueber dem Brett mit Rand (vergroessert angesehen), Fliege oben an der Wand; in der Luft der Knopf oben rechts mit der Fliege.

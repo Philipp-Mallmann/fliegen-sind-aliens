@@ -55,6 +55,7 @@
 [ext_resource type="Texture2D" uid="uid://cgcdowlwmwqe4" path="res://assets/kanone/drahtrolle-anim/drahtrolle-08.png" id="d8"]
 [ext_resource type="Texture2D" uid="uid://bt6l7ts167q2v" path="res://assets/kanone/drahtrolle-anim/drahtrolle-09.png" id="d9"]
 [ext_resource type="Texture2D" uid="uid://ba1cmdpfnt7k7" path="res://assets/kanone/drahtrolle-anim/drahtrolle-10.png" id="d10"]
+[ext_resource type="Texture2D" uid="uid://c8k3fcyvvofyj" path="res://assets/einstellungen/einstellungsfliege.png" id="efliege_bild"]
 [ext_resource type="Texture2D" uid="uid://2exl3nvvmx0n" path="res://assets/kanone/feuer/feuer-1.png" id="f1"]
 [ext_resource type="Texture2D" uid="uid://btdo1qthif0l5" path="res://assets/forscher/aufstehen/fallen-1.png" id="f1_fallen"]
 [ext_resource type="Texture2D" uid="uid://dsybuuxktckty" path="res://assets/kanone/feuer/feuer-2.png" id="f2"]
@@ -121,7 +122,6 @@
 [ext_resource type="Texture2D" uid="uid://1vlwr37wby86" path="res://assets/forscher/stehen/warten-kopf-1.png" id="wa_kopf1"]
 [ext_resource type="Texture2D" uid="uid://dd76awy0adhhy" path="res://assets/forscher/stehen/warten-kopf-2.png" id="wa_kopf2"]
 [ext_resource type="PackedScene" path="res://szenen/zahl.tscn" id="zahl_szene"]
-[ext_resource type="Texture2D" path="res://assets/einstellungen/einstellungsfliege.png" id="efliege_bild"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
 animations = [{
@@ -614,10 +614,10 @@ color = Color(0.6, 0.6, 0.6, 0)
 
 [node name="Stichstelle" type="ReferenceRect" parent="Kanone/RechteHand" unique_id=674756912]
 layout_mode = 0
-offset_left = 127.0
-offset_top = 144.0
-offset_right = 188.0
-offset_bottom = 234.0
+offset_left = 140.0
+offset_top = 189.0
+offset_right = 193.0
+offset_bottom = 269.0
 mouse_filter = 2
 border_color = Color(1, 0.2, 0.2, 1)
 border_width = 3.0
@@ -849,11 +849,13 @@ einmalig = Array[PackedScene]([ExtResource("21_boss")])
 mindestens = 3
 
 [node name="Einstellungsfliege" type="Node2D" parent="." unique_id=1855713512]
+z_index = 3
 position = Vector2(700, 1312)
 script = ExtResource("27_efliege")
+halbe_groesse = 150.0
 
-[node name="Bild" type="Sprite2D" parent="Einstellungsfliege"]
-scale = Vector2(0.26, 0.26)
+[node name="Bild" type="Sprite2D" parent="Einstellungsfliege" unique_id=563941528]
+scale = Vector2(0.39, 0.39)
 texture = ExtResource("efliege_bild")
 
 [node name="Wort" type="Label" parent="Einstellungsfliege" unique_id=1314700057]
@@ -895,12 +897,26 @@ stretch_mode = 1
 [node name="Fliege" type="ColorRect" parent="Einstellungen/Wand" unique_id=444617737]
 layout_mode = 0
 offset_left = 978.0
-offset_right = 1064.0
+offset_top = -43.0
+offset_right = 1107.0
 offset_bottom = 86.0
 mouse_filter = 2
-color = Color(0.15, 0.15, 0.15, 1)
+color = Color(0.15, 0.15, 0.15, 0)
+
+[node name="Bild" type="TextureRect" parent="Einstellungen/Wand/Fliege"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("efliege_bild")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Wort" type="Label" parent="Einstellungen/Wand/Fliege" unique_id=843632052]
+visible = false
 layout_mode = 0
 offset_right = 86.0
 offset_bottom = 86.0
@@ -961,9 +977,22 @@ offset_top = 20.0
 offset_right = 1420.0
 offset_bottom = 110.0
 mouse_filter = 2
-color = Color(0.15, 0.15, 0.15, 1)
+color = Color(0.15, 0.15, 0.15, 0)
+
+[node name="Bild" type="TextureRect" parent="Einstellungen/Ecke"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("efliege_bild")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Wort" type="Label" parent="Einstellungen/Ecke" unique_id=361674889]
+visible = false
 layout_mode = 0
 offset_right = 90.0
 offset_bottom = 90.0
@@ -1001,7 +1030,7 @@ spiel = NodePath("..")
 [node name="Papierrand" type="Node" parent="." unique_id=1379397943 node_paths=PackedStringArray("bereiche", "auslassen")]
 script = ExtResource("papier_skript")
 material = ExtResource("papier_material")
-bereiche = [NodePath("../Kanone/Figur"), NodePath("../Kanone/Arm"), NodePath("../Kanone/Haenger"), NodePath("../Kanone/Aufstehen"), NodePath("../Boden/Wiese"), NodePath("../Einstellungsfliege")]
+bereiche = [NodePath("../Kanone/Figur"), NodePath("../Kanone/Arm"), NodePath("../Kanone/Haenger"), NodePath("../Kanone/Aufstehen"), NodePath("../Boden/Wiese"), NodePath("../Einstellungsfliege"), NodePath("../Einstellungen")]
 auslassen = [NodePath("../Kanone/Arm/FeuerLinks"), NodePath("../Kanone/Arm/FeuerRechts")]
 
 [node name="PapierrandWolken" type="Node" parent="." unique_id=1180524942 node_paths=PackedStringArray("bereiche")]

@@ -14,6 +14,8 @@ extends Control
 # Wie laut es ist, wenn alle Naegel stecken, gemessen an der normalen Lautstaerke. 2 heisst: doppelt so laut.
 # Darum stecken am Anfang genau die Haelfte der Naegel (normale Lautstaerke): Man kann gleich lauter und leiser stellen.
 @export var lautstaerke_voll: float = 2.0
+# Der Papierrand fuer die Naegel. Jeder Regler bekommt eine eigene Kopie, weil sie sich ihr eigenes Brett merkt.
+@export var nagel_rand: ShaderMaterial
 # So sieht ein fehlender Nagel aus: schwarz und halb durchsichtig, also ein Schatten.
 @export var schatten: Color = Color(0.0, 0.0, 0.0, 0.35)
 
@@ -23,8 +25,12 @@ var zieht: bool = false
 
 func _ready() -> void:
 	$Name.text = beschriftung
+	# Der Rand der Naegel nur dort, wo sie ueber das Brett ragen: Das Brett wird im Shader ausgespart (aussparen).
+	nagel_rand = nagel_rand.duplicate()
 	for nummer in anzahl:
-		$Naegel.add_child(nagel_szene.instantiate())
+		var nagel: Control = nagel_szene.instantiate()
+		nagel.material = nagel_rand
+		$Naegel.add_child(nagel)
 	zeigen(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(bus)) / lautstaerke_voll)
 
 
@@ -55,3 +61,11 @@ func zeigen(wert: float) -> void:
 			nagel.modulate = Color.WHITE
 		else:
 			nagel.modulate = schatten
+
+
+# Das Brett faehrt mit der Wand hoch und runter. Darum wird seine Lage in jedem Bild neu an den Shader gegeben.
+func _process(_delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	var brett: Rect2 = $Brett.get_global_rect()
+	nagel_rand.set_shader_parameter("aussparen", Vector4(brett.position.x, brett.position.y, brett.size.x, brett.size.y))

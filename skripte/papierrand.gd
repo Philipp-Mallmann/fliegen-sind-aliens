@@ -16,11 +16,12 @@ func _ready() -> void:
 		einrahmen(bereich)
 
 
-# Geht durch einen Knoten und alle seine Kinder. Jedes Bild ohne eigenes Material bekommt den Papierrand.
+# Geht durch einen Knoten und alle seine Kinder. Jedes Bild ohne eigenes Material bekommt den Papierrand
+# (Sprite2D und AnimatedSprite2D in der Welt, TextureRect in den Menues).
 func einrahmen(knoten: Node) -> void:
 	if knoten in auslassen:
 		return
-	if (knoten is Sprite2D or knoten is AnimatedSprite2D) and knoten.material == null:
+	if (knoten is Sprite2D or knoten is AnimatedSprite2D or knoten is TextureRect) and knoten.material == null:
 		knoten.material = material
 	for kind in knoten.get_children():
 		einrahmen(kind)
