@@ -85,7 +85,9 @@ void fragment() {
 	// Ein Menuebild (TextureRect) zeigt seine Textur oft verkleinert, ohne dass der Knoten selbst verkleinert ist.
 	// dFdx misst, wie viel sich ein Wert von einem Bildpunkt zum naechsten aendert: einmal die Flaeche, einmal die Textur.
 	// Das Verhaeltnis ist die Verkleinerung. Bei einem Sprite ist es 1, dort bleibt alles wie vorher.
-	float gezeigt = massstab * abs(dFdx(lokal.x)) / max(abs(dFdx(UV.x / px.x)), 0.0001);
+	// length statt nur x: Ein gedrehtes Bild (die Maus auf dem Brett liegt um 90 Grad gedreht) aendert sich von einem
+	// Bildpunkt zum naechsten in y statt in x. Die Laenge der Aenderung ist in jeder Drehung gleich.
+	float gezeigt = massstab * length(dFdx(lokal)) / max(length(dFdx(UV / px)), 0.0001);
 	// Breite und Zacken in Bildpunkten der Textur.
 	float zacken = max(zacken_px / gezeigt, 1.0);
 	float breite = breite_px / gezeigt * (0.55 + 0.9 * rauschen(UV / px / zacken));

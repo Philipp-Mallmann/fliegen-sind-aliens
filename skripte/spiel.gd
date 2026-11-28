@@ -46,10 +46,6 @@ extends Node2D
 # In der Startszene gibt es unten keine Wolken (Philipp, 28.11.): Ab diesem Anteil der Bildhoehe (0 oben, 1 unten)
 # sind sie weg. 0.56 ist die Linie auf Philipps Foto, etwa auf Brusthoehe der stehenden Figur. Mit dem ersten Fang kommen sie in steigdauer Sekunden.
 @export var wolken_intro_ab: float = 0.56
-# Der Hinweis, wie man faehrt. Er steht oben, sobald die Kanone da ist, und geht weg, wenn man so weit gefahren ist, in Pixeln.
-@export var hinweis_weg: float = 300.0
-@export_multiline var hinweis_maus: String = "Maus zur Seite, A/D oder Pfeiltasten: fahren"
-@export_multiline var hinweis_handy: String = "Joystick zur Seite: fahren"
 
 # Die Flugkraft aller Fliegen, die oben im Faecher haengen.
 var flugkraft: int = 0
@@ -74,14 +70,12 @@ var einzug: Tween = null
 # Wo der Griff steht, wenn die Hand an ihrem Platz ist. Wird in _ready gemerkt.
 var griff_platz: Vector2 = Vector2.ZERO
 # Die Fahrt der Hand aus dem Bild und zurueck, und die Fahrt der Kanone von unten. null heisst: Es gab noch keine.
-# true heisst: Er ist abgestuerzt und liegt am Boden, bis alle Steine durch sind (aufstehen).
-var liegt: bool = false
 var armfahrt: Tween = null
 var kanonenfahrt: Tween = null
-# Wo die Kanone stand, als der Hinweis zum Fahren erschien.
-var hinweis_start_x: float = 0.0
 # true heisst: 100 Flugkraft sind erreicht, das Ende mit der Untertasse laeuft. Ab dann zaehlt kein Fang und kein Verlust mehr.
 var im_all: bool = false
+# true heisst: Er ist abgestuerzt und liegt am Boden, bis alle Steine durch sind (aufstehen).
+var liegt: bool = false
 
 
 func _ready() -> void:
@@ -125,7 +119,6 @@ func _process(delta: float) -> void:
 	# Die Wiese und die Einstellungsfliege fahren zur Seite mit der Kanone mit. So landet man immer an derselben Stelle.
 	$Boden.scroll_offset.x = $Kanone.position.x
 	$Einstellungsfliege.position.x = $Kanone.position.x + fliege_abstand
-	hinweis_pruefen()
 
 
 func wackeln(staerke: float, dauer: float) -> void:
@@ -178,30 +171,6 @@ func kanone_kommt() -> void:
 func spielen() -> void:
 	$Kanone.set_process(true)
 	$Hindernisse.set_process(true)
-	hinweis_zeigen()
-
-
-# Zeigt oben, wie man faehrt: am Handy mit dem Joystick, sonst mit Maus oder Tasten. Merkt sich, wo die Kanone dabei steht.
-func hinweis_zeigen() -> void:
-	var hinweis: Label = $Bedienung/Hinweis
-	if DisplayServer.is_touchscreen_available():
-		hinweis.text = hinweis_handy
-	else:
-		hinweis.text = hinweis_maus
-	hinweis.visible = true
-	hinweis_start_x = $Kanone.position.x
-
-
-# Ist die Kanone weit genug gefahren, hat man es verstanden: Der Hinweis blendet in einer halben Sekunde aus.
-func hinweis_pruefen() -> void:
-	var hinweis: Label = $Bedienung/Hinweis
-	if not hinweis.visible or hinweis.modulate.a < 1.0:
-		return
-	if absf($Kanone.position.x - hinweis_start_x) < hinweis_weg:
-		return
-	var weg: Tween = create_tween()
-	weg.tween_property(hinweis, "modulate:a", 0.0, 0.5)
-	weg.tween_callback(hinweis.hide)
 
 
 # Wird von der Figur gerufen, wenn die Einstiegs-Sequenz nach dem ersten Treffer vorbei ist. Mit dabei: die Nadel mit der Fliege.
@@ -233,7 +202,7 @@ func fliege_zaehlen(dazu: int) -> void:
 		steigen.tween_callback($Kanone/Ende.starten)
 		# Keine neuen Fliegen mehr, die freien fliegen davon, jede von der Kanone weg.
 		$Erzeuger.set_process(false)
-		$Bedienung/Hinweis.visible = false
+		get_tree().call_group("steuerung", "wegfahren")
 		for fliege in $Erzeuger.get_children():
 			fliege.flucht = $Kanone.position.direction_to(fliege.position)
 		$Ton/Sieg.play()
@@ -336,33 +305,9 @@ func kanone_zeigen(sichtbar: bool) -> void:
 			nadel.draht_zeigen(sichtbar)
 
 
-	await ausspielen()
-	# Hat er waehrenddessen noch eine Fliege gefangen, ist er nicht mehr am Boden (aufstehen_abbrechen).
-	if not liegt:
-		return
-	$Kanone/Aufstehen.play("aufstehen")
-
-
-# Wartet Bild fuer Bild, bis von keinem Stein mehr etwas zu sehen ist. Jeder Stein ist in der Gruppe "hindernisse"
-# (hindernis.tscn). Ein Stein im Gras zaehlt nicht mehr (hindernis.gd, noch_zu_sehen): Er liegt hinter der Wiese,
-# geloescht wird er aber erst 1900 Pixel tiefer. Darauf zu warten hiesse, ohne Grund sekundenlang zu liegen.
-func ausspielen() -> void:
-	while stein_zu_sehen():
-		await get_tree().process_frame
-
-
-func stein_zu_sehen() -> bool:
-	for stein in get_tree().get_nodes_in_group("hindernisse"):
-		if stein.noch_zu_sehen():
-			return true
-	return false
 # Haelt eine laufende Fahrt des Forschers an und stellt ihn wieder unten hin.
 func koerper_zuruecksetzen() -> void:
 	if koerperfahrt != null:
-	# Lag er schon am Boden, kommen ab jetzt wieder Steine.
-	if liegt:
-		liegt = false
-		$Hindernisse.set_process(true)
 		koerperfahrt.kill()
 	$Kanone/Aufstehen.position.y = koerper_unten
 
@@ -391,9 +336,33 @@ func aufstehen() -> void:
 	$Hindernisse.set_process(false)
 	$Ton/Aufstehen.play()
 	wackeln(wackeln_aufprall, aufprall_dauer)
+	await ausspielen()
+	# Hat er waehrenddessen noch eine Fliege gefangen, ist er nicht mehr am Boden (aufstehen_abbrechen).
+	if not liegt:
+		return
+	$Kanone/Aufstehen.play("aufstehen")
+
+
+# Wartet Bild fuer Bild, bis von keinem Stein mehr etwas zu sehen ist. Jeder Stein ist in der Gruppe "hindernisse"
+# (hindernis.tscn). Ein Stein im Gras zaehlt nicht mehr (hindernis.gd, noch_zu_sehen): Er liegt hinter der Wiese,
+# geloescht wird er aber erst 1900 Pixel tiefer. Darauf zu warten hiesse, ohne Grund sekundenlang zu liegen.
+func ausspielen() -> void:
+	while stein_zu_sehen():
+		await get_tree().process_frame
+
+
+func stein_zu_sehen() -> bool:
+	for stein in get_tree().get_nodes_in_group("hindernisse"):
+		if stein.noch_zu_sehen():
+			return true
+	return false
 
 
 func aufstehen_abbrechen() -> void:
+	# Lag er schon am Boden, kommen ab jetzt wieder Steine.
+	if liegt:
+		liegt = false
+		$Hindernisse.set_process(true)
 	koerper_zuruecksetzen()
 	kanone_halten()
 	# Faengt man waehrend eines Absturzes, ist die Hand vielleicht gerade draussen: Sie kommt sofort zurueck.

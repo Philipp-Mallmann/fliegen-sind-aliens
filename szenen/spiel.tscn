@@ -131,6 +131,11 @@
 [ext_resource type="Shader" path="res://shader/farbton.gdshader" id="farbton_shader"]
 [ext_resource type="Shader" path="res://shader/blass.gdshader" id="blass_shader"]
 [ext_resource type="Script" path="res://skripte/filter.gd" id="filter_skript"]
+[ext_resource type="Script" path="res://skripte/steuerung.gd" id="steuerung_skript"]
+[ext_resource type="Texture2D" path="res://assets/steuerung/taste.png" id="st_taste"]
+[ext_resource type="Texture2D" path="res://assets/steuerung/maus.png" id="st_maus"]
+[ext_resource type="Texture2D" path="res://assets/einstellungen/brett-halb.png" id="st_brett"]
+[ext_resource type="Script" path="res://skripte/dank.gd" id="dank_skript"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
 animations = [{
@@ -657,6 +662,130 @@ offset_right = 1440.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
+[node name="Steuerung" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("steuerung_skript")
+
+[node name="Bretter" type="Control" parent="Steuerung"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -480.0
+offset_top = 370.0
+offset_right = -150.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="Tasten" type="TextureRect" parent="Steuerung/Bretter"]
+offset_right = 330.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture = ExtResource("st_brett")
+expand_mode = 1
+
+[node name="Links" type="TextureRect" parent="Steuerung/Bretter/Tasten"]
+offset_left = 40.0
+offset_top = 25.0
+offset_right = 150.0
+offset_bottom = 135.0
+pivot_offset = Vector2(55, 55)
+mouse_filter = 2
+texture = ExtResource("st_taste")
+expand_mode = 1
+
+[node name="Pfeil" type="Label" parent="Steuerung/Bretter/Tasten/Links"]
+offset_left = 0.0
+offset_top = -6.0
+offset_right = 110.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_fonts/font = SubResource("FontVariation_fett")
+theme_override_font_sizes/font_size = 84
+text = "<"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buchstabe" type="Label" parent="Steuerung/Bretter/Tasten/Links"]
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 42.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_fonts/font = SubResource("FontVariation_fett")
+theme_override_font_sizes/font_size = 30
+text = "A"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Rechts" type="TextureRect" parent="Steuerung/Bretter/Tasten"]
+offset_left = 180.0
+offset_top = 25.0
+offset_right = 290.0
+offset_bottom = 135.0
+pivot_offset = Vector2(55, 55)
+mouse_filter = 2
+texture = ExtResource("st_taste")
+expand_mode = 1
+
+[node name="Pfeil" type="Label" parent="Steuerung/Bretter/Tasten/Rechts"]
+offset_left = 0.0
+offset_top = -6.0
+offset_right = 110.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_fonts/font = SubResource("FontVariation_fett")
+theme_override_font_sizes/font_size = 84
+text = ">"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buchstabe" type="Label" parent="Steuerung/Bretter/Tasten/Rechts"]
+offset_left = 12.0
+offset_top = 6.0
+offset_right = 42.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_fonts/font = SubResource("FontVariation_fett")
+theme_override_font_sizes/font_size = 30
+text = "D"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Schiessen" type="TextureRect" parent="Steuerung/Bretter"]
+offset_top = 180.0
+offset_right = 330.0
+offset_bottom = 330.0
+mouse_filter = 2
+texture = ExtResource("st_brett")
+expand_mode = 1
+
+[node name="Wort" type="Label" parent="Steuerung/Bretter/Schiessen"]
+offset_left = 16.0
+offset_top = 0.0
+offset_right = 180.0
+offset_bottom = 150.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_fonts/font = SubResource("FontVariation_fett")
+theme_override_font_sizes/font_size = 58
+text = "Shoot"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Maus" type="TextureRect" parent="Steuerung/Bretter/Schiessen"]
+offset_left = 191.0
+offset_top = -15.0
+offset_right = 299.0
+offset_bottom = 165.0
+rotation = 1.5708
+pivot_offset = Vector2(54, 90)
+mouse_filter = 2
+texture = ExtResource("st_maus")
+expand_mode = 1
+
 [node name="Bedienung" type="CanvasLayer" parent="." unique_id=1432991439]
 
 [node name="Joystick" type="Node2D" parent="Bedienung" unique_id=1901375340]
@@ -675,24 +804,10 @@ offset_right = 200.0
 offset_bottom = 200.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 14
+theme_override_constants/outline_size = 22
 theme_override_fonts/font = ExtResource("schrift_freckle")
 theme_override_font_sizes/font_size = 64
-text = "Schuss"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Hinweis" type="Label" parent="Bedienung" unique_id=217203569]
-visible = false
-offset_top = 230.0
-offset_right = 1440.0
-offset_bottom = 330.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 14
-theme_override_fonts/font = ExtResource("schrift_freckle")
-theme_override_font_sizes/font_size = 56
-text = "Maus zur Seite, A/D oder Pfeiltasten: fahren"
+text = "Shoot"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -845,9 +960,83 @@ offset_left = 470.0
 offset_top = 760.0
 offset_right = 1390.0
 offset_bottom = 1075.0
-schrift = "Thanks to
-Steffen, Amke, Loki, Mattis, Ivan, Sophie, Lysann, Mischa, Alina"
+schrift = ""
 groesse = 51
+
+[node name="Liste" type="Control" parent="Einstellungen/Wand/Dank" node_paths=PackedStringArray("papierrand")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("dank_skript")
+namen = Array[String](["Steffen", "Amke", "Loki", "Mattis (photographer)", "Ivan", "Sophie", "Lysann", "Mischa (music)", "Alina"])
+links = Array[Resource]([ExtResource("w4"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("19_koeder"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu")])
+rechts = Array[Resource]([ExtResource("w5"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("41_stechfliege"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu")])
+schweben = Array[bool]([false, false, true, false, false, false, false, false, false])
+papierrand = NodePath("../../../../Papierrand")
+
+[node name="Danke" type="Label" parent="Einstellungen/Wand/Dank/Liste"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 15.0
+offset_right = 920.0
+offset_bottom = 95.0
+theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_fonts/font = ExtResource("schrift_freckle")
+theme_override_font_sizes/font_size = 51
+text = "Thanks to"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Einstellungen/Wand/Dank/Liste"]
+layout_mode = 0
+offset_left = 130.0
+offset_top = 105.0
+offset_right = 790.0
+offset_bottom = 285.0
+theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_fonts/font = ExtResource("schrift_freckle")
+theme_override_font_sizes/font_size = 64
+text = "Name"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Zurueck" type="Label" parent="Einstellungen/Wand/Dank/Liste" groups=["immer_umrandet"]]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 110.0
+offset_right = 120.0
+offset_bottom = 280.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 22
+theme_override_fonts/font = ExtResource("schrift_freckle")
+theme_override_font_sizes/font_size = 110
+text = "<"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Weiter" type="Label" parent="Einstellungen/Wand/Dank/Liste" groups=["immer_umrandet"]]
+layout_mode = 0
+offset_left = 800.0
+offset_top = 110.0
+offset_right = 900.0
+offset_bottom = 280.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 22
+theme_override_fonts/font = ExtResource("schrift_freckle")
+theme_override_font_sizes/font_size = 110
+text = ">"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Links" type="Node2D" parent="Einstellungen/Wand/Dank/Liste"]
+
+[node name="Rechts" type="Node2D" parent="Einstellungen/Wand/Dank/Liste"]
 
 [node name="Titel" parent="Einstellungen" unique_id=1292271785 instance=ExtResource("44_schild")]
 visible = false
@@ -941,7 +1130,7 @@ spiel = NodePath("..")
 [node name="Papierrand" type="Node" parent="." unique_id=1379397943 node_paths=PackedStringArray("bereiche", "auslassen")]
 script = ExtResource("papier_skript")
 material = ExtResource("papier_material")
-bereiche = [NodePath("../Kanone/Figur"), NodePath("../Kanone/Arm"), NodePath("../Kanone/Haenger"), NodePath("../Kanone/Aufstehen"), NodePath("../Boden/Wiese"), NodePath("../Einstellungsfliege"), NodePath("../Einstellungen")]
+bereiche = [NodePath("../Kanone/Figur"), NodePath("../Kanone/Arm"), NodePath("../Kanone/Haenger"), NodePath("../Kanone/Aufstehen"), NodePath("../Boden/Wiese"), NodePath("../Einstellungsfliege"), NodePath("../Einstellungen"), NodePath("../Steuerung")]
 auslassen = [NodePath("../Kanone/Arm/FeuerLinks"), NodePath("../Kanone/Arm/FeuerRechts")]
 
 [node name="PapierrandWolken" type="Node" parent="." unique_id=1180524942 node_paths=PackedStringArray("bereiche")]

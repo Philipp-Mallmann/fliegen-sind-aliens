@@ -21,6 +21,10 @@ extends CanvasLayer
 # Wo das Schild "Einstellungen" steht, wenn die Wand oben ist, und wo es wartet, solange sie unten ist (ueber dem Bildrand).
 @export var titel_oben: float = 0.0
 @export var titel_versteckt: float = -150.0
+# Wie dick der weisse Rand um eine Schrift ist, solange die Maus darueber steht, in Pixeln.
+@export var umriss_hover: int = 16
+# Wie dick er bei den Pfeilen ist, die immer einen Rand haben (Gruppe "immer_umrandet").
+@export var umriss_immer: int = 22
 
 # true heisst: Die Wand wurde in der Luft geoeffnet, ueber den Knopf oben rechts. Dann ist das Spiel angehalten.
 var in_der_luft: bool = false
@@ -102,6 +106,8 @@ func _exit_tree() -> void:
 
 
 func _input(ereignis: InputEvent) -> void:
+	if ereignis is InputEventMouseMotion:
+		umrisse_zeigen(ereignis.position)
 	if not (ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch):
 		return
 	if not ereignis.pressed:
@@ -122,3 +128,16 @@ func _input(ereignis: InputEvent) -> void:
 	var auf_fliege: bool = $Wand/Fliege.visible and $Wand/Fliege.get_global_rect().has_point(stelle)
 	if auf_fliege or auf_ecke or $Titel.get_global_rect().has_point(stelle):
 		schliessen()
+
+
+# Jede Schrift auf der Wand, im Schild oben und am Knopf oben rechts bekommt einen weissen Rand, solange die Maus
+# darueber steht. So sieht man, was man anklicken kann. find_children sucht alle Labels unter diesem Knoten.
+func umrisse_zeigen(stelle: Vector2) -> void:
+	for schrift in find_children("*", "Label", true, false):
+		var dicke: int = 0
+		if schrift.is_in_group("immer_umrandet"):
+			dicke = umriss_immer
+		if schrift.is_visible_in_tree() and schrift.get_global_rect().has_point(stelle):
+			dicke = umriss_hover + dicke
+		schrift.add_theme_color_override("font_outline_color", Color.WHITE)
+		schrift.add_theme_constant_override("outline_size", dicke)

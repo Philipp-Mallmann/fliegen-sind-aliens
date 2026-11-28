@@ -1,0 +1,122 @@
+extends Control
+
+# Der Dank auf dem Brett unten an der Einstellungswand. Oben steht "Thanks to", darunter ein Name.
+# Links und rechts vom Namen steht, was diese Person beigetragen hat, als kleine Figur mit Papierrand, die sich bewegt.
+# Mit den Pfeilen "<" und ">" blaettert man zum vorigen oder naechsten Namen. Nach dem letzten kommt wieder der erste.
+
+# Wer dabei ist, in dieser Reihenfolge. Je Person: der Name, was links und was rechts steht (eine Szene oder ein Bild,
+# leer heisst: nichts) und ob die Figur auf und ab schwebt.
+@export var namen: Array[String] = []
+@export var links: Array[Resource] = []
+@export var rechts: Array[Resource] = []
+@export var schweben: Array[bool] = []
+# Wie hoch eine Figur neben dem Namen ist, in Pixeln: etwa so hoch wie die Schrift.
+@export var figur_hoehe: float = 80.0
+# Wie breit eine Figur hoechstens ist, in Pixeln.
+@export var figur_breite: float = 180.0
+# Wie viel Platz zwischen Name und Figur bleibt, in Pixeln.
+@export var abstand: float = 30.0
+# Wie weit und wie schnell eine schwebende Figur auf und ab geht (Pixel, Sekunden fuer einmal hoch und runter).
+@export var schwebe_weite: float = 6.0
+@export var schwebe_dauer: float = 1.2
+# Gibt den Figuren den weissen Papierrand (skripte/papierrand.gd).
+@export var papierrand: Node
+
+# Welcher Name gerade zu sehen ist (0 ist der erste).
+var nummer: int = 0
+
+
+func _ready() -> void:
+	zeigen()
+
+
+func _input(ereignis: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if not (ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch):
+		return
+	if not ereignis.pressed:
+		return
+	if $Zurueck.get_global_rect().has_point(ereignis.position):
+		blaettern(-1)
+	elif $Weiter.get_global_rect().has_point(ereignis.position):
+		blaettern(1)
+
+
+# Einen Namen weiter (1) oder zurueck (-1). posmod rechnet im Kreis: nach dem letzten kommt 0, vor 0 der letzte.
+func blaettern(schritt: int) -> void:
+	nummer = posmod(nummer + schritt, namen.size())
+	zeigen()
+
+
+# Schreibt den Namen hin und stellt die beiden Figuren links und rechts daneben.
+func zeigen() -> void:
+	$Name.text = namen[nummer]
+	# Wie breit der Name gerade geschrieben ist. Danach richtet sich, wo die Figuren stehen.
+	var schrift: Font = $Name.get_theme_font("font")
+	var breite: float = schrift.get_string_size(namen[nummer], HORIZONTAL_ALIGNMENT_LEFT, -1, $Name.get_theme_font_size("font_size")).x
+	var mitte: Vector2 = $Name.position + $Name.size / 2.0
+	figur_setzen($Links, links[nummer], mitte.x - breite / 2.0 - abstand, mitte.y, 1.0)
+	figur_setzen($Rechts, rechts[nummer], mitte.x + breite / 2.0 + abstand, mitte.y, -1.0)
+
+
+# Raeumt den Platz platz leer und stellt dort die Figur hin (eine Szene oder ein Bild).
+# kante ist die Stelle neben dem Namen, an die die Figur grenzt. seite 1 heisst: Die Figur steht links davon,
+# -1 heisst rechts davon. Rechts wird sie gespiegelt, so schauen beide Figuren in Richtung Namen oder beide weg.
+func figur_setzen(platz: Node2D, was: Resource, kante: float, hoehe: float, seite: float) -> void:
+	for alt in platz.get_children():
+		alt.queue_free()
+	if was == null:
+		return
+	var figur: Node2D
+	if was is PackedScene:
+		figur = was.instantiate()
+		ausschalten(figur)
+	else:
+		figur = Sprite2D.new()
+		figur.texture = was
+	# Wie gross die Figur ist, mit allen Bildern (Fluegel ragen oft weit ueber den Koerper hinaus).
+	var flaeche: Rect2 = umriss(figur)
+	# So hoch wie die Schrift, aber hoechstens figur_breite breit (Wolken sind breit, sonst wuerden sie riesig).
+	var faktor: float = minf(figur_hoehe / flaeche.size.y, figur_breite / flaeche.size.x)
+	figur.scale = Vector2(faktor * seite, faktor)
+	# Die Figur so verschieben, dass die Mitte ihrer Flaeche auf dem Platz liegt.
+	figur.position = -flaeche.get_center() * figur.scale
+	platz.add_child(figur)
+	platz.position = Vector2(kante - seite * flaeche.size.x * faktor / 2.0, hoehe)
+	papierrand.einrahmen(figur)
+	if schweben[nummer]:
+		# as_relative: von da aus, wo sie gerade ist, ein Stueck hoch und wieder zurueck.
+		var hoch_runter: Tween = figur.create_tween().set_loops()
+		hoch_runter.tween_property(figur, "position:y", -schwebe_weite, schwebe_dauer / 2.0).as_relative().set_trans(Tween.TRANS_SINE)
+		hoch_runter.tween_property(figur, "position:y", schwebe_weite, schwebe_dauer / 2.0).as_relative().set_trans(Tween.TRANS_SINE)
+
+
+# Das Rechteck, das alle Bilder einer Figur zusammen bedecken, gemessen ohne die Verkleinerung der Figur selbst.
+# get_rect ist das Rechteck eines Bilds, get_transform verschiebt und vergroessert es so, wie es in der Figur sitzt.
+func umriss(figur: Node2D) -> Rect2:
+	if figur is AnimatedSprite2D:
+		var bild: Texture2D = figur.sprite_frames.get_frame_texture(figur.animation, 0)
+		return Rect2(-bild.get_size() / 2.0, bild.get_size())
+	if figur is Sprite2D:
+		return figur.get_rect()
+	var flaeche: Rect2 = Rect2()
+	for teil in figur.get_children():
+		if teil is Sprite2D:
+			var stueck: Rect2 = teil.get_transform() * teil.get_rect()
+			if flaeche.size == Vector2.ZERO:
+				flaeche = stueck
+			else:
+				flaeche = flaeche.merge(stueck)
+	return flaeche
+
+
+# Eine Fliege aus dem Spiel soll hier nur zu sehen sein: nicht fliegen, nicht summen, nicht als Fliege zaehlen.
+# Ihre Fluegel schlagen trotzdem weiter, das macht der AnimationPlayer "Flattern" in ihrer Szene.
+func ausschalten(figur: Node2D) -> void:
+	figur.set_script(null)
+	figur.remove_from_group("fliegen")
+	# Summen, Warnzeichen, Schild mit der Art, Platzhalter-Kaesten und Leuchtschein werden nicht gebraucht.
+	for teil in ["Summen", "Gefahr", "Art", "Fluegel", "Koerper", "Aura", "Loch"]:
+		if figur.has_node(teil):
+			figur.get_node(teil).free()

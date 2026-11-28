@@ -25,6 +25,12 @@ var zieht: bool = false
 
 func _ready() -> void:
 	$Name.text = beschriftung
+	# Das rote X liegt genau ueber dem Wort: so breit gezogen, wie das Wort geschrieben ist.
+	var schrift: Font = $Name.get_theme_font("font")
+	var wort: float = schrift.get_string_size(beschriftung, HORIZONTAL_ALIGNMENT_LEFT, -1, $Name.get_theme_font_size("font_size")).x
+	$Kreuz.position.x = $Name.position.x
+	$Kreuz.scale.x = wort / $Kreuz.size.x
+	$Kreuz.visible = AudioServer.is_bus_mute(AudioServer.get_bus_index(bus))
 	# Der Rand der Naegel nur dort, wo sie ueber das Brett ragen: Das Brett wird im Shader ausgespart (aussparen).
 	nagel_rand = nagel_rand.duplicate()
 	for nummer in anzahl:
@@ -38,6 +44,11 @@ func _input(ereignis: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	if ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch:
+		# Klick auf das Wort: stumm schalten, noch ein Klick: wieder an. Das rote X zeigt, dass es stumm ist.
+		if ereignis.pressed and $Name.get_global_rect().has_point(ereignis.position):
+			var kanal: int = AudioServer.get_bus_index(bus)
+			AudioServer.set_bus_mute(kanal, not AudioServer.is_bus_mute(kanal))
+			$Kreuz.visible = AudioServer.is_bus_mute(kanal)
 		zieht = ereignis.pressed and $Naegel.get_global_rect().has_point(ereignis.position)
 		if zieht:
 			setzen(ereignis.position.x)
