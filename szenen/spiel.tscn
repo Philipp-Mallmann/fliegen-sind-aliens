@@ -350,28 +350,29 @@ expand_mode = 1
 stretch_mode = 1
 
 [node name="Wolken" type="Parallax2D" parent="." unique_id=2144808862]
-repeat_size = Vector2(2600, 0)
+repeat_size = Vector2(3400, 0)
 repeat_times = 4
 script = ExtResource("wolken_skript")
+reihen_abstand = 2000.0
 
 [node name="AnfangNormal" parent="Wolken" unique_id=806549534 instance=ExtResource("w4")]
-position = Vector2(300, 300)
+position = Vector2(2312, 240)
 scale = Vector2(1.7, 1.7)
 
 [node name="NeuMitte" parent="Wolken" unique_id=1684295379 instance=ExtResource("w5")]
-position = Vector2(1700, 420)
+position = Vector2(612, 300)
 scale = Vector2(3.4, 3.4)
 animation = &"mitte"
 autoplay = "mitte"
 
 [node name="MitteNormal" parent="Wolken" unique_id=315873602 instance=ExtResource("w4")]
-position = Vector2(1000, 1180)
+position = Vector2(748, 1400)
 scale = Vector2(1.7, 1.7)
 animation = &"mitte"
 autoplay = "mitte"
 
 [node name="NeuAnfang" parent="Wolken" unique_id=2131816653 instance=ExtResource("w5")]
-position = Vector2(2250, 1040)
+position = Vector2(2380, 1240)
 scale = Vector2(3.4, 3.4)
 
 [node name="Boden" type="Parallax2D" parent="." unique_id=1568352170]
@@ -825,7 +826,7 @@ offset_top = 205.0
 offset_right = 1390.0
 offset_bottom = 385.0
 bus = "Musik"
-beschriftung = "Musik"
+beschriftung = "Music"
 
 [node name="Effekte" parent="Einstellungen/Wand" unique_id=1968843054 instance=ExtResource("29_regler")]
 layout_mode = 0
@@ -850,7 +851,7 @@ offset_left = 380.0
 offset_top = -150.0
 offset_right = 920.0
 offset_bottom = -10.0
-schrift = "Einstellungen"
+schrift = "Settings"
 groesse = 60
 
 [node name="Restart" parent="Einstellungen/Titel" unique_id=599071394 instance=ExtResource("44_schild")]

@@ -9309,3 +9309,9 @@ Angeschaut: Schnellcheck PASS (`hindernis.gd`, `nadel.gd`), Verify PASS. Probe: 
 ### Nachtrag: Gruene Wolke doppelt so gross wie die andere (28.11.2026)
 
 `szenen/spiel.tscn`, `Wolken/NeuMitte` und `Wolken/NeuAnfang` (die zweite, gruenliche Wolkenart, `wolke_bewegt2.tscn`): Groesse 3,4 statt 2,27. Die andere Wolkenart steht auf 1,7, die gruene ist also jetzt genau doppelt so gross (vorher 1,33-mal).
+
+### Nachtrag: Wolken weiter auseinander, Settings auf Englisch (28.11.2026)
+
+**Wolken.** Weil die gruene Wolke jetzt doppelt so gross ist, duerfen die Wolken weiter auseinander stehen. `szenen/spiel.tscn`, Knoten `Wolken`: Das Muster, das sich wiederholt, ist 3400 x 2000 Pixel statt 2600 x 1600 (`repeat_size.x` 3400, `reihen_abstand` 2000; `reihen_abstand` gehoert zu `wolken.gd`, hier nur im Inspector gesetzt). Darin vier Wolken: gruen bei (612, 300) und (2380, 1240), normal bei (2312, 240) und (748, 1400). Nachgerechnet (Python, ausserhalb des Spiels): Fuer jede Lage eines Bildausschnitts von 1440 x 1080 im Muster (alle 40 Pixel) ist mindestens ein Stueck Wolke von 61900 Quadratpixeln zu sehen, etwa 250 x 250. Vorher waren es mindestens 108700, die Wolken standen dichter.
+
+**Englisch.** `Einstellungen/Titel` zeigt "Settings" statt "Einstellungen", der Regler `Musik` heisst "Music".
