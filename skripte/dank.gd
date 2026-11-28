@@ -95,7 +95,8 @@ func zeigen() -> void:
 	var breite: float = name_breite()
 	var mitte: Vector2 = $Name.position + $Name.size / 2.0
 	# Der Pfeil steht nur bei einem Link, gleich rechts hinter dem Namen und etwas hoeher, wie ein Zeichen oben am Wort.
-	# pivot_offset ist seine Mitte, um die er gedreht ist (in spiel.tscn um -45 Grad: ">" zeigt dann nach rechts oben).
+	# Der Pfeil ist das Zeichen ↗ aus der Schrift FliegenPfeil-Regular.ttf (aus "-" und ">" von FreckleFace gebaut).
+	# pivot_offset ist seine Mitte; damit wird hier seine Mitte an die richtige Stelle gesetzt.
 	var rechts_ende: float = mitte.x + breite / 2.0
 	$Pfeil.visible = adresse() != ""
 	if $Pfeil.visible:

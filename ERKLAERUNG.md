@@ -9643,3 +9643,17 @@ Dein Wunsch: Bei manchen Namen fuehrt ein Klick auf den Namen zu ihrem Account. 
 Angeschaut: Schnellcheck PASS, Verify PASS. Im Fenster: Steffen ohne Pfeil, Loki und Alina mit Pfeil nach rechts oben, die Figuren rechts sind mit nach aussen gerueckt. Die Klickflaeche gemessen (Loki 149 Pixel breit). Nicht angeschaut: ein echter Klick (er haette den Browser geoeffnet) und der Web-Build.
 
 **Fragen.** 1. Warum ist der Pfeil ein eigener Knoten und nicht Teil des Namens? 2. Was passiert bei einem Klick auf einen Namen ohne Link? 3. Warum wurden die Anhaenge an den Links weggelassen?
+
+## Eigener Pfeil im Stil der Schrift (`assets/schrift/FliegenPfeil-Regular.ttf`, 29.11.2026)
+
+Dein Wunsch: Den Pfeil hinter verlinkten Namen als eigenes Zeichen bauen, mit FreckleFace als Vorbild, und ihn verwenden (Z13 als eigene Datei).
+
+**Die Schrift-Datei.** FreckleFace hat kein Pfeil-Zeichen. Die neue Datei `FliegenPfeil-Regular.ttf` enthaelt nur eines: ↗ (Unicode 2197, Pfeil nach rechts oben). Gebaut ist es aus den echten Umrissen von FreckleFace: der Strich "-" als Schaft, das ">" als Spitze. Der Strich sitzt links vor der Spitze und ueberlappt sie, dann ist beides zusammen um 45 Grad gedreht. So hat der Pfeil dieselbe Strichstaerke und dieselben rauen Kanten wie die Buchstaben. Gebaut mit einem Python-Skript (fontTools) ausserhalb des Spiels; es gehoert nicht zum Spiel. Die Datei ist 2,6 KB gross.
+
+**Lizenz.** FreckleFace steht unter der SIL Open Font License. Sie erlaubt Veraenderungen, aber eine veraenderte Fassung darf nicht "Freckle Face" heissen (reservierter Name). Darum heisst die neue Schrift "Fliegen Pfeil". `OFL-FliegenPfeil.txt` liegt daneben: oben ein Absatz, was veraendert wurde, darunter die Lizenz.
+
+**`spiel.tscn`, Knoten `Pfeil`.** Text "↗" statt "->", Schrift `FliegenPfeil-Regular.ttf` (`schrift_pfeil`), Groesse 52. Die Drehung um -45 Grad ist weg: Das Zeichen zeigt schon nach rechts oben. `dank.gd` hat nur einen neuen Kommentar dazu.
+
+Angeschaut: Verify PASS. Im Fenster: "Loki" mit dem neuen Pfeil dahinter, gleiche Strichstaerke wie der Name. Nicht angeschaut: der Web-Build.
+
+**Fragen.** 1. Warum darf die neue Datei nicht "Freckle Face" heissen? 2. Warum ist der Pfeil nicht mehr gedreht?
