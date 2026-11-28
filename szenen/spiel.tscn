@@ -872,6 +872,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Einstellungen" type="CanvasLayer" parent="." unique_id=1393655033 node_paths=PackedStringArray("fliege", "figur")]
+process_mode = 3
 layer = 2
 script = ExtResource("28_einstellungen")
 fliege = NodePath("../Einstellungsfliege")
@@ -947,7 +948,36 @@ offset_bottom = -10.0
 schrift = "Einstellungen"
 groesse = 60
 
+[node name="Restart" parent="Einstellungen/Titel" instance=ExtResource("44_schild")]
+visible = false
+layout_mode = 0
+offset_left = 560.0
+offset_top = 25.0
+offset_right = 800.0
+offset_bottom = 115.0
+schrift = "Restart"
+groesse = 44
+
+[node name="Ecke" type="ColorRect" parent="Einstellungen"]
+visible = false
+offset_left = 1330.0
+offset_top = 20.0
+offset_right = 1420.0
+offset_bottom = 110.0
+mouse_filter = 2
+color = Color(0.15, 0.15, 0.15, 1)
+
+[node name="Wort" type="Label" parent="Einstellungen/Ecke"]
+layout_mode = 0
+offset_right = 90.0
+offset_bottom = 90.0
+theme_override_font_sizes/font_size = 26
+text = "Einst."
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="Musik" type="Node" parent="." unique_id=1619185734]
+process_mode = 3
 script = ExtResource("30_musik")
 
 [node name="Schleife" type="AudioStreamPlayer" parent="Musik" unique_id=1194137325]

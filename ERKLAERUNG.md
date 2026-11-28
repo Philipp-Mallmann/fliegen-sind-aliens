@@ -8813,3 +8813,108 @@ Jedes Bild aus `_process` gerufen. Nichts zu tun, wenn der Hinweis nicht da ist 
 **So wurde es angeschaut.** Schnellcheck PASS fuer `joystick.gd` und `spiel.gd`, Verify PASS. Probe im Fenster: Am PC sind Joystick und Schuss-Taste unsichtbar. Nach dem Losgehen steht der Hinweis oben; nach 350 Pixeln Fahrt ist er weg. Fuer das Bild wurden Joystick und Taste von Hand eingeschaltet und der Knopf ausgelenkt: zwei graue, unregelmaessige Ringe, schwarzer Knopf mit Kanten, "Schuss" weiss mit schwarzem Rand ohne Kasten. Am echten Handy nicht geprueft. Die Handy-Probe (`tools/mobile_probe.json`) zieht den Joystick jetzt ab x 360.
 
 **Fragen.** 1. Warum braucht die unsichtbare Schuss-Taste trotzdem ein Bild? 2. Warum wuerfelt der Joystick mit fester Startzahl? 3. Warum besteht ein Ring aus vielen Vierecken und nicht aus einer Flaeche?
+
+### Nachtrag: Einstellungen auch in der Luft, mit Restart (`einstellungen.gd`, `spiel.gd`, `spiel.tscn`, 28.11.2026)
+
+Dein Wunsch: Sobald man haengt und herangezoomt ist, sitzt die Einstellungsfliege (noch Greybox) oben rechts in der Ecke. Antippen oeffnet dasselbe Menue wie am Boden, nur faehrt die Wiese von ganz unterhalb des Bilds hoch. Neben dem Schild "Einstellungen" steht dann ein kleines Brett "Restart", das ganz von vorn startet.
+
+**Neue Knoten (`spiel.tscn`)**
+
+- `Einstellungen/Ecke`: ein dunkles Quadrat 90 mal 90 oben rechts mit "Einst.", am Anfang unsichtbar. So sieht auch die Fliege auf der Wand aus.
+- `Einstellungen/Titel/Restart`: ein zweites Holzschild (dieselbe Szene `schild.tscn`) mit "Restart", rechts neben dem Schild "Einstellungen". Weil es ein Kind des Titels ist, faehrt es mit ihm herein und hinaus.
+- `Einstellungen` und `Musik` haben `process_mode = 3`, im Inspector "Always": Sie laufen weiter, auch wenn das Spiel angehalten ist. Die Wand muss ja fahren und die Regler muessen gehen, und die Musik soll gedaempft weiterspielen.
+
+**`skripte/spiel.gd`**
+
+```gdscript
+	$Einstellungen/Ecke.visible = true
+```
+Neu in `spielen`: Sobald die Kanone steht, gibt es den Knopf oben rechts.
+
+```gdscript
+	$Einstellungen/Ecke.visible = false
+```
+Neu in `fallen` (Absturz bis zum Boden): Am Boden gibt es wieder die Fliege auf der Wiese.
+
+**`skripte/einstellungen.gd`**
+
+```gdscript
+@export var bildrand_unten: float = 1080.0
+var in_der_luft: bool = false
+var start_y: float = 810.0
+```
+`bildrand_unten`: Von hier faehrt die Wand in der Luft hoch, sie ist dort ganz unter dem Bild. `in_der_luft`: Wurde die Wand ueber den Knopf oben rechts geoeffnet? `start_y`: von wo sie hochgefahren ist, dorthin faehrt sie beim Schliessen zurueck.
+
+```gdscript
+func oeffnen() -> void:
+	if figur.wand_offen:
+		return
+	figur.wand_offen = true
+	fliege.visible = false
+	in_der_luft = false
+	hochfahren(wiesenkante)
+```
+Wie bisher am Boden (die Fliege auf der Wiese wurde getroffen). Das Hochfahren selbst steht jetzt in `hochfahren`, weil es zweimal gebraucht wird.
+
+```gdscript
+func aus_der_luft_oeffnen() -> void:
+	in_der_luft = true
+	get_tree().paused = true
+	hochfahren(bildrand_unten)
+```
+Der Knopf oben rechts: `get_tree().paused = true` haelt das ganze Spiel an. Alles, was nicht auf "Always" steht, bleibt stehen: Kanone, Fliegen, Steine. Das passiert sofort beim Klick, noch bevor die Kanone in diesem Bild drankommt. Darum loest derselbe Klick keinen Schuss aus.
+
+```gdscript
+func hochfahren(von: float) -> void:
+	start_y = von
+	$Wand/Fliege.visible = not in_der_luft
+	$Titel/Restart.visible = in_der_luft
+```
+Der Anfang ist neu, der Rest ist der alte Inhalt von `oeffnen`, nur mit `von` statt `wiesenkante`. In der Luft fehlt die Fliege auf der Wand (dafuer ist der Knopf oben rechts da), und das Brett "Restart" ist zu sehen. Am Boden umgekehrt.
+
+In `schliessen` faehrt die Wand nach `start_y` statt nach `wiesenkante`. In `zu`:
+
+```gdscript
+	if in_der_luft:
+		get_tree().paused = false
+	else:
+		fliege.visible = true
+		figur.wand_offen = false
+```
+In der Luft geht das Spiel weiter, sobald die Wand unten ist. Am Boden wie bisher.
+
+```gdscript
+func neu_starten() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+```
+Restart: Erst das Anhalten aufheben (sonst stuende auch die neu geladene Szene still), dann die Szene neu laden. Man steht wieder in der Totale am Boden.
+
+In `_exit_tree` steht zusaetzlich `get_tree().paused = false`: Verschwindet die Szene bei offener Wand, ist das Anhalten auf jeden Fall aufgehoben.
+
+```gdscript
+func _input(ereignis: InputEvent) -> void:
+	if not (ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch):
+		return
+	if not ereignis.pressed:
+		return
+	var stelle: Vector2 = ereignis.position
+	var auf_ecke: bool = $Ecke.visible and $Ecke.get_global_rect().has_point(stelle)
+	if not $Wand.visible:
+		if auf_ecke:
+			aus_der_luft_oeffnen()
+		return
+	if $Titel/Restart.visible and $Titel/Restart.get_global_rect().has_point(stelle):
+		neu_starten()
+		return
+	var auf_fliege: bool = $Wand/Fliege.visible and $Wand/Fliege.get_global_rect().has_point(stelle)
+	if auf_fliege or auf_ecke or $Titel.get_global_rect().has_point(stelle):
+		schliessen()
+```
+Neu geordnet. Nur ein Druck mit Maus oder Finger zaehlt. `get_global_rect().has_point(stelle)` fragt: Liegt die Stelle im Rechteck dieses Knotens? Ist die Wand zu, oeffnet nur der Knopf oben rechts. Ist sie offen: "Restart" startet neu, die Fliege auf der Wand, der Knopf oben rechts oder das Schild "Einstellungen" schliessen.
+
+**So wurde es angeschaut.** Schnellcheck PASS fuer `einstellungen.gd` und `spiel.gd`, Verify PASS. Probe im Fenster mit echten Mausklicks: In der Totale kein Knopf, in der Luft oben rechts "Einst.". Klick darauf: Spiel angehalten, keine neue Nadel, die Wiese kommt von unten, nach 0,85 Sekunden stehen "Einstellungen", "Restart", Musik, SFX und Dank, oben rechts der Knopf. Die Kanone bewegt sich in 0,5 Sekunden um 0 Pixel. Zweiter Klick: Wand faehrt runter, das Spiel laeuft weiter. Klick auf "Restart": Totale am Boden, Figur bereit, kein Knopf oben rechts. Nicht am Handy angetippt.
+
+Eine Folge des Lenkens mit der Maus: Wer mit der Maus zum Knopf oben rechts faehrt, laesst die Kanone dabei nach rechts fahren.
+
+**Fragen.** 1. Warum loest der Klick auf den Knopf keinen Schuss aus? 2. Wozu muss die Musik auf "Always" stehen? 3. Warum wird vor dem Neuladen `paused` auf false gesetzt?
