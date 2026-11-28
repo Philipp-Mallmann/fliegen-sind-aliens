@@ -9624,3 +9624,22 @@ Der Glitch der Teleport-Fliege (`glitch.gdshader`) schneidet ein Bild in waagere
 Angeschaut: Schnellcheck PASS (`titel.gd`), Verify PASS. Im Fenster: Titel normal (sieht aus wie vorher, mit Regenbogen und Rand), bei Staerke 0,4 verrutschte und fehlende Streifen, bei 0,8 fast weg. Nicht angeschaut: der Ablauf in Bewegung und der Forscher vor einem Stein.
 
 **Fragen.** 1. Warum braucht der Glitch beim Titel eine CanvasGroup und bei der Fliege nicht? 2. Was passiert, wenn `fit_margin` 0 ist? 3. Warum liegt der Forscher mit `z_index` 3 vor dem Stein, obwohl der Stein spaeter in der Liste steht?
+
+## Verlinkte Namen bei "Thanks to" (`skripte/dank.gd`, `szenen/spiel.tscn`, 29.11.2026)
+
+Dein Wunsch: Bei manchen Namen fuehrt ein Klick auf den Namen zu ihrem Account. Hinter einem verlinkten Namen steht ein Pfeil nach oben, in derselben Schrift, damit man weiss, dass es ein Link ist. Bisher verlinkt: Loki, Mattis, Mischa, Alina.
+
+**Die Links.** Neu `adressen` in `dank.gd`, eine Liste in derselben Reihenfolge wie `namen`, leer heisst: kein Link. In `spiel.tscn` (Knoten `Liste`) stehen sie bei Loki (Instagram saftbar.png), Mattis (YouTube @mattis_engel), Mischa (Instagram mischa.smn) und Alina (Instagram linarie). Die Anhaenge, die Instagram und YouTube beim Teilen an einen Link haengen (`?dmpr=`, `?knvt=`, `?si=`), sind weggelassen: Zum Oeffnen braucht man sie nicht, und sie koennen verraten, von welchem Konto der Link geteilt wurde.
+
+**Der Pfeil.** Die Schrift FreckleFace hat kein Pfeil-Zeichen (auch kein ↗). Darum ist der Pfeil ein neuer Knoten `Pfeil`: ein `Label` mit dem Text "->" in derselben Schrift und Farbe, um -45 Grad gedreht (`rotation = -0.7853982`, um seine Mitte `pivot_offset`). So zeigt er nach rechts oben. Ein gedrehtes ">" allein sah in der Probe wie eine Ecke aus, nicht wie ein Pfeil.
+
+**`dank.gd`.**
+- `adresse()`: der Link der gerade gezeigten Person, oder "" (auch wenn die Liste kuerzer ist als die Namen).
+- `name_breite()`: wie breit der Name geschrieben ist. Stand vorher direkt in `zeigen`, wird jetzt zweimal gebraucht.
+- `name_flaeche()`: das Rechteck um Name und Pfeil auf dem Bildschirm. Nur ein Klick dort oeffnet den Link, nicht einer daneben im leeren Feld.
+- `_input`: Klick in `name_flaeche()` bei einer Person mit Link: `OS.shell_open(adresse())` oeffnet die Adresse im Browser, im Web-Build in einem neuen Tab.
+- `zeigen`: Der Pfeil ist nur bei einem Link sichtbar, rechts hinter dem Namen und 18 Pixel hoeher. `pfeil_platz` (56): um so viel rueckt die rechte Figur weiter nach aussen. Ueber einem verlinkten Namen zeigt die Maus eine Hand (`CURSOR_POINTING_HAND`), wie bei Links im Browser; dafuer laesst der Name die Maus durch (`MOUSE_FILTER_PASS`), sonst ignoriert er sie.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Im Fenster: Steffen ohne Pfeil, Loki und Alina mit Pfeil nach rechts oben, die Figuren rechts sind mit nach aussen gerueckt. Die Klickflaeche gemessen (Loki 149 Pixel breit). Nicht angeschaut: ein echter Klick (er haette den Browser geoeffnet) und der Web-Build.
+
+**Fragen.** 1. Warum ist der Pfeil ein eigener Knoten und nicht Teil des Namens? 2. Was passiert bei einem Klick auf einen Namen ohne Link? 3. Warum wurden die Anhaenge an den Links weggelassen?

@@ -983,6 +983,7 @@ links = Array[Resource]([ExtResource("w4"), ExtResource("17_schnell"), ExtResour
 rechts = Array[Resource]([ExtResource("w5"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("41_stechfliege"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu"), ExtResource("3_fliege")])
 schweben = Array[bool]([false, false, true, false, false, false, false, false, false, true])
 drehen = Array[bool]([false, false, false, false, false, false, false, false, false, true])
+adressen = Array[String](["", "", "https://www.instagram.com/saftbar.png", "https://youtube.com/@mattis_engel", "", "", "", "https://www.instagram.com/mischa.smn", "https://www.instagram.com/linarie", ""])
 papierrand = NodePath("../../../../Papierrand")
 
 [node name="Danke" type="Label" parent="Einstellungen/Wand/Dank/Liste"]
@@ -1008,6 +1009,20 @@ theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
 theme_override_fonts/font = ExtResource("schrift_freckle")
 theme_override_font_sizes/font_size = 64
 text = "Name"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pfeil" type="Label" parent="Einstellungen/Wand/Dank/Liste"]
+visible = false
+offset_right = 70.0
+offset_bottom = 60.0
+rotation = -0.7853982
+pivot_offset = Vector2(35, 30)
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_fonts/font = ExtResource("schrift_freckle")
+theme_override_font_sizes/font_size = 40
+text = "->"
 horizontal_alignment = 1
 vertical_alignment = 1
 

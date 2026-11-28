@@ -10,6 +10,11 @@ extends Control
 @export var links: Array[Resource] = []
 @export var rechts: Array[Resource] = []
 @export var schweben: Array[bool] = []
+# Wohin ein Klick auf den Namen fuehrt (ihr Account), in derselben Reihenfolge. Leer heisst: kein Link.
+# Hinter einem verlinkten Namen steht ein kleiner Pfeil nach rechts oben (Knoten Pfeil), damit man weiss, dass es ein Link ist.
+@export var adressen: Array[String] = []
+# Wie viel Platz der Pfeil hinter dem Namen braucht, in Pixeln. Um so viel rueckt die rechte Figur weiter nach aussen.
+@export var pfeil_platz: float = 56.0
 # Ob sich die Figur auf der Stelle dreht, wie die normale Fliege im Spiel (Tim, Philipp 29.11.).
 @export var drehen: Array[bool] = []
 # Wie hoch eine Figur neben dem Namen ist, in Pixeln: etwa so hoch wie die Schrift.
@@ -51,6 +56,30 @@ func _input(ereignis: InputEvent) -> void:
 		blaettern(-1)
 	elif $Weiter.get_global_rect().has_point(ereignis.position):
 		blaettern(1)
+	elif adresse() != "" and name_flaeche().has_point(ereignis.position):
+		# Oeffnet den Link im Browser. Im Web-Build ist das ein neuer Tab.
+		OS.shell_open(adresse())
+
+
+# Der Link der gerade gezeigten Person, oder "" wenn sie keinen hat (oder die Liste kuerzer ist als die Namen).
+func adresse() -> String:
+	if nummer < adressen.size():
+		return adressen[nummer]
+	return ""
+
+
+# Wo Name und Pfeil auf dem Bildschirm stehen: so breit wie die Schrift (plus Pfeil), so hoch wie das Feld des Namens.
+# Nur ein Klick hier oeffnet den Link, nicht einer daneben im leeren Feld.
+func name_flaeche() -> Rect2:
+	var feld: Rect2 = $Name.get_global_rect()
+	var breite: float = name_breite() + pfeil_platz
+	return Rect2(feld.get_center().x - breite / 2.0, feld.position.y, breite, feld.size.y)
+
+
+# Wie breit der Name gerade geschrieben ist, in Pixeln.
+func name_breite() -> float:
+	var schrift: Font = $Name.get_theme_font("font")
+	return schrift.get_string_size(namen[nummer], HORIZONTAL_ALIGNMENT_LEFT, -1, $Name.get_theme_font_size("font_size")).x
 
 
 # Einen Namen weiter (1) oder zurueck (-1). posmod rechnet im Kreis: nach dem letzten kommt 0, vor 0 der letzte.
@@ -63,11 +92,24 @@ func blaettern(schritt: int) -> void:
 func zeigen() -> void:
 	$Name.text = namen[nummer]
 	# Wie breit der Name gerade geschrieben ist. Danach richtet sich, wo die Figuren stehen.
-	var schrift: Font = $Name.get_theme_font("font")
-	var breite: float = schrift.get_string_size(namen[nummer], HORIZONTAL_ALIGNMENT_LEFT, -1, $Name.get_theme_font_size("font_size")).x
+	var breite: float = name_breite()
 	var mitte: Vector2 = $Name.position + $Name.size / 2.0
+	# Der Pfeil steht nur bei einem Link, gleich rechts hinter dem Namen und etwas hoeher, wie ein Zeichen oben am Wort.
+	# pivot_offset ist seine Mitte, um die er gedreht ist (in spiel.tscn um -45 Grad: ">" zeigt dann nach rechts oben).
+	var rechts_ende: float = mitte.x + breite / 2.0
+	$Pfeil.visible = adresse() != ""
+	if $Pfeil.visible:
+		$Pfeil.position = Vector2(rechts_ende + pfeil_platz / 2.0, mitte.y - 18.0) - $Pfeil.pivot_offset
+		rechts_ende += pfeil_platz
+	# Die Maus zeigt ueber einem verlinkten Namen eine Hand, wie bei Links im Browser.
+	if $Pfeil.visible:
+		$Name.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		$Name.mouse_filter = Control.MOUSE_FILTER_PASS
+	else:
+		$Name.mouse_default_cursor_shape = Control.CURSOR_ARROW
+		$Name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	figur_setzen($Links, links[nummer], mitte.x - breite / 2.0 - abstand, mitte.y, 1.0)
-	figur_setzen($Rechts, rechts[nummer], mitte.x + breite / 2.0 + abstand, mitte.y, -1.0)
+	figur_setzen($Rechts, rechts[nummer], rechts_ende + abstand, mitte.y, -1.0)
 
 
 # Raeumt den Platz platz leer und stellt dort die Figur hin (eine Szene oder ein Bild).
