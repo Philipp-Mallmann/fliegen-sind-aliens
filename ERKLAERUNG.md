@@ -9181,3 +9181,9 @@ Angeschaut: Verify PASS. Probe: Totale mit dunklerem Titel und warmem Filter.
 Gemessen: Das Leuchten des Hoehenmessers liegt bei 181 Grad (Eisblau), das Feuer im Mittel bei 44 Grad (Orange). Darum `drehung` 137. `szenen/spiel.tscn`: `Kanone/Arm/FeuerLinks` und `FeuerRechts` haben dieses Material.
 
 Angeschaut: Verify PASS. Probe: beide Feuer an, eisblau wie das Leuchten des Hoehenmessers daneben.
+
+### Nachtrag: Hoehenmesser leuchtet in den Feuertoenen (28.11.2026)
+
+Die 21 Bilder `assets/forscher/hoehenmesser/haengen/hoehenmesser-000.png` bis `-100.png` sind neu gefaerbt: Wo der Hoehenmesser leuchtet (Cyan, kraeftig genug), kommen Farbton und Saettigung jetzt vom Feuer der Triebwerke (um 137 Grad gedreht wie im Spiel), die Helligkeit bleibt die des Hoehenmessers. Das Feuerbild wurde dafuer auf die Groesse des Hoehenmessers gelegt und Stelle fuer Stelle uebernommen, vorher weichgezeichnet (der Farbton als Pfeil auf dem Farbkreis gemittelt, damit er nicht springt) und auf das Spektrum des Feuers begrenzt (Tuerkis 160 bis Eisblau 200 Grad). So schwankt das Leuchten wie das Feuer, von Tuerkis-Gruen oben bis Eisblau unten. Gerechnet ausserhalb des Spielordners; Code und die leeren Hoehenmesser am Boden sind unveraendert.
+
+Angeschaut: Stufen 0, 25, 50, 75, 100 nebeneinander; keine Ausreisser-Pixel mehr (der erste Versuch hatte bunte Punkte vom Rand des Feuerbilds).
