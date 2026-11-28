@@ -35,6 +35,10 @@ signal spielstart(nadel: Node2D)
 @export var rueck_winkel: float = 35.0
 # Wie weit der Kanonenarm beim Heranfahren nach links unten wegschwenkt, in Grad.
 @export var wegschwenk_winkel: float = 160.0
+# Bevor die Kamera heranfaehrt, haengt der Forscher noch so lange in der Totale und schwebt dabei langsam hoeher,
+# in Sekunden und in Pixeln. Erst danach geht es in den Zoom.
+@export var schwebe_dauer: float = 1.0
+@export var schwebe_hoehe: float = 80.0
 
 # true heisst: Man steuert die Figur. false ab dem ersten Treffer.
 var aktiv: bool = true
@@ -166,6 +170,9 @@ func anhaengen() -> void:
 	ablauf.tween_callback(in_der_hand)
 	ablauf.tween_property($Schulter, "rotation", ziel_winkel - deg_to_rad(rueck_winkel), halte_dauer)
 	ablauf.tween_callback(loslassen)
+	# Er haengt noch ein wenig und schwebt dabei langsam weiter hoch, weich los und weich an (EASE_IN_OUT).
+	ablauf.tween_property(kanone, "position:y", -abheben - schwebe_hoehe, schwebe_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	ablauf.tween_callback(sequenz_fertig)
 
 
 # Der Draht liegt in der Hand: Ab jetzt ist die Hand der Drehpunkt. Er haengt weiter am Lauf der Kanone.
@@ -175,10 +182,9 @@ func in_der_hand() -> void:
 
 
 # Der Draht sitzt fest: Er loest sich vom Lauf, und sein Ende faellt als Seil unter die Hand (nadel.gd, rest_abwerfen).
-# Der Draht endet in der Hand, die Fliege kann nicht mehr entkommen.
+# Der Draht endet in der Hand, die Fliege kann nicht mehr entkommen. Danach schwebt er noch (anhaengen), dann sequenz_fertig.
 func loslassen() -> void:
 	erste_nadel.rest_abwerfen(haenger.get_node("Inhalt"))
-	sequenz_fertig()
 
 
 # Solange der Forscher haengt, liegt der Arm mit der Kanone hinter seinem Kopf und Koerper.

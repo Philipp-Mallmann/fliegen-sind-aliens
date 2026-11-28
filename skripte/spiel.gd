@@ -5,7 +5,7 @@ extends Node2D
 # Wie viele Pixel man fuer einen Punkt Flugkraft steigt.
 @export var hoehe_je_flugkraft: float = 300.0
 # Wie lange das Gleiten nach oben dauert, in Sekunden.
-@export var steigdauer: float = 0.8
+@export var steigdauer: float = 1.2
 # Wie schnell man abstuerzt, in Pixeln pro Sekunde. Wer mehr verliert, faellt tiefer und darum laenger.
 # Ein Hindernis faellt beim Absturz um dieses Tempo schneller mit (hindernis.gd, fallen), sonst holte der Faecher es ein.
 @export var falltempo: float = 2400.0
@@ -166,7 +166,8 @@ func fliege_zaehlen(dazu: int) -> void:
 	if steigen != null:
 		steigen.kill()
 	steigen = create_tween()
-	steigen.tween_property($Kanone, "position:y", -flugkraft * hoehe_je_flugkraft, steigdauer)
+	# Weich los und weich an: erst langsam, in der Mitte am schnellsten, am Ende wieder langsam (EASE_IN_OUT).
+	steigen.tween_property($Kanone, "position:y", -flugkraft * hoehe_je_flugkraft, steigdauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	steigen.tween_callback(entsperren)
 	kamera_fahren(zoom_luft, versatz_luft, steigdauer)
 	if flugkraft >= ziel:

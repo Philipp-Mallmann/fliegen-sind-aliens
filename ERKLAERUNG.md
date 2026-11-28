@@ -8402,3 +8402,25 @@ Dein Wunsch: Nach dem Fallen soll die Kanone von unten hereinfahren, statt einfa
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe im Fenster: Sprung in Hoehe 20, drei Nadeln am Griff, dann 8 Flugkraft verloren, alle 0,2 bis 0,4 Sekunden ein Bild. Hand faehrt nach rechts hinaus, die Faeden zeigen aus dem Bild nach rechts. Nach dem Fallen faehrt die Kanone von unten hoch, die Hand kommt von rechts mit den Faeden. Am Ende: `gesperrt` false, Griff wieder bei (520, -700), Kanone bei 0. Nicht angeschaut: wie es sich im Spiel anfuehlt, und ob 0,4 Sekunden fuer Hand und Kanone passen.
 
 **Fragen.** 1. Warum haengen die Faeden ein Bild hinterher, wenn man die Hand mit einem normalen Tween bewegt? 2. Was passiert, wenn man `arm_weg` auf 100 stellt? 3. Warum wird erst am Ende der Kanonenfahrt entsperrt und nicht schon am Ende des Fallens?
+
+## Laenger in der Totale schweben, weicheres und langsameres Steigen (`skripte/start_totale.gd`, `skripte/spiel.gd`, 28.11.2026)
+
+Dein Wunsch: Nach dem ersten Treffer bleibt man laenger in der Totale haengen und schwebt dabei schon langsam hoch. Erst etwa eine Sekunde spaeter geht es in den Zoom. Und das Steigen nach jedem Fang soll weich anfangen und weich aufhoeren (Ease-in, Ease-out) und etwas langsamer sein.
+
+**`start_totale.gd` - zwei neue Einstellungen.** `schwebe_dauer = 1.0` (Sekunden) und `schwebe_hoehe = 80.0` (Pixel): So lange haengt der Forscher noch in der Totale, und so viel steigt er dabei weiter.
+
+**`anhaengen`.** Am Ende des Ablaufs stehen zwei neue Schritte nach `loslassen`:
+- `tween_property(kanone, "position:y", -abheben - schwebe_hoehe, schwebe_dauer)`: Die Kanone, und mit ihr der Forscher, steigt von 132 auf 212 Pixel ueber dem Boden. `TRANS_SINE` mit `EASE_IN_OUT` heisst: Sie faehrt weich los, ist in der Mitte am schnellsten und kommt weich an.
+- `tween_callback(sequenz_fertig)`: Erst danach meldet die Figur den Spielstart, und die Kamera faehrt heran.
+
+Bis zum Zoom vergehen damit nach dem Treffer 0,45 + 0,7 + 1,0 = 2,15 Sekunden statt 1,15.
+
+**`loslassen`.** Der Aufruf `sequenz_fertig()` ist hier herausgenommen. Sonst kaeme der Zoom sofort, und das Schweben liefe ins Leere.
+
+**`spiel.gd` - `steigdauer` 1.2 statt 0.8.** Das Steigen nach einem Fang dauert jetzt 1,2 Sekunden. Dieselbe Zahl bestimmt auch, wie lange beim ersten Fang die Kamera heranfaehrt und die Hand in die Ecke gleitet. Die werden also auch etwas langsamer.
+
+**`fliege_zaehlen`.** An die Steigfahrt ist `.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)` angehaengt. Ohne diese Zeile faehrt ein Tween mit immer gleichem Tempo (linear). Mit ihr folgt das Tempo einer Sinuskurve: am Anfang und am Ende langsam.
+
+Angeschaut: Schnellcheck PASS (beide Dateien), Verify PASS. Probe ohne Fenster: Sprung auf Flugkraft 10 (3000 Pixel), alle 0,1 Sekunden die Hoehe gemessen: 51, 201, 445, 769, 1146, 1549, 1949, 2315, 2622, 2848, 2975, 3000. Die Schritte werden erst groesser, dann kleiner, nach 1,2 Sekunden ist sie oben. Nicht gemessen, nur gerechnet: die 2,15 Sekunden in der Totale. Ob es sich gut anfuehlt, entscheidest du.
+
+**Fragen.** 1. Warum steht `sequenz_fertig` jetzt im Ablauf und nicht mehr in `loslassen`? 2. Was aendert sich, wenn du `EASE_IN_OUT` durch `EASE_OUT` ersetzt? 3. Warum faehrt beim ersten Fang auch die Kamera langsamer heran?
