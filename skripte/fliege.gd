@@ -17,6 +17,9 @@ extends Node2D
 # Wie tief und wie hoch das Summen hoechstens klingt. 1 ist die Tonhoehe der Datei. Jede Fliege wuerfelt ihre eigene.
 @export var tonhoehe_tief: float = 0.8
 @export var tonhoehe_hoch: float = 1.4
+# Wie schnell jede Fliege aus dem Bild flieht, in Pixeln pro Sekunde. Gilt fuer alle Arten gleich:
+# Wer auf der falschen Hoehe ist oder nicht zur Zone gehoert, ist schnell weg und laesst sich nicht mehr einholen.
+@export var flucht_tempo: float = 1800.0
 # true heisst: Im Bild (in der Szene) schaut der Kopf nach rechts. Bei den meisten Fliegen schaut er nach links.
 @export var kopf_rechts: bool = false
 # true heisst: Die Fliege schaut immer in die Richtung, in die sie seitlich fliegt (sie wird gespiegelt).
@@ -91,7 +94,7 @@ func _process(delta: float) -> void:
 		return
 	zeit += delta
 	if flucht != Vector2.ZERO:
-		position += flucht * tempo * delta
+		position += flucht * flucht_tempo * delta
 	else:
 		fliegen(delta)
 	blick_richten()

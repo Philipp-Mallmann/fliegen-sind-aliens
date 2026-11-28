@@ -6,6 +6,8 @@ extends Node2D
 
 # Wie weit der Koerper hoechstens zur Seite schwingt, in Grad.
 @export var groesster_winkel: float = 3.0
+# Wie weit der erste Schwung ausschlagen darf, wenn die Kanone in eine neue Richtung losfaehrt, in Grad.
+@export var erster_winkel: float = 5.0
 # Wie lange eine ganze Schwingung (hin und zurueck) dauert, in Sekunden.
 @export var schwingdauer: float = 1.6
 # Wie schnell das Schwingen abklingt. 0 heisst: nie.
@@ -21,10 +23,18 @@ var letzter_ort: Vector2 = Vector2.ZERO
 var letztes_tempo: float = 0.0
 # false heisst: Er haengt noch nicht, es wird nicht gependelt.
 var pendelt: bool = false
+# Die Grenze fuer den Ausschlag gerade jetzt (im Bogenmass): beim ersten Schwung in eine neue Richtung erster_winkel,
+# sonst groesster_winkel.
+var grenze: float = 0.0
+# In welche Richtung der Drehpunkt zuletzt gefahren ist: 1 rechts, -1 links, 0 noch gar nicht.
+var fahrtrichtung: float = 0.0
+# Auf welche Seite der erste Schwung in die neue Richtung geht: 1 oder -1, 0 heisst noch nicht entschieden.
+var erste_seite: float = 0.0
 
 
 func _ready() -> void:
 	letzter_ort = global_position
+	grenze = deg_to_rad(groesster_winkel)
 	# In jedem Bild frueher dran als die Figur (kleinere Zahl heisst frueher): Die Figur richtet sich nach diesem Knoten.
 	process_priority = -1
 
@@ -46,16 +56,32 @@ func _process(delta: float) -> void:
 	var beschleunigung: float = -eigen * eigen * winkel - daempfung * winkeltempo + ruck * mitnahme
 	winkeltempo += beschleunigung * delta
 	winkel += winkeltempo * delta
-	var grenze: float = deg_to_rad(groesster_winkel)
-	if absf(winkel) > grenze:
-		winkel = clampf(winkel, -grenze, grenze)
-		winkeltempo = 0.0
-	rotation = winkel
+	# Faehrt der Drehpunkt in eine neue Richtung los, darf der erste Schwung weiter ausschlagen.
+	if absf(tempo) > 50.0 and signf(tempo) != fahrtrichtung:
+		fahrtrichtung = signf(tempo)
+		grenze = deg_to_rad(erster_winkel)
+		erste_seite = 0.0
+	# Weiche Grenze statt hartem Anschlag. Gerechnet wird mit dem Winkel des Pendels; gezeigt wird er durch tanh:
+	# tanh waechst bei kleinen Werten fast gleich mit und wird zur Grenze hin immer langsamer. So bremst der Schwung
+	# vor der Grenze ab, wie ein echtes Pendel. Das Pendel selbst darf hoechstens doppelt so weit, dort ist tanh(2)
+	# schon 96 Prozent; geteilt durch tanh(2) liegt die gezeigte Grenze genau bei grenze.
+	if absf(winkel) > 2.0 * grenze:
+		winkel = clampf(winkel, -2.0 * grenze, 2.0 * grenze)
+		if winkel * winkeltempo > 0.0:
+			winkeltempo = 0.0
+	rotation = grenze * tanh(winkel / grenze) / tanh(2.0)
+	# Der erste Schwung ist vorbei, wenn der Koerper auf die andere Seite zurueckschwingt. Dann gilt wieder die normale Grenze.
+	if grenze > deg_to_rad(groesster_winkel):
+		if erste_seite == 0.0 and absf(winkel) > deg_to_rad(1.0):
+			erste_seite = signf(winkel)
+		elif erste_seite != 0.0 and signf(winkel) == -erste_seite:
+			grenze = deg_to_rad(groesster_winkel)
 
 
 # Laesst das Pendeln beginnen, mit einem kleinen Schwung zur Seite.
 func anstossen() -> void:
 	pendelt = true
+	grenze = deg_to_rad(groesster_winkel)
 	letzter_ort = global_position
 	letztes_tempo = 0.0
 	winkeltempo = deg_to_rad(groesster_winkel) * TAU / schwingdauer

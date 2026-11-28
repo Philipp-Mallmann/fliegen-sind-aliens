@@ -26,8 +26,13 @@ signal getroffen(nadel: Node2D)
 @export var draht_stuecke: int = 16
 # Wo am halben Nagel der Draht den Kopf verlaesst, gemessen ab der Schnittkante, in Pixeln.
 @export var oese_halb: Vector2 = Vector2(7.2, 45.6)
-# Wie tief die Schnittkante des halben Nagels in der Fliege sitzt, als Anteil ihrer halben Hoehe. 0 ist die Fliegenmitte.
-@export var steck_tiefe: float = -0.15
+# Wie weit der halbe Nagel ueber der Mitte der Fliege sitzt, in Pixeln (minus heisst: darueber). Bei allen Fliegen gleich,
+# so wie es bei der schnellen Fliege aussah (Philipp 28.11.). Vorher hing es an der Groesse der Fliege, da sass der Nagel
+# bei grossen Fliegen hoeher.
+@export var nagel_tiefe: float = -4.0
+# Wie gross der Blutfleck unter dem Nagel ist, gemessen an der Nadel. Bei allen Fliegen gleich, so gross wie bei der
+# schnellen Fliege. Der Fleck ist ein Kind der Fliege, darum wird unten durch ihre eigene Groesse geteilt.
+@export var blut_groesse: float = 0.14
 # Wie weit das kurze Drahtstueck vor der Fliege ueber ihren Rand hinausreicht, in Pixeln. Verhindert eine Luecke am Rand.
 @export var rand_zugabe: float = 6.0
 # Das Seilende, das unter der Hand haengt, nachdem es sich vom Lauf geloest hat. Es faellt wie ein Seil aus kurzen Gliedern.
@@ -157,7 +162,7 @@ func bildrand_oben() -> float:
 func aufspiessen(getroffene: Node2D) -> void:
 	var bild: Sprite2D = getroffene.get_node("Bild")
 	var halbe_groesse: Vector2 = bild.texture.get_size() * (bild.scale * getroffene.scale).abs() / 2.0
-	halb_zeigen(halbe_groesse.y * steck_tiefe)
+	halb_zeigen(nagel_tiefe)
 	aufgespiesste.append(getroffene)
 	halbe_groessen.append(halbe_groesse)
 	getroffene.gefangen = true
@@ -178,6 +183,7 @@ func aufspiessen(getroffene: Node2D) -> void:
 	# Blut an der Einstichstelle: ein Kind der Fliege, also ueber ihr, aber unter dem Nagel. In ihrer Zonenfarbe.
 	var fleck: Node2D = blutfleck_szene.instantiate()
 	fleck.modulate = getroffene.blut_farbe
+	fleck.scale = Vector2.ONE * blut_groesse / getroffene.scale.x
 	getroffene.add_child(fleck)
 
 
@@ -193,6 +199,7 @@ func stecken_in(grosse: Node2D) -> void:
 	$TonTreffer.play()
 	var fleck: Node2D = blutfleck_szene.instantiate()
 	fleck.modulate = grosse.blut_farbe
+	fleck.scale = Vector2.ONE * blut_groesse / grosse.scale.x
 	grosse.add_child(fleck)
 	fleck.global_position = global_position
 	reparent(grosse)

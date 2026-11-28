@@ -8557,3 +8557,20 @@ Geaendert in `zwischenfall`. `minf` nimmt die kleinere von zwei Zahlen. Bei eine
 **So wurde es angeschaut.** Schnellcheck PASS fuer `spiel.gd`, Verify PASS. Probe mit 60 Bildern pro Sekunde, Zeit bis die Hand ganz draussen ist: 5 Flugkraft verloren 0,20 s (vorher 0,19), 10 verloren 0,38 s (vorher 0,38), 20 verloren 0,40 s (vorher 0,75), 50 verloren 0,40 s (vorher 1,88). Wie es aussieht, entscheidest du am Spiel.
 
 **Fragen.** 1. Was macht `minf`? 2. Warum ist bei 5 verlorener Flugkraft nichts schneller geworden? 3. Warum darf die Hand nicht laenger brauchen als der Koerper zum Hereinkommen?
+
+### Nachtrag: Fliehen schnell, Stechfliege, gleicher Blutfleck, weiches Pendeln (28.11.2026)
+
+**Fliehen.** `skripte/fliege.gd`: neu `flucht_tempo` (1800 Pixel pro Sekunde, fuer alle Arten gleich). Eine fliehende Fliege fliegt jetzt `flucht * flucht_tempo` statt `flucht * tempo`; vorher floh eine langsame Fliege so langsam, wie sie sonst fliegt, und man konnte sie einholen. `skripte/erzeuger.gd`: `flucht_faktor` (der Schwarm floh dreimal so schnell wie sein Tempo) ist weg, er ist nicht mehr noetig.
+
+**Stechfliege.** `skripte/stechfliege.gd`: `sitz_drehung` ist `-PI / 2.0` statt `PI / 2.0`, sie dreht sich zum Saugen also andersherum. `szenen/stich.tscn`: Statt des roten Farbverlaufs ist der Stich jetzt das Blutbild (`assets/blut/blut.png`) in Rot (`modulate`), auf 0,18 verkleinert, etwa so gross wie der rote Punkt vorher. Er verblasst wie bisher in `stich_dauer` (3 Sekunden).
+
+**Gleicher Blutfleck und Nagel bei allen Fliegen.** `skripte/nadel.gd`: Statt `steck_tiefe` (Anteil der halben Fliegenhoehe, darum sass der Nagel bei grossen Fliegen hoeher) gibt es `nagel_tiefe` (-4 Pixel ueber der Mitte, fuer alle gleich) und `blut_groesse` (0,14). Beides kommt von der schnellen Fliege, so wie es dort aussah: ihre halbe Bildhoehe 26,9 Pixel mal -0,15 sind -4; ihr Fleck war 0,125 mal ihre Groesse 1,12, also 0,14. Weil der Fleck ein Kind der Fliege ist und mit ihr waechst, wird geteilt: `fleck.scale = Vector2.ONE * blut_groesse / getroffene.scale.x`. So ist er gemessen an der Nadel immer gleich gross. Beim Boss (`stecken_in`) genauso.
+
+**Weiches Pendeln.** `skripte/haengen.gd`: Vorher wurde der Winkel bei 3 Grad hart abgeschnitten, das sah aus wie festgehalten. Jetzt:
+```gdscript
+	rotation = grenze * tanh(winkel / grenze) / tanh(2.0)
+```
+`tanh` waechst bei kleinen Werten fast genauso wie sein Eingang und wird zur Grenze hin immer flacher. Darum bremst der Koerper vor der Grenze ab und erreicht sie weich. Der gerechnete Winkel darf hoechstens doppelt so weit wie die Grenze gehen; dort ist `tanh(2)` 0,96, und geteilt durch `tanh(2.0)` landet die gezeigte Drehung genau auf `grenze`.
+Neu `erster_winkel` (5 Grad): Faehrt der Drehpunkt in eine neue Richtung los (`signf(tempo)` wechselt, schneller als 50 Pixel pro Sekunde), gilt fuer den ersten Schwung diese groessere Grenze. `erste_seite` merkt sich, auf welche Seite er ausschlaegt; schwingt der Koerper auf die andere Seite zurueck, gilt wieder `groesster_winkel` (3 Grad).
+
+Angeschaut: Schnellcheck PASS (`fliege.gd`, `erzeuger.gd`, `stechfliege.gd`, `nadel.gd`, `haengen.gd`), Verify PASS. Probe: alle sieben Arten aufgespiesst, Fleck bei allen 0,14 gross (an der Nadel gemessen), Nagel bei allen -4. Normale Fliege flieht in 0,5 s 911 Pixel. Pendel bei Fahrt rechts, Bremsen, Fahrt links: erster Schwung je Richtung bis 5 Grad, sonst bis 3 Grad, Verlauf zur Grenze hin abgeflacht (3,5 / 5,0 / 5,0 statt geradeaus bis zum Anschlag). Nicht angeschaut: die Stechfliege im Spiel.

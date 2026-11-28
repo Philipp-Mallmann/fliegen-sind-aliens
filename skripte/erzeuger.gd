@@ -13,8 +13,6 @@ extends Node2D
 # Der obere Bildrand der Totale liegt 672 ueber der Kanone.
 @export var schwarm_unten: float = 250.0
 @export var schwarm_oben: float = 600.0
-# Um wie viel schneller der Schwarm flieht, als er sonst fliegt. 3 heisst: dreimal so schnell.
-@export var flucht_faktor: float = 3.0
 # Wie weit links oder rechts von der Kanone die Mitte einer neuen Fliege hoechstens liegt, in Pixeln.
 @export var breite: float = 400.0
 
@@ -84,7 +82,6 @@ func schwarm_aufloesen() -> void:
 	schwarm = false
 	for fliege in get_children():
 		fliege.flucht = kanone.position.direction_to(fliege.position)
-		fliege.tempo *= flucht_faktor
 
 
 func hereinfliegen(szene: PackedScene) -> void:

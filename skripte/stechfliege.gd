@@ -2,22 +2,23 @@ extends Node2D
 
 # Die Stechfliege: ein Gag, man kann sie nicht treffen.
 # Sie kommt im Bogen von oben angeflogen, dreht sich hochkant, setzt sich auf den Arm,
-# sticht (ein roter Punkt bleibt kurz zurueck) und fliegt im Bogen wieder weg.
+# sticht (ein kleiner Blutfleck bleibt kurz zurueck) und fliegt im Bogen wieder weg.
 
 # Wie lange der Anflug und der Abflug dauern, in Sekunden. Klein heisst: schnell.
 @export var flugzeit: float = 0.4
 # Wie lange sie auf dem Arm sitzt, in Sekunden.
 @export var sitzzeit: float = 0.8
-# Wie weit sie sich zum Sitzen dreht. PI / 2 ist eine Vierteldrehung, also hochkant.
-@export var sitz_drehung: float = PI / 2.0
+# Wie weit sie sich zum Sitzen dreht. PI / 2 ist eine Vierteldrehung, also hochkant. Minus heisst: gegen den Uhrzeigersinn.
+# Bis 28.11. stand hier +PI / 2, da drehte sie sich falsch herum (Philipp: "genau andersrum um 90 Grad").
+@export var sitz_drehung: float = -PI / 2.0
 # Woher sie kommt und wohin sie wieder fliegt, von der Stelle auf dem Arm aus gesehen, in Pixeln.
 @export var anflug_von: Vector2 = Vector2(-600.0, -900.0)
 @export var abflug_nach: Vector2 = Vector2(600.0, -900.0)
 # Wie weit der Bogen zur Seite ausholt, in Pixeln.
 @export var ausholen: float = 300.0
-# Der rote Punkt, den der Stich hinterlaesst.
+# Der kleine Blutfleck, den der Stich hinterlaesst (szenen/stich.tscn, dasselbe Blutbild wie beim Nagel, in Rot).
 @export var stich_szene: PackedScene
-# Wie lange der rote Punkt braucht, bis er verblasst ist, in Sekunden.
+# Wie lange der Blutfleck braucht, bis er verblasst ist, in Sekunden.
 @export var stich_dauer: float = 3.0
 
 # Die Stelle auf dem Arm, an der sie sich hinsetzt. Setzt der Stecher, bevor sie ins Spiel kommt.
