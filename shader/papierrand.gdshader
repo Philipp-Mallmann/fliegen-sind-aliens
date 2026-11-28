@@ -28,9 +28,10 @@ uniform vec2 flaeche = vec2(0.0);
 uniform float bild_saettigung = 1.0;
 uniform float bild_aufhellen = 0.0;
 uniform float aussen_px = 12.0;
-// Nur fuer die Wolken in der Startszene (spiel.gd): Unterhalb von unten_ab (Anteil der Bildhoehe, 0 oben, 1 unten)
-// wird das Bild so deckend wie unten_deckkraft. Mit 1.0 und 1.0 (so steht es hier) aendert sich nichts.
-uniform float unten_ab = 1.0;
+// Nur fuer die Wolken in der Startszene (spiel.gd): Unterhalb der Linie unten_ab_y wird das Bild so deckend wie
+// unten_deckkraft. unten_ab_y ist eine Hoehe in der Welt (wie welt), sie faehrt also nicht mit der Kamera mit.
+// Mit 1e9 (ganz weit unten) und 1.0 (so steht es hier) aendert sich nichts.
+uniform float unten_ab_y = 1e9;
 uniform float unten_deckkraft = 1.0;
 
 // Wie viele Bildschirm-Pixel ein Bildpunkt der Textur gerade gross ist. Wird im vertex-Teil gemessen.
@@ -121,7 +122,9 @@ void fragment() {
 		COLOR.rgb = mix(COLOR.rgb, ton, rand);
 		COLOR.a = max(COLOR.a, rand * knoten_farbe.a);
 	}
-	// SCREEN_UV.y ist die Stelle auf dem Bildschirm, 0 oben, 1 unten. Um unten_ab herum wird weich ueberblendet.
-	float unten = smoothstep(unten_ab - 0.03, unten_ab + 0.03, SCREEN_UV.y);
+	// welt.y ist die Hoehe dieses Bildpunkts in der Welt (unten groesser). Um die Linie herum wird auf 60 Pixel weich ueberblendet.
+	// Bis 29.11. stand hier SCREEN_UV (die Stelle auf dem Bildschirm): Dann fuhr die Linie beim Abheben mit der Kamera
+	// mit und verdeckte auch Wolken weiter oben.
+	float unten = smoothstep(unten_ab_y - 30.0, unten_ab_y + 30.0, welt.y);
 	COLOR.a *= mix(1.0, unten_deckkraft, unten);
 }

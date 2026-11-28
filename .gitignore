@@ -26,6 +26,10 @@ tools/spec-vorschlag/
 # Nicht im Spiel benutzt (Originale, Vorstufen, Referenzen): bleiben lokal, gehoeren nicht ins Repo.
 # Philipp 27.11.2026: "Nichts, was nicht auch tatsaechlich im Game drin sein muss, soll gepusht sein."
 assets/kanone/referenz/
+assets/forscher/aufstehen/aufprall-hoehenmesser.png
+assets/forscher/aufstehen/aufprall-hoehenmesser.png.import
+assets/forscher/aufstehen/kniend-hoehenmesser.png
+assets/forscher/aufstehen/kniend-hoehenmesser.png.import
 assets/blut/blut-ausgeschnitten.png
 assets/blut/blut-ausgeschnitten.png.import
 assets/fliegen/bockkaefer-skizze.png

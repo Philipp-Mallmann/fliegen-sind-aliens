@@ -7,8 +7,9 @@ extends Node2D
 # Wie schnell der Gegenstand faellt, in Pixeln pro Sekunde. Stuerzt die Kanone gerade ab, kommt ihr Tempo dazu (siehe fallen):
 # Sonst wuerde der Faecher den Stein von oben einholen.
 @export var falltempo: float = 750.0
-# Das Warnschild blinkt nur in den letzten schnell_ab Sekunden vor dem Fall, davor ist es gar nicht zu sehen (Philipp, 28.11.:
-# "es soll erst warnen, wenn es so dieses ganz schnelle Blinken macht. Davor soll es ueberhaupt nicht blinken").
+# Das Warnschild steht im Schatten, sobald es ihn gibt, und steht dort still. Blinken tut es nur in den letzten schnell_ab
+# Sekunden vor dem Fall (Philipp, 28.11.: "Davor soll es ueberhaupt nicht blinken"; 29.11.: "das Schild soll schon existieren
+# in dem Schatten, sobald es den Schatten gibt, nur soll es sich halt nicht bewegen").
 # Ein Blinken dauert dabei erst blinken_anfang Sekunden und wird bis zum Fall auf blinken_ende schneller. Kleiner heisst schneller.
 @export var blinken_anfang: float = 0.6
 @export var blinken_ende: float = 0.1
@@ -86,6 +87,8 @@ var kanone_vorher: float = 0.0
 # Die Unterkante des Steins, von links nach rechts: fuer jede Bildspalte (alle 4 Pixel) der unterste Punkt,
 # an dem der Stein nicht durchsichtig ist. In der Lage des Hindernisses. Wird in _ready aus dem Steinbild gemessen.
 var unterkante: PackedVector2Array = []
+# true heisst: Im letzten Bild hat das Schild geblinkt. Daran sieht warnen, wann das Blinken anfaengt.
+var blinkte: bool = false
 
 
 func _ready() -> void:
@@ -121,8 +124,10 @@ func warnen(delta: float) -> void:
 	$Warnung.position.y = schild_hoehe
 	$Spalte.color = spalte_farben[hintergrund.nummer]
 	$Spalte.modulate.a = lerpf(spalte_anfang, 1.0, anteil)
-	# Vor den letzten schnell_ab Sekunden ist das Schild aus, also piept auch nichts (der Ton kommt mit jedem Einschalten).
-	var an: bool = false
+	# Ausserhalb der Blinkzeiten steht das Schild einfach da (an ist true) und piept nicht.
+	# In den Blinkzeiten geht es an und aus, und mit jedem Angehen piept es.
+	var an: bool = true
+	var blinkt: bool = true
 	if rest <= schnell_ab:
 		var takt: float = blink_takt(rest)
 		an = fmod(gewarnt, takt) < takt / 2.0
@@ -130,10 +135,16 @@ func warnen(delta: float) -> void:
 		# Das langsamere Vorwarnen. Gezaehlt wird ab seinem Beginn, damit es mit "an" anfaengt.
 		var seit: float = schnell_ab + vorwarn_dauer - rest
 		an = fmod(seit, vorwarn_takt) < vorwarn_takt / 2.0
-	if an and not $Warnung.visible and not $TonWarnung.playing:
+	else:
+		blinkt = false
+	# Das erste Blinken faengt mit "an" an, das Schild war aber vorher schon zu sehen. Damit es trotzdem piept,
+	# zaehlt der Beginn des Blinkens (blinkte war noch false) wie ein Angehen.
+	var geht_an: bool = an and (not $Warnung.visible or not blinkte)
+	if blinkt and geht_an and not $TonWarnung.playing:
 		$TonWarnung.volume_db = lerpf(ton_leise, ton_laut, anteil)
 		$TonWarnung.play()
 	$Warnung.visible = an
+	blinkte = blinkt
 	# Jede Fliege in der Spalte bekommt den blinkenden Umriss (fliege.gd, gefahr_zeigen). 0,1 Sekunden reichen:
 	# Der Wert wird ja in jedem Bild neu gesetzt, solange gewarnt wird.
 	for fliege in get_tree().get_nodes_in_group("fliegen"):

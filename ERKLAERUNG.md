@@ -9492,3 +9492,21 @@ Dein Wunsch: Die schnelle Fliege ist einen Punkt mehr wert. Und in der ersten Zo
 Angeschaut: Schnellcheck PASS, Verify PASS, die Zahlen oben. Nicht angeschaut: wie es sich spielt.
 
 **Fragen.** 1. Warum wurden es mit dem Muenzwurf mit der Zeit immer mehr schnelle Fliegen? 2. Warum wird die Liste vor dem Zaehlen gemischt? 3. Warum darf der Boss nicht `abseits` geloescht werden?
+
+## Maus lenkt nicht mehr, Bretter gehen einzeln, Wolkenlinie steht fest, Schild steht still, Aufstehen ohne Hoehenmesser (29.11.2026)
+
+Deine Wuensche: Im Flug lenkt der Mauszeiger nicht mehr, nur am Boden zielt der Arm zum Zeiger. Das Shoot-Brett geht 2 Sekunden nach dem ersten Schuss, das Tasten-Brett 2 Sekunden nachdem man links und rechts gedrueckt hat, jedes fuer sich. Die Linie, unter der am Anfang keine Wolken sind, faehrt beim Abheben nicht mit. Das Warnschild steht im Schatten, sobald es ihn gibt, und blinkt erst zu den Zeiten, die du genannt hast. Beim Aufstehen kein Hoehenmesser.
+
+**`skripte/kanone.gd`.** `maus_totzone`, `maus_voll`, `maus_lenkt` und `_input` sind weg. In `fahren` zaehlen nur noch die Tasten (`Input.get_axis`) und der Joystick. Der Arm am Boden folgt dem Zeiger weiter, das steht in `start_totale.gd` und ist unveraendert.
+
+**`skripte/steuerung.gd`.** `warten` ist 2. Neu `geschossen`: In `_input` zaehlt ein Klick als Schuss, wenn die Bretter schon ganz drin stehen. Der Klick, der sie hereinholt, ist also keiner. In `_process` faehrt jedes Brett fuer sich hinaus (`brett_weg`), sobald es benutzt wurde; `tasten_geht` und `maus_geht` sorgen dafuer, dass das nur einmal passiert. `brett_weg` faehrt ein Brett um `x_draussen - x_drin` nach links, denn es liegt in `Bretter`, das schon bei `x_drin` steht. Danach ruft es `eins_weg`: `weg` zaehlt mit, bei 2 wird der ganze Knoten geloescht. `wegfahren` (vom Ende des Spiels gerufen) schickt sofort beide los, die noch da sind.
+
+**`shader/papierrand.gdshader` und `skripte/spiel.gd`.** Die Linie war ein Anteil des Bildschirms (`SCREEN_UV`). Faehrt die Kamera hoch, fuhr die Linie mit und verdeckte Wolken weiter oben. Jetzt ist es `unten_ab_y`, eine Hoehe in der Welt: Der Shader vergleicht sie mit `welt.y`, der Hoehe des Bildpunkts in der Welt. `spiel.gd` rechnet die Linie in jedem Bild aus dem Bildschirm um (`wolken_linie_setzen`): `get_canvas_transform` rechnet von der Welt auf den Bildschirm, `affine_inverse` zurueck. In `losgehen` wird `wolken_linie_steht` true, ab da bleibt die Linie, wo sie war.
+
+**`skripte/hindernis.gd`.** `an` faengt jetzt mit true an: Ausserhalb der Blinkzeiten ist das Schild einfach zu sehen. Nur in den Blinkzeiten (letzte Sekunde, ab halber Hoehe auch die 2 Sekunden davor) geht es an und aus. Neu `blinkte` (hat es im letzten Bild geblinkt?): Weil das Schild vorher schon zu sehen war, ist das erste "an" kein Angehen. `geht_an` zaehlt den Beginn des Blinkens trotzdem mit, damit es dort piept. Ausserhalb der Blinkzeiten piept es nicht.
+
+**`szenen/spiel.tscn`.** Die Aufsteh-Bilder `a1` und `a2` sind wieder `aufprall.png` und `kniend.png` ohne Hoehenmesser. Die Fall-Bilder hatten nie einen, und der haengende Forscher mit dem Hoehenmesser ist beim Fallen versteckt. Die zwei Bilder mit Hoehenmesser werden nicht mehr benutzt: aus dem Repo genommen, sie liegen lokal (`.gitignore`).
+
+Angeschaut: Schnellcheck PASS (`kanone.gd`, `steuerung.gd`, `spiel.gd`, `hindernis.gd`), Verify PASS. Ohne Fenster: Shoot-Brett 2,5 s nach dem Schuss draussen, Tasten-Brett noch drin; 1,5 s nach links und rechts noch da, 2,7 s danach weg. Schild am Boden: von 6 s vor dem Fall sichtbar, ab 1 s blinkend. Im Fenster: Startbild und drei Bilder der Kamerafahrt, obere Wolken bleiben zu sehen. Nicht angeschaut: im Browser, und das Lenken ohne Maus im Spiel.
+
+**Fragen.** 1. Warum zaehlt der Klick, der die Bretter hereinholt, nicht als Schuss? 2. Warum muss die Wolkenlinie bis zum Abheben in jedem Bild neu umgerechnet werden? 3. Was waere ohne `blinkte`?

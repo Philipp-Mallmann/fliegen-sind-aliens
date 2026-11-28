@@ -45,6 +45,7 @@ extends Node2D
 @export var hoehenmesser_bilder: Array[Texture2D] = []
 # In der Startszene gibt es unten keine Wolken (Philipp, 28.11.): Ab diesem Anteil der Bildhoehe (0 oben, 1 unten)
 # sind sie weg. 0.56 ist die Linie auf Philipps Foto, etwa auf Brusthoehe der stehenden Figur. Mit dem ersten Fang kommen sie in steigdauer Sekunden.
+# Beim Abheben bleibt die Linie in der Welt stehen (wolken_linie_steht), sonst faehrt sie mit der Kamera hoch.
 @export var wolken_intro_ab: float = 0.56
 
 # Die Flugkraft aller Fliegen, die oben im Faecher haengen.
@@ -74,6 +75,9 @@ var armfahrt: Tween = null
 var kanonenfahrt: Tween = null
 # true heisst: 100 Flugkraft sind erreicht, das Ende mit der Untertasse laeuft. Ab dann zaehlt kein Fang und kein Verlust mehr.
 var im_all: bool = false
+# true heisst: Die Linie, unter der in der Startszene keine Wolken sind, steht fest in der Welt (ab losgehen).
+# Vorher wird sie in jedem Bild aus dem Bildschirm umgerechnet.
+var wolken_linie_steht: bool = false
 # true heisst: Er ist abgestuerzt und liegt am Boden, bis alle Steine durch sind (aufstehen).
 var liegt: bool = false
 
@@ -100,7 +104,6 @@ func _ready() -> void:
 	# Die Schuss-Taste gibt es nur am Handy (wie den Joystick, joystick.gd).
 	$Bedienung/TasteSchuss.visible = DisplayServer.is_touchscreen_available()
 	var wolken: ShaderMaterial = $PapierrandWolken.material
-	wolken.set_shader_parameter("unten_ab", wolken_intro_ab)
 	wolken.set_shader_parameter("unten_deckkraft", 0.0)
 
 
@@ -119,6 +122,16 @@ func _process(delta: float) -> void:
 	# Die Wiese und die Einstellungsfliege fahren zur Seite mit der Kanone mit. So landet man immer an derselben Stelle.
 	$Boden.scroll_offset.x = $Kanone.position.x
 	$Einstellungsfliege.position.x = $Kanone.position.x + fliege_abstand
+	if not wolken_linie_steht:
+		wolken_linie_setzen()
+
+
+# Rechnet die Linie wolken_intro_ab (ein Anteil der Bildhoehe) in eine Hoehe in der Welt um und gibt sie dem Wolken-Shader.
+# get_canvas_transform rechnet von der Welt auf den Bildschirm, affine_inverse rechnet zurueck.
+func wolken_linie_setzen() -> void:
+	var bildschirm: Vector2 = Vector2(0.0, wolken_intro_ab * get_viewport().get_visible_rect().size.y)
+	var welt: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * bildschirm
+	$PapierrandWolken.material.set_shader_parameter("unten_ab_y", welt.y)
 
 
 func wackeln(staerke: float, dauer: float) -> void:
@@ -133,7 +146,8 @@ func losgehen(nadel: Node2D = null) -> void:
 	$Kanone/RechteHand.visible = true
 	$Musik.laut()
 	$Kanone/Figur.wegschwenken(steigdauer)
-	# Die Wolken unten blenden ein, waehrend die Kamera hochfaehrt.
+	# Die Wolken unten blenden ein, waehrend die Kamera hochfaehrt. Die Linie bleibt dabei, wo sie gerade ist.
+	wolken_linie_steht = true
 	var wolken: Tween = create_tween()
 	wolken.tween_method(wolken_einblenden, 0.0, 1.0, steigdauer)
 	var haenger: Node2D = $Kanone/Haenger
