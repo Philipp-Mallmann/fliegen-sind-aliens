@@ -1,10 +1,11 @@
 extends CanvasLayer
 
-# Die Wand mit den Einstellungen. Sie faehrt hoch, wenn die Einstellungsfliege getroffen ist,
-# und wieder herunter, wenn man die Fliege oben an der Kante oder das Schild "Einstellungen" anklickt oder antippt.
-# Das Schild kommt dabei von oben herein und faehrt am Ende wieder nach oben hinaus.
-# In der Luft gibt es statt der Fliege auf der Wiese den Knopf "Ecke" oben rechts. Er oeffnet dieselbe Wand,
-# nur faehrt sie von ganz unten herein, das Spiel haelt solange an, und neben dem Schild steht das Brett "Restart".
+# Die Wand mit den Einstellungen. Der Knopf "Ecke" oben rechts (die Einstellungsfliege) oeffnet sie, immer, am Boden
+# und in der Luft (Philipp 28.11.: "in jedem Fall oben in die obere rechte Ecke"). Derselbe Knopf oder das Schild
+# "Einstellungen" schliesst sie wieder. Das Schild kommt dabei von oben herein und faehrt am Ende wieder nach oben hinaus.
+# Am Boden (in der Totale) faehrt die Wand von der Wiesenkante hoch, die Figur wartet so lange.
+# In der Luft faehrt sie von ganz unten herein, das Spiel haelt solange an, und neben dem Schild steht das Brett "Restart".
+# Die Einstellungsfliege auf der Wiese ist versteckt; ihr Schuss-Treffer oeffnet die Wand aber weiterhin.
 # Dieser Knoten laeuft auch, wenn das Spiel angehalten ist (process_mode "Always" in spiel.tscn).
 
 # Die Einstellungsfliege auf der Wiese.
@@ -52,7 +53,8 @@ func aus_der_luft_oeffnen() -> void:
 # In der Luft gibt es auf der Wand keine Fliege (das macht der Knopf oben rechts), dafuer das Brett "Restart".
 func hochfahren(von: float) -> void:
 	start_y = von
-	$Wand/Fliege.visible = not in_der_luft
+	# Die Fliege oben an der Wand braucht es nicht mehr: Geschlossen wird mit dem Knopf oben rechts.
+	$Wand/Fliege.visible = false
 	$Titel/Restart.visible = in_der_luft
 	musik_daempfen(true)
 	$Wand.position.y = von
@@ -78,7 +80,6 @@ func zu() -> void:
 	if in_der_luft:
 		get_tree().paused = false
 	else:
-		fliege.visible = true
 		figur.wand_offen = false
 
 
@@ -109,7 +110,11 @@ func _input(ereignis: InputEvent) -> void:
 	var auf_ecke: bool = $Ecke.visible and $Ecke.get_global_rect().has_point(stelle)
 	if not $Wand.visible:
 		if auf_ecke:
-			aus_der_luft_oeffnen()
+			# Am Boden (die Figur steht noch in der Totale) wie bisher die Fliege auf der Wiese, sonst in der Luft.
+			if figur.aktiv:
+				oeffnen()
+			else:
+				aus_der_luft_oeffnen()
 		return
 	if $Titel/Restart.visible and $Titel/Restart.get_global_rect().has_point(stelle):
 		neu_starten()

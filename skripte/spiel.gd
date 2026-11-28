@@ -175,8 +175,6 @@ func spielen() -> void:
 	$Kanone.set_process(true)
 	$Hindernisse.set_process(true)
 	hinweis_zeigen()
-	# Ab jetzt gibt es oben rechts den Knopf fuer die Einstellungen (einstellungen.gd).
-	$Einstellungen/Ecke.visible = true
 
 
 # Zeigt oben, wie man faehrt: am Handy mit dem Joystick, sonst mit Maus oder Tasten. Merkt sich, wo die Kanone dabei steht.
@@ -331,8 +329,6 @@ func koerper_zuruecksetzen() -> void:
 
 # Der Absturz bis auf den Boden: Statt Kanone und Figur faellt der Forscher, bis er aufschlaegt.
 func fallen() -> void:
-	# Am Boden gibt es wieder die Einstellungsfliege auf der Wiese, der Knopf oben rechts verschwindet.
-	$Einstellungen/Ecke.visible = false
 	koerper_zuruecksetzen()
 	kanone_zeigen(false)
 	$Kanone/Figur.visible = false

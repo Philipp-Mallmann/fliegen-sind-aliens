@@ -9083,3 +9083,14 @@ Vorher hing der Fleck an der Kanone. Die pendelt nicht, der Arm schon: Der Fleck
 **So wurde es angeschaut.** Schnellcheck PASS (`stecher.gd`, `stechfliege.gd`), Verify PASS. Probe: Stich ausgeloest, dann pendelte der Arm: Der Fleck wanderte in der Welt mit (642 auf 621), auf der Hand blieb er an derselben Stelle (56, 121), sichtbare Groesse 0,18 wie vorher. Nicht angeschaut: in Bewegung. Die Stechfliege selbst sitzt weiter fest und schwingt nicht mit.
 
 **Frage.** Warum wird `global_position` erst nach `add_child` gesetzt?
+
+### Nachtrag: Einstellungsknopf immer oben rechts, erstes Steh-Bild ohne Hoehenmesser (28.11.2026)
+
+**Knopf oben rechts.** Philipp: der Einstellungsknopf "in jedem Fall oben in die obere rechte Ecke", auch in der Totale.
+- `szenen/spiel.tscn`: `Einstellungen/Ecke` ist von Anfang an sichtbar (`visible = false` weg). Die `Einstellungsfliege` auf der Wiese ist versteckt (`visible = false`); weil `einstellungsfliege.gd` nur prueft, wenn sie sichtbar ist, kann man sie auch nicht mehr anschiessen.
+- `skripte/spiel.gd`: Die zwei Zeilen, die den Knopf erst beim Spielbeginn zeigten und beim Absturz wieder versteckten, sind weg.
+- `skripte/einstellungen.gd`: Ein Klick auf den Knopf bei geschlossener Wand fragt `figur.aktiv` (die Figur steht noch in der Totale). Dann `oeffnen()`: die Wand faehrt von der Wiesenkante hoch, das Spiel laeuft weiter, die Figur wartet. Sonst `aus_der_luft_oeffnen()` wie bisher (von unten, Spiel angehalten, mit "Restart"). Die Fliege oben an der Wand ist immer versteckt, geschlossen wird mit dem Knopf oder dem Schild; und beim Schliessen kommt keine Fliege auf der Wiese mehr zurueck.
+
+**Erstes Steh-Bild.** `szenen/spiel.tscn`: `st_koerper1` zeigt wieder `stehen-koerper-1.png` statt `stehen-koerper-1-hoehenmesser.png`. In dem Bild haengt der Arm unten, da gehoert kein Hoehenmesser hin.
+
+Angeschaut: Schnellcheck PASS (`einstellungen.gd`, `spiel.gd`), Verify PASS. Probe in der Totale: Knopf oben rechts sichtbar, Wiesenfliege nicht; Klick auf den Knopf: Wand oben, Spiel nicht angehalten, keine Fliege an der Wand; zweiter Klick: Wand zu.

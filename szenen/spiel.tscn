@@ -110,7 +110,7 @@
 [ext_resource type="Material" path="res://szenen/papierrand_wolken.tres" id="papier_wolken"]
 [ext_resource type="Script" uid="uid://daqucobhg7atx" path="res://skripte/punktanzeige.gd" id="punkt_skript"]
 [ext_resource type="FontFile" uid="uid://dxbvo6v15duvm" path="res://assets/schrift/FreckleFace-Regular.ttf" id="schrift_freckle"]
-[ext_resource type="Texture2D" path="res://assets/forscher/stehen/stehen-koerper-1-hoehenmesser.png" id="st_koerper1"]
+[ext_resource type="Texture2D" uid="uid://dwvanf7r6nf75" path="res://assets/forscher/stehen/stehen-koerper-1.png" id="st_koerper1"]
 [ext_resource type="Texture2D" path="res://assets/forscher/stehen/stehen-koerper-2-hoehenmesser.png" id="st_koerper2"]
 [ext_resource type="Texture2D" uid="uid://bcw6nh30n8k82" path="res://assets/forscher/stehen/stehen-kopf-1.png" id="st_kopf1"]
 [ext_resource type="Texture2D" uid="uid://dvlg44owkko2j" path="res://assets/forscher/stehen/stehen-kopf-2.png" id="st_kopf2"]
@@ -722,6 +722,7 @@ einmalig = Array[PackedScene]([ExtResource("21_boss")])
 mindestens = 3
 
 [node name="Einstellungsfliege" type="Node2D" parent="." unique_id=1855713512]
+visible = false
 z_index = 3
 position = Vector2(700, 1370)
 script = ExtResource("27_efliege")
@@ -844,7 +845,6 @@ schrift = "Restart"
 groesse = 44
 
 [node name="Ecke" type="ColorRect" parent="Einstellungen" unique_id=1589068475]
-visible = false
 offset_left = 1306.0
 offset_top = 8.0
 offset_right = 1420.0
