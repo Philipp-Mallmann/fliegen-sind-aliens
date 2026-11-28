@@ -35,6 +35,10 @@ extends Node2D
 # Wie lange die Kanone braucht, um von unten ins Bild zu kommen, in Sekunden, und wie tief sie davor steht, in Pixeln.
 @export var kanone_dauer: float = 0.4
 @export var kanone_tiefe: float = 450.0
+# Beim Absturz faehrt die Hand mit den Faeden so weit nach rechts aus dem Bild, in Pixeln. Danach kommt sie in
+# arm_dauer Sekunden zurueck an den Griff.
+@export var arm_weg: float = 800.0
+@export var arm_dauer: float = 0.4
 
 # Die Flugkraft aller Fliegen, die oben im Faecher haengen.
 var flugkraft: int = 0
@@ -56,6 +60,11 @@ var koerperfahrt: Tween = null
 var kanone_da: bool = false
 # Die Fahrt der Hand in die Ecke oben rechts. null heisst: Es gab noch keine.
 var einzug: Tween = null
+# Wo der Griff steht, wenn die Hand an ihrem Platz ist. Wird in _ready gemerkt.
+var griff_platz: Vector2 = Vector2.ZERO
+# Die Fahrt der Hand aus dem Bild und zurueck, und die Fahrt der Kanone von unten. null heisst: Es gab noch keine.
+var armfahrt: Tween = null
+var kanonenfahrt: Tween = null
 
 
 func _ready() -> void:
@@ -73,6 +82,7 @@ func _ready() -> void:
 	# Der haengende Forscher erscheint erst beim ersten Treffer (start_totale.gd, anhaengen).
 	$Kanone/Haenger.visible = false
 	koerper_unten = $Kanone/Aufstehen.position.y
+	griff_platz = $Kanone/Griff.position
 	$Kanone.set_process(false)
 	$Hindernisse.set_process(false)
 	fliege_abstand = $Einstellungsfliege.position.x - $Kanone.position.x
@@ -80,10 +90,12 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	# Die Fahrt der Hand wird hier von Hand weitergestellt (wie der Ablauf in start_totale.gd): Dieses Skript
+	# Die Fahrten der Hand (einzug, armfahrt) werden hier von Hand weitergestellt (wie der Ablauf in start_totale.gd): Dieses Skript
 	# ist als erstes dran, also stehen Hand und Nadel schon richtig, wenn die Nadel danach ihren Draht spannt.
 	if einzug != null and einzug.is_valid():
 		einzug.custom_step(delta)
+	if armfahrt != null and armfahrt.is_valid():
+		armfahrt.custom_step(delta)
 	if wackel_zeit > 0.0:
 		wackel_zeit -= delta
 		$Kanone/Kamera.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * wackel_staerke
@@ -194,21 +206,25 @@ func fliege_verlieren(weg: int) -> void:
 		kamera_fahren(zoom_totale, versatz_totale, strecke / falltempo)
 		$Musik.leise()
 	else:
-		steigen.tween_callback(entsperren)
+		# Entsperrt wird hier nicht: Das macht die Kanone, wenn sie wieder oben steht (zwischenfall_ende).
 		zwischenfall(strecke / falltempo)
 
 
 # Ein Absturz, der nicht bis zum Boden geht: Der fallende Forscher kommt von unten ins Bild
-# und verschwindet kurz vor dem Ende des Absturzes wieder nach unten. Solange sieht man weder die Kanone noch die Hand.
+# und verschwindet kurz vor dem Ende des Absturzes wieder nach unten. Solange ist die Kanone weg,
+# und die Hand faehrt mit den Faeden nach rechts aus dem Bild.
 func zwischenfall(dauer: float) -> void:
 	var koerper: AnimatedSprite2D = $Kanone/Aufstehen
 	koerper_zuruecksetzen()
+	kanone_halten()
 	koerper.position.y = koerper_start
 	koerper.visible = true
 	koerper.play("fallen")
-	# Waehrenddessen haengt niemand an der Hand, sonst saehe man den Forscher zweimal.
-	$Kanone/Haenger.visible = false
 	kanone_zeigen(false)
+	# Die Hand fuehrt nach rechts hinaus, schneller werdend (EASE_IN). Der Griff, an dem die Faeden haengen, faehrt mit:
+	# So zeigen die Faeden aus dem Bild, als hielte der Forscher sie draussen fest. Sie braucht so lange wie der Koerper
+	# zum Hereinkommen, sonst saehe man den Forscher zweimal.
+	hand_fahren(griff_platz + Vector2(arm_weg, 0.0), dauer * koerper_anteil, Tween.EASE_IN)
 	koerperfahrt = create_tween()
 	koerperfahrt.tween_property(koerper, "position:y", koerper_start - koerper_einflug, dauer * koerper_anteil)
 	koerperfahrt.tween_interval(dauer * (1.0 - 2.0 * koerper_anteil))
@@ -216,12 +232,38 @@ func zwischenfall(dauer: float) -> void:
 	koerperfahrt.tween_callback(zwischenfall_ende)
 
 
-# Der fallende Forscher ist wieder unten aus dem Bild: Er verschwindet und steht wieder am Boden bereit, Hand und Kanone sind wieder da.
+# Der fallende Forscher ist wieder unten aus dem Bild: Er verschwindet und steht wieder am Boden bereit.
+# Die Kanone kommt von unten herein, die Hand mit den Faeden von rechts. Erst wenn die Kanone steht, schiesst sie wieder.
 func zwischenfall_ende() -> void:
 	$Kanone/Aufstehen.visible = false
 	$Kanone/Aufstehen.position.y = koerper_unten
-	$Kanone/Haenger.visible = true
+	$Kanone/Arm.position.y = kanone_tiefe
 	kanone_zeigen(true)
+	kanonenfahrt = create_tween()
+	kanonenfahrt.tween_property($Kanone/Arm, "position:y", 0.0, kanone_dauer).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	kanonenfahrt.tween_callback(entsperren)
+	# Langsamer werdend (EASE_OUT), damit die Hand weich an ihrem Platz ankommt.
+	hand_fahren(griff_platz, arm_dauer, Tween.EASE_OUT)
+
+
+# Faehrt die Hand (Haenger) und den Griff mit den Faeden zusammen an einen Ort, in dauer Sekunden.
+# Die Fahrt laeuft nicht von selbst, sondern wird in _process weitergestellt (wie einzug): So stehen Hand und Griff
+# schon richtig, wenn die Nadeln danach ihre Faeden spannen, und der Faden haengt nicht ein Bild hinter der Hand.
+func hand_fahren(ziel: Vector2, dauer: float, art: Tween.EaseType) -> void:
+	if armfahrt != null:
+		armfahrt.kill()
+	armfahrt = create_tween()
+	armfahrt.pause()
+	armfahrt.set_parallel(true)
+	armfahrt.tween_property($Kanone/Haenger, "position", ziel, dauer).set_trans(Tween.TRANS_QUAD).set_ease(art)
+	armfahrt.tween_property($Kanone/Griff, "position", ziel, dauer).set_trans(Tween.TRANS_QUAD).set_ease(art)
+
+
+# Haelt die Fahrt der Kanone von unten an und stellt sie an ihren Platz.
+func kanone_halten() -> void:
+	if kanonenfahrt != null:
+		kanonenfahrt.kill()
+	$Kanone/Arm.position.y = 0.0
 
 
 # Blendet beim Absturz alles aus, was zur Kanone und zur Hand gehoert, und danach wieder ein:
@@ -265,6 +307,10 @@ func aufstehen() -> void:
 
 func aufstehen_abbrechen() -> void:
 	koerper_zuruecksetzen()
+	kanone_halten()
+	# Faengt man waehrend eines Absturzes, ist die Hand vielleicht gerade draussen: Sie kommt sofort zurueck.
+	if $Kanone/Griff.position != griff_platz:
+		hand_fahren(griff_platz, arm_dauer, Tween.EASE_OUT)
 	$Kanone/Aufstehen.stop()
 	$Kanone/Aufstehen.visible = false
 	$Kanone/Figur.visible = true

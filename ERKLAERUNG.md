@@ -8373,3 +8373,32 @@ Angeschaut: Schnellcheck PASS, Verify PASS. Probe: Warnung neben der Kanone, dan
 - `skripte/haengen.gd` (der haengende Forscher): In der Pendel-Formel stand `- ruck * mitnahme`, jetzt `+ ruck * mitnahme`. Der Koerper haengt unter dem Drehpunkt. Ein positiver Winkel dreht im Uhrzeigersinn, dabei geht das untere Ende nach links. Faehrt die Kanone nach rechts an, ist `ruck` positiv, der Winkel soll positiv werden, der Koerper bleibt links zurueck wie ein echtes Pendel. Mit dem Minus schwang er in Fahrtrichtung.
 
 Angeschaut: Schnellcheck PASS (`haengen.gd`, `fliege_boss.gd`), Verify PASS. Probe: Kanone faehrt beschleunigt nach rechts, groesster Winkel +3 Grad (Koerper bleibt links zurueck); Boss vor dem Fang Aura sichtbar mit Deckkraft 0,5, nach `gefangen = true` unsichtbar.
+
+
+## Beim Absturz in der Luft: Hand nach rechts hinaus, Kanone von unten zurueck (`skripte/spiel.gd`, 28.11.2026)
+
+Dein Wunsch: Nach dem Fallen soll die Kanone von unten hereinfahren, statt einfach wieder sichtbar zu werden. Der rechte Arm verschwindet beim Fallen nach rechts, und die Faeden, die er haelt, werden mitgezogen, als hielte er sie draussen weiter fest. Nach dem Fallen kommt der Arm von rechts an seinen Platz zurueck und haelt die Faeden dabei schon.
+
+**Neue Einstellungen oben.**
+- `arm_weg = 800.0`: So weit faehrt die Hand nach rechts. Der Griff steht 520 rechts von der Kanone, der rechte Bildrand bei 720. Mit 800 mehr ist die Hand bei 1320, also sicher draussen.
+- `arm_dauer = 0.4`: So lange braucht sie fuer den Rueckweg, in Sekunden.
+
+**Neue Variablen.** `griff_platz` merkt sich in `_ready`, wo der Griff steht. Dorthin kommt die Hand zurueck. `armfahrt` und `kanonenfahrt` sind die zwei neuen Fahrten.
+
+**`_process`.** Die `armfahrt` wird hier von Hand weitergestellt (`custom_step`), genau wie schon der `einzug`. Grund: Godot stellt normale Tweens erst nach allen `_process`-Funktionen weiter. Dann haette jede Nadel ihren Faden schon zum alten Ort des Griffs gespannt, und der Faden hinge ein Bild hinter der Hand her. Bei 800 Pixeln in einer Fahrt waere das eine sichtbare Luecke.
+
+**`fliege_verlieren`.** Beim Absturz in der Luft wird nicht mehr am Ende des Fallens entsperrt. Das macht jetzt die Kanone, wenn sie wieder oben steht.
+
+**`zwischenfall`.** Die Zeile, die den Haenger unsichtbar machte, ist weg. Stattdessen `hand_fahren(griff_platz + Vector2(arm_weg, 0.0), dauer * koerper_anteil, Tween.EASE_IN)`: Hand und Griff fahren zusammen nach rechts hinaus. Sie brauchen dafuer genauso lange, wie der fallende Forscher zum Hereinkommen braucht. So sieht man nie beide ganz. `EASE_IN` heisst: Sie faehrt langsam los und wird schneller. Weil die Faeden am Griff haengen (`anker`), zeigen sie die ganze Zeit dorthin, wo der Griff gerade ist, also aus dem Bild. `kanone_halten()` am Anfang stoppt eine Kanonenfahrt, falls ein zweiter Absturz kommt, bevor die Kanone oben war.
+
+**`zwischenfall_ende`.** Die Kanone (`Arm`) wird zuerst `kanone_tiefe` (450) Pixel tiefer gestellt und sichtbar gemacht, dann faehrt sie in `kanone_dauer` Sekunden auf 0 hoch, zum Schluss langsamer (`EASE_OUT`). Danach erst `entsperren`: Ab da schiesst sie wieder. Gleichzeitig faehrt die Hand mit `hand_fahren(griff_platz, arm_dauer, Tween.EASE_OUT)` von rechts zurueck an ihren Platz. Die Faeden haengen dabei schon am Griff, also haelt sie die Fliegen.
+
+**`hand_fahren(ziel, dauer, art)` - neu.** Stoppt eine laufende Handfahrt und legt eine neue an. `pause()` heisst: Sie laeuft nicht von selbst, `_process` stellt sie weiter. `set_parallel(true)` heisst: Die zwei Bewegungen (Haenger und Griff) laufen gleichzeitig. Beide fahren zum selben Ziel, weil der Haenger seit dem Einzug genau auf dem Griff sitzt. `TRANS_QUAD` ist die Kurve der Beschleunigung, `art` sagt, ob sie am Anfang (`EASE_IN`) oder am Ende (`EASE_OUT`) langsam ist.
+
+**`kanone_halten()` - neu.** Stoppt die Kanonenfahrt und stellt die Kanone an ihren Platz (y = 0).
+
+**`aufstehen_abbrechen`.** Faengt man eine Fliege, waehrend die Hand draussen ist, wird die Kanone sofort an ihren Platz gestellt und die Hand faehrt zurueck. Die Abfrage `griff.position != griff_platz` sorgt dafuer, dass bei einem normalen Fang (Hand ist da) nichts passiert. Die Funktion wird naemlich bei jedem Fang aufgerufen.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Probe im Fenster: Sprung in Hoehe 20, drei Nadeln am Griff, dann 8 Flugkraft verloren, alle 0,2 bis 0,4 Sekunden ein Bild. Hand faehrt nach rechts hinaus, die Faeden zeigen aus dem Bild nach rechts. Nach dem Fallen faehrt die Kanone von unten hoch, die Hand kommt von rechts mit den Faeden. Am Ende: `gesperrt` false, Griff wieder bei (520, -700), Kanone bei 0. Nicht angeschaut: wie es sich im Spiel anfuehlt, und ob 0,4 Sekunden fuer Hand und Kanone passen.
+
+**Fragen.** 1. Warum haengen die Faeden ein Bild hinterher, wenn man die Hand mit einem normalen Tween bewegt? 2. Was passiert, wenn man `arm_weg` auf 100 stellt? 3. Warum wird erst am Ende der Kanonenfahrt entsperrt und nicht schon am Ende des Fallens?
