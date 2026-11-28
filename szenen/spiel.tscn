@@ -729,7 +729,6 @@ script = ExtResource("27_efliege")
 halbe_groesse = 150.0
 
 [node name="Bild" type="Sprite2D" parent="Einstellungsfliege" unique_id=563941528]
-material = ExtResource("papier_fliege")
 scale = Vector2(0.39, 0.39)
 texture = ExtResource("efliege_bild")
 
