@@ -13,10 +13,11 @@ uniform float silber = 0.1;
 // Ueber wie viele Pixel alle vier Farben einmal durchlaufen, und wie schnell sie wandern.
 uniform float breite = 700.0;
 uniform float tempo = 0.12;
-// Der Glanzstreifen: wie breit (Anteil), wie oft er kommt (Pixel Abstand) und wie schnell.
-uniform float glanz_breite = 0.06;
-uniform float glanz_abstand = 1400.0;
-uniform float glanz_tempo = 0.35;
+// Der Glanzstreifen: wo seine Mitte liegt, schraeg gemessen (x + y * 0.6) in Pixeln, und wie weit er nach jeder Seite reicht.
+// Den Ort setzt titel.gd: Er wandert einmal ueber die Schrift, dann ist 3 Sekunden Pause (Philipp, 28.11.).
+// Vorher lief er ohne Pause im Kreis, 490 Pixel pro Sekunde.
+uniform float glanz_ort = -10000.0;
+uniform float glanz_halbe_breite = 84.0;
 
 // Wo dieser Bildpunkt in der Schrift liegt, in Pixeln.
 varying vec2 stelle;
@@ -48,8 +49,7 @@ void fragment() {
 		// Ein feiner zweiter Farbverlauf in die andere Richtung macht das Schillern unruhiger, wie bei Folie.
 		holo = mix(holo, mix(farbe_bei(schraeg * 2.3 + TIME * tempo * 0.7), vec3(1.0), silber), 0.3);
 		// Der Glanz: ein heller Streifen, der schraeg ueber die Schrift wandert.
-		float lage = fract((stelle.x + stelle.y * 0.6) / glanz_abstand - TIME * glanz_tempo);
-		float glanz = 1.0 - smoothstep(0.0, glanz_breite, abs(lage - 0.5));
+		float glanz = 1.0 - smoothstep(0.0, glanz_halbe_breite, abs(stelle.x + stelle.y * 0.6 - glanz_ort));
 		COLOR.rgb = mix(holo, vec3(1.0), glanz * 0.55);
 	}
 }

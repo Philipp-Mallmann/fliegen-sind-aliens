@@ -7,9 +7,42 @@ extends CanvasLayer
 @export var figur: Node2D
 # Wie lange das Ausblenden dauert, in Sekunden.
 @export var ausblenden_dauer: float = 0.4
+# Der Glanz: wie schnell er ueber die Schrift wandert, in Pixeln pro Sekunde (vorher 490, jetzt halb so schnell),
+# und wie lange danach Pause ist, in Sekunden.
+@export var glanz_tempo: float = 245.0
+@export var glanz_pause: float = 3.0
+# Das Einstellungs-Symbol oben rechts. Nach jedem Glanz ueber die Schrift geht er auch einmal darueber
+# (ein Bild mit shader/glanzstreifen.gdshader, das ueber dem Symbol liegt).
+@export var ecke_glanz: CanvasItem
 
 # true heisst: Er blendet schon aus.
 var geht: bool = false
+
+
+func _ready() -> void:
+	glanz_laufen()
+
+
+# Immer wieder: Glanz ueber die Schrift, dann ueber das Symbol, dann Pause. await wartet, bis eine Fahrt fertig ist.
+# Wird der Titel geloescht (ausblenden), endet die Schleife mit ihm.
+func glanz_laufen() -> void:
+	while true:
+		# Schraeg gemessen (x + y * 0.6) ist die Schrift 1400 + 230 * 0.6 = 1538 Pixel lang. Der Streifen startet
+		# genau eine halbe Breite (84) vor ihr und endet eine halbe Breite hinter ihr.
+		await glanz_fahren($Schrift.material, -84.0, 1622.0)
+		if ecke_glanz != null:
+			# Gleich danach, ohne Pause, ueber das Symbol: 114 x 104 gross, schraeg gemessen 114 + 104 * 0.6 = 176.
+			await glanz_fahren(ecke_glanz.material, -84.0, 260.0)
+		await get_tree().create_timer(glanz_pause).timeout
+
+
+# Laesst den Streifen in einem Material von bis wandern, mit glanz_tempo Pixeln pro Sekunde.
+func glanz_fahren(material: ShaderMaterial, von: float, bis: float) -> void:
+	var fahrt: Tween = create_tween()
+	# tween_method ruft die kleine Funktion (func(ort): ...) in jedem Bild mit einer Zahl zwischen von und bis auf.
+	fahrt.tween_method(func(ort: float) -> void: material.set_shader_parameter("glanz_ort", ort), von, bis, (bis - von) / glanz_tempo)
+	await fahrt.finished
+	material.set_shader_parameter("glanz_ort", -10000.0)
 
 
 func _input(ereignis: InputEvent) -> void:

@@ -118,6 +118,7 @@
 [ext_resource type="PackedScene" path="res://szenen/wolke_bewegt2.tscn" id="w5"]
 [ext_resource type="PackedScene" path="res://szenen/ende.tscn" id="ende_szene"]
 [ext_resource type="Script" path="res://skripte/wolken.gd" id="wolken_skript"]
+[ext_resource type="Shader" path="res://shader/glanzstreifen.gdshader" id="glanz_shader"]
 [ext_resource type="Script" uid="uid://cvku0lkffoxw1" path="res://skripte/warten.gd" id="warten_skript"]
 [ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-1-hoehenmesser.png" id="wa_koerper1"]
 [ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-2-hoehenmesser.png" id="wa_koerper2"]
@@ -303,6 +304,9 @@ height = 200
 shader = ExtResource("gruen_shader")
 shader_parameter/korn = ExtResource("papier_korn")
 shader_parameter/korn_staerke = 0.15
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glanz"]
+shader = ExtResource("glanz_shader")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_regenbogen"]
 shader = ExtResource("regenbogen_shader")
@@ -884,6 +888,19 @@ texture = ExtResource("efliege_bild")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Glanz" type="TextureRect" parent="Einstellungen/Ecke/Bild"]
+material = SubResource("ShaderMaterial_glanz")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("efliege_bild")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Wort" type="Label" parent="Einstellungen/Ecke" unique_id=361674889]
 visible = false
 layout_mode = 0
@@ -932,9 +949,10 @@ script = ExtResource("papier_skript")
 material = ExtResource("papier_wolken")
 bereiche = [NodePath("../Wolken")]
 
-[node name="Titel" type="CanvasLayer" parent="." node_paths=PackedStringArray("figur")]
+[node name="Titel" type="CanvasLayer" parent="." node_paths=PackedStringArray("figur", "ecke_glanz")]
 script = ExtResource("titel_skript")
 figur = NodePath("../Kanone/Figur")
+ecke_glanz = NodePath("../Einstellungen/Ecke/Bild/Glanz")
 
 [node name="Rand" type="Label" parent="Titel"]
 offset_left = 20.0

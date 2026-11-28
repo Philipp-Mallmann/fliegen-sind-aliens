@@ -9315,3 +9315,46 @@ Angeschaut: Schnellcheck PASS (`hindernis.gd`, `nadel.gd`), Verify PASS. Probe: 
 **Wolken.** Weil die gruene Wolke jetzt doppelt so gross ist, duerfen die Wolken weiter auseinander stehen. `szenen/spiel.tscn`, Knoten `Wolken`: Das Muster, das sich wiederholt, ist 3400 x 2000 Pixel statt 2600 x 1600 (`repeat_size.x` 3400, `reihen_abstand` 2000; `reihen_abstand` gehoert zu `wolken.gd`, hier nur im Inspector gesetzt). Darin vier Wolken: gruen bei (612, 300) und (2380, 1240), normal bei (2312, 240) und (748, 1400). Nachgerechnet (Python, ausserhalb des Spiels): Fuer jede Lage eines Bildausschnitts von 1440 x 1080 im Muster (alle 40 Pixel) ist mindestens ein Stueck Wolke von 61900 Quadratpixeln zu sehen, etwa 250 x 250. Vorher waren es mindestens 108700, die Wolken standen dichter.
 
 **Englisch.** `Einstellungen/Titel` zeigt "Settings" statt "Einstellungen", der Regler `Musik` heisst "Music".
+
+
+## Ende neu geordnet, Fliegen ueber der Untertasse weg; Glanz am Titel mit Pause und ueber dem Einstellungs-Symbol (28.11.2026)
+
+Dein Wunsch: Am Ende wird zuerst der Forscher mit Fliegen und Seilen klein, haengt dann etwa eine Sekunde und baumelt, erst danach erscheint die Untertasse direkt ueber ihm, und dann steigt er hinein. Ueber der Untertasse waren beim Hineinfliegen noch Fliegen und Seile zu sehen. Beim Titel geht der weisse Glanz zu schnell und ohne Pause: halb so schnell, nach jedem Durchgang 3 Sekunden Pause, und gleich nach dem Titel einmal ueber das Einstellungs-Symbol, genauso breit und hell.
+
+### `skripte/ende.gd`
+
+**Neue Reihenfolge in `starten`:** `forscher_klein()` (Kanone weg, Forscher wird klein), dann `haenge_dauer` (1 Sekunde) warten, dann erst die Untertasse sichtbar machen und `anfliegen()`, Bild 2 und 3, dann `forscher_hinein()`. Die alte Funktion `forscher_hinein` ist dafuer in zwei geteilt.
+
+**`forscher_klein()`:** wie vorher der erste Teil. Die Hand faehrt auf (Untertassen-Mitte, `haenger_y` = 830). Am Ende `haenger.anstossen()`: ein Schubs fuer das Pendel, wie beim Anhaengen in der Totale. So baumelt er, waehrend er wartet.
+
+**`forscher_hinein()`:** Neu ist `z_null(abflug)`. Die Maske (`clip_children`) schneidet nur ab, was keinen eigenen `z_index` hat. Die Fliegen (1), die vorderen Drahtstuecke (2), der Nagel (3) und Teile des Forschers (1) haben einen eigenen und wurden darum ausserhalb der Maske gemalt: Das waren die Fliegen und Seile ueber der Untertasse. `z_null` geht durch alle Knoten der Gruppe und setzt `z_index` auf 0 und `z_as_relative` auf true. Die Reihenfolge folgt dann der Liste im Baum; so klein faellt das nicht auf.
+
+**`z_null(knoten)` - neu:** ruft sich selbst fuer jedes Kind auf (rekursiv), wie `einrahmen` in `papierrand.gd`.
+
+**`klein()` - neu:** der Massstab als eigene Funktion, weil ihn jetzt zwei Funktionen brauchen.
+
+**Neue Einstellungen:**
+- `haenger_y = 830`: Hoehe der Hand auf dem Bildschirm. Das haengende Bild ist 1647 hoch, mal 0,935 und mal dem Massstab (etwa 0,145) sind das gut 220 Pixel bis zu den Fuessen. Bei 900 waren die Fuesse in der Probe unten abgeschnitten.
+- `haenge_dauer = 1.0`: so lange baumelt er, bevor die Untertasse kommt.
+- `untertasse_versatz = (0, -160)`: Die ganze Untertasse steht 160 Pixel hoeher als in Krita. Bild 1 ist 718 hoch, seine Unterkante laege sonst bei 950, also auf dem Forscher. `bild_setzen` zaehlt den Versatz zu jedem Ort dazu, `anfliegen` fliegt zu diesem verschobenen Ort.
+- `unter_abstand` ist weg (ersetzt durch `haenger_y`).
+
+### Glanz am Titel (`shader/regenbogen.gdshader`, `skripte/titel.gd`)
+
+Vorher rechnete der Shader den Ort des Streifens selbst aus der Zeit (`TIME`): Er lief ohne Pause im Kreis, 490 Pixel pro Sekunde. Jetzt kommt der Ort von aussen: `glanz_ort` (Mitte des Streifens, schraeg gemessen x + y * 0,6) und `glanz_halbe_breite` (84, so breit wie vorher). `glanz_breite`, `glanz_abstand` und `glanz_tempo` sind weg.
+
+`titel.gd`:
+- `glanz_tempo = 245` (Pixel pro Sekunde, halb so schnell wie vorher) und `glanz_pause = 3`.
+- `ecke_glanz`: der Glanz-Knoten ueber dem Einstellungs-Symbol.
+- `_ready` startet `glanz_laufen()`: eine Schleife ohne Ende (`while true`). Glanz ueber die Schrift von -84 bis 1622 (die Schrift ist schraeg gemessen 1538 lang, dazu vorn und hinten eine halbe Streifenbreite), dann sofort ueber das Symbol von -84 bis 260, dann 3 Sekunden Pause. Wird der Titel geloescht (`queue_free` in `ausblenden`), endet die Schleife mit ihm.
+- `glanz_fahren(material, von, bis)`: `tween_method` ruft eine kleine Funktion ohne Namen (`func(ort: float) -> void: ...`, ein Lambda) in jedem Bild mit einer Zahl zwischen `von` und `bis` auf, die setzt `glanz_ort`. Die Dauer ist Strecke durch Tempo. Danach wird der Ort weit weg gesetzt (-10000), damit kein Streifen stehen bleibt.
+
+### Glanz auf dem Einstellungs-Symbol (`shader/glanzstreifen.gdshader` neu, `szenen/spiel.tscn`)
+
+In `spiel.tscn` liegt unter `Einstellungen/Ecke/Bild` ein neuer Knoten `Glanz`: dasselbe Bild, gleich gross und gleich ausgerichtet, aber mit dem Shader `glanzstreifen`. Der malt nur Weiss, und zwar nur dort, wo das Bild deckend ist und der Streifen gerade ist, hoechstens zu 55 Prozent (`staerke`, wie im Titel). Das Symbol darunter behaelt seinen Papierrand, weil `Glanz` ein eigenes Material hat und `papierrand.gd` Knoten mit eigenem Material auslaesst.
+
+Gemessen wird mit `UV * groesse`: UV geht ueber das Bild von 0 bis 1, `groesse` ist (114, 104), so gross wird das Symbol gezeichnet. In der ersten Fassung wurde in Pixeln des Bildes gemessen. Das Bild ist aber 1089 Pixel breit und wird nur 114 breit gezeichnet: Der Streifen war fast zehnmal schmaler als im Titel (deine Rueckmeldung ueber den anderen Chat).
+
+Angeschaut: Schnellcheck PASS (`ende.gd`, `titel.gd`), Verify PASS. Probe im Fenster mit sieben Nadeln und je einer Fliege: Forscher wird klein, ganz im Bild (Fuesse ueber dem Rand), baumelt, Untertasse kommt ueber ihn, er steigt hinein, ueber der Untertasse keine Fliege und kein Seil. Glanz gemessen am Wert von `glanz_ort`: Titel von 0 bis etwa 7 Sekunden, danach Symbol 1,4 Sekunden, dann Pause. Nicht angeschaut: ob der Glanz auf dem Symbol fuer dich gleich hell wirkt.
+
+**Fragen.** 1. Warum hat die Maske die Fliegen nicht abgeschnitten, den Kopf aber schon? 2. Was waere, wenn `glanz_laufen` kein `await` haette? 3. Warum misst `glanzstreifen` mit UV und nicht mit VERTEX wie der Titel?

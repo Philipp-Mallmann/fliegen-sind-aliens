@@ -36,9 +36,17 @@ extends Node2D
 @export var gruppen_breite: float = 1200.0
 # Wie gross der haengende Forscher in der Totale ist (spiel.gd, hand_groesse ist die Groesse im Flug).
 @export var koerper_groesse: float = 0.935
-# Wie lange er braucht, um klein unter die Untertasse zu kommen, und wie weit unter ihrer Unterkante dann seine Hand ist.
+# Wie lange er braucht, um klein zu werden, und wie hoch auf dem Bildschirm dann seine Hand ist (1080 ist der untere Rand).
+# Das haengende Bild ist 1647 hoch, mal 0,935 und mal dem Massstab (etwa 0,145) sind das gut 220 Pixel unter der Hand.
+# Bei 830 enden die Fuesse also knapp ueber dem unteren Rand (bei 900 waren sie in der Probe abgeschnitten).
 @export var klein_dauer: float = 1.8
-@export var unter_abstand: float = 60.0
+@export var haenger_y: float = 830.0
+# So lange haengt er klein in der Luft und baumelt, bevor die Untertasse kommt, in Sekunden.
+@export var haenge_dauer: float = 1.0
+# Um so viel steht die ganze Untertasse hoeher (minus) als in Krita, damit Bild 1 ueber dem Forscher Platz hat.
+# Bild 1 ist 718 hoch, seine Unterkante laege sonst bei 950, also auf dem Forscher. Mit -160 liegt sie bei 790,
+# ueber den Fliegen, die etwa 35 Pixel ueber seiner Hand haengen.
+@export var untertasse_versatz: Vector2 = Vector2(0, -160)
 # Wie lange er nach oben in die Untertasse braucht.
 @export var hinein_dauer: float = 2.2
 # Wie weit die Untertasse dabei auf und ab wippt, in Pixeln, und wie lange ein Wippen dauert, in Sekunden.
@@ -78,13 +86,18 @@ func maske_setzen(oben: float) -> void:
 # Zeigt Bild nummer (0 bis 3) an seinem Ort aus Krita.
 func bild_setzen(nummer: int) -> void:
 	$Untertasse.texture = bilder[nummer]
-	$Untertasse.position = orte[nummer]
+	$Untertasse.position = orte[nummer] + untertasse_versatz
 
 
 # Wird von spiel.gd gerufen, wenn die Kanone bei 100 Flugkraft angekommen ist. Laeuft von oben nach unten durch,
-# await wartet jeweils, bis eine Fahrt fertig ist.
+# await wartet jeweils, bis eine Fahrt fertig ist. Reihenfolge: Forscher wird klein, haengt kurz, Untertasse kommt
+# ueber ihn, kippt, er steigt hinein, sie fliegt weg.
 func starten() -> void:
 	visible = true
+	$Untertasse.visible = false
+	await forscher_klein()
+	await get_tree().create_timer(haenge_dauer).timeout
+	$Untertasse.visible = true
 	await anfliegen()
 	for nummer in [1, 2]:
 		await get_tree().create_timer(bild_dauer).timeout
@@ -105,7 +118,7 @@ func starten() -> void:
 # Bild 1 kommt klein von links oben, wird auf dem Weg in die Mitte gross und schwingt am Ende kurz aus.
 func anfliegen() -> void:
 	bild_setzen(0)
-	var ziel: Vector2 = orte[0]
+	var ziel: Vector2 = $Untertasse.position
 	$Untertasse.position = start_ort
 	$Untertasse.scale = Vector2.ONE * start_groesse
 	var hin: Tween = create_tween()
@@ -123,16 +136,16 @@ func anfliegen() -> void:
 	await aus.finished
 
 
-# Die Kanone faehrt nach unten weg. Forscher, Kanonenarm, Faeden und Fliegen werden zusammen klein,
-# kommen unter die Untertasse und steigen in sie hinein. Was ueber ihre Mitte kommt, wird nicht mehr gezeichnet (Maske).
-func forscher_hinein() -> void:
+# Die Kanone faehrt nach unten weg. Forscher, Kanonenarm, Faeden und Fliegen werden zusammen klein
+# und kommen an die Stelle unter der spaeteren Untertasse. Dort pendelt er weiter.
+func forscher_klein() -> void:
 	var arm: Node2D = kanone.get_node("Arm")
 	var weg: Tween = create_tween()
 	weg.tween_property(arm, "position:y", arm.position.y + kanone_weg, kanone_weg_dauer).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	weg.tween_callback(arm.hide)
 	kanone.get_node("RechteHand").visible = false
 	var abflug: Node2D = $Maske/Abflug
-	# Die Gruppe dreht und schrumpft um die Hand (den Griff, an dem die Faeden haengen).
+	# Die Gruppe schrumpft um die Hand (den Griff, an dem die Faeden haengen).
 	abflug.global_position = kanone.get_node("Griff").global_position
 	var haenger: Node2D = kanone.get_node("Haenger")
 	var figur: Node2D = kanone.get_node("Figur")
@@ -140,25 +153,45 @@ func forscher_hinein() -> void:
 	for knoten in [figur, haenger, kanone.get_node("Faecher"), kanone.get_node("Griff")]:
 		knoten.reparent(abflug)
 	figur.ende_haengen(deg_to_rad(arm_winkel))
-	var breite: float = bilder[2].get_width() * breite_anteil
-	var klein: float = breite / gruppen_breite
-	var unterkante: float = orte[2].y + bilder[2].get_height() / 2.0
-	var unten: Vector2 = Vector2(orte[2].x, unterkante + unter_abstand)
 	var hin: Tween = create_tween()
 	hin.set_parallel(true)
-	hin.tween_property(abflug, "position", unten, klein_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	hin.tween_property(abflug, "scale", Vector2.ONE * klein, klein_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	hin.tween_property(abflug, "position", Vector2(orte[2].x + untertasse_versatz.x, haenger_y), klein_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	hin.tween_property(abflug, "scale", Vector2.ONE * klein(), klein_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	hin.tween_property(haenger.get_node("Inhalt"), "scale", Vector2.ONE * koerper_groesse, klein_dauer)
 	await hin.finished
-	# Ab jetzt ist alles ueber der Mitte der Untertasse weg: Was hineinfliegt, kommt oben nicht wieder heraus.
-	maske_setzen(orte[2].y)
-	# Ganz hinein heisst: Auch die Fuesse (der Koerper haengt etwa 1000 Pixel unter der Hand) sind ueber der Mitte.
-	var oben: Vector2 = Vector2(orte[2].x, orte[2].y - 1100.0 * klein * koerper_groesse)
+	# Er ist angekommen und baumelt: ein kleiner Schubs fuer das Pendel (haengen.gd), wie am Anfang beim Anhaengen.
+	haenger.anstossen()
+
+
+# Der Massstab, mit dem Forscher und Fliegen am Ende so breit sind wie breite_anteil der Untertasse (Bild 3).
+func klein() -> float:
+	return bilder[2].get_width() * breite_anteil / gruppen_breite
+
+
+# Er steigt hinter der Untertasse hinein. Was ueber ihre Mitte kommt, wird nicht mehr gezeichnet (Maske).
+func forscher_hinein() -> void:
+	var abflug: Node2D = $Maske/Abflug
+	# Die Maske schneidet nur ab, was keinen eigenen z_index hat: Ein Knoten mit eigenem z_index wird ausserhalb
+	# der Maske gemalt (so waren am 28.11. Fliegen und Faeden ueber der Untertasse zu sehen). Darum hier alle auf 0.
+	# Die Reihenfolge innerhalb der Gruppe folgt dann der Liste; so klein faellt das nicht auf.
+	z_null(abflug)
+	var mitte: float = orte[2].y + untertasse_versatz.y
+	maske_setzen(mitte)
+	# Ganz hinein heisst: Auch die Fuesse (der Koerper haengt etwa 1100 Pixel unter der Hand) sind ueber der Mitte.
+	var oben: Vector2 = Vector2(abflug.position.x, mitte - 1100.0 * klein() * koerper_groesse)
 	var hoch: Tween = create_tween()
 	hoch.tween_property(abflug, "position", oben, hinein_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await hoch.finished
 	abflug.visible = false
 
+
+# Setzt bei einem Knoten und allen Knoten darunter z_index auf 0 (gilt dann wieder relativ zum Elternknoten).
+func z_null(knoten: Node) -> void:
+	if knoten is CanvasItem:
+		knoten.z_index = 0
+		knoten.z_as_relative = true
+	for kind in knoten.get_children():
+		z_null(kind)
 
 # Die Untertasse zittert: Jedes Bild steht sie ein paar Pixel woanders. tween_method ruft wackeln mit Zahlen von 0 bis 1.
 func zittern() -> void:
