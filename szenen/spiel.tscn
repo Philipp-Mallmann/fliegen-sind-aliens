@@ -95,6 +95,10 @@
 [ext_resource type="PackedScene" path="res://szenen/zahl.tscn" id="zahl_szene"]
 [ext_resource type="Script" path="res://skripte/papierrand.gd" id="papier_skript"]
 [ext_resource type="Material" path="res://szenen/papierrand.tres" id="papier_material"]
+[ext_resource type="Material" path="res://szenen/papierrand_wolken.tres" id="papier_wolken"]
+[ext_resource type="Shader" path="res://shader/bildrand.gdshader" id="bildrand_shader"]
+[ext_resource type="Script" path="res://skripte/bildrand.gd" id="bildrand_skript"]
+[ext_resource type="Texture2D" path="res://assets/papier/papier_korn.png" id="papier_korn"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_feuer"]
 animations = [{
@@ -254,6 +258,10 @@ colors = PackedColorArray(1, 1, 1, 0.35, 1, 1, 1, 0.35)
 gradient = SubResource("Gradient_taste")
 width = 200
 height = 200
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bildrand"]
+shader = ExtResource("bildrand_shader")
+shader_parameter/papier_korn = ExtResource("papier_korn")
 
 [node name="Spiel" type="Node2D" unique_id=218368046]
 script = ExtResource("5_spiel")
@@ -702,6 +710,17 @@ texture = ExtResource("43_kanone")
 [node name="Spitze" type="Marker2D" parent="Kanone/Figur/Schulter/Armbild/Bild" unique_id=1917775842]
 position = Vector2(1.5, -648)
 
+[node name="Bildrand" type="CanvasLayer" parent="." node_paths=PackedStringArray("wiese", "flaeche")]
+script = ExtResource("bildrand_skript")
+wiese = NodePath("../Boden/Wiese")
+flaeche = NodePath("Flaeche")
+
+[node name="Flaeche" type="ColorRect" parent="Bildrand"]
+material = SubResource("ShaderMaterial_bildrand")
+offset_right = 1440.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
 [node name="Bedienung" type="CanvasLayer" parent="." unique_id=1432991439]
 
 [node name="Joystick" type="Node2D" parent="Bedienung" unique_id=1901375340]
@@ -919,5 +938,10 @@ spiel = NodePath("..")
 [node name="Papierrand" type="Node" parent="." node_paths=PackedStringArray("bereiche", "auslassen")]
 script = ExtResource("papier_skript")
 material = ExtResource("papier_material")
-bereiche = [NodePath("../Kanone/Figur"), NodePath("../Kanone/Arm"), NodePath("../Kanone/Haenger"), NodePath("../Kanone/Aufstehen")]
+bereiche = [NodePath("../Kanone/Figur"), NodePath("../Kanone/Arm"), NodePath("../Kanone/Haenger"), NodePath("../Kanone/Aufstehen"), NodePath("../Boden/Wiese")]
 auslassen = [NodePath("../Kanone/Arm/FeuerLinks"), NodePath("../Kanone/Arm/FeuerRechts")]
+
+[node name="PapierrandWolken" type="Node" parent="." node_paths=PackedStringArray("bereiche")]
+script = ExtResource("papier_skript")
+material = ExtResource("papier_wolken")
+bereiche = [NodePath("../Wolken")]

@@ -11,6 +11,11 @@ uniform vec4 papier : source_color = vec4(0.96, 0.93, 0.86, 1.0);
 uniform vec4 papier_schatten : source_color = vec4(0.84, 0.79, 0.70, 1.0);
 // Ein Bild mit Papierkorn (aus Pineapple). Davon kommen die Fasern im Rand.
 uniform sampler2D papier_korn : repeat_enable, filter_linear;
+// Ab welcher Deckkraft ein Bildpunkt als "Bild" zaehlt. 0.5 fuer Fotos. Bei halb durchsichtigen Bildern (Wolken)
+// klein, sonst zieht der Rand auch innen um jede duenne Stelle.
+uniform float schwelle = 0.5;
+// true heisst: Reicht das Bild bis an den Rand seiner Datei, liegt dort der Papierrand innen.
+uniform bool innen_rand = true;
 
 // Wie viele Bildschirm-Pixel ein Bildpunkt der Textur gerade gross ist. Wird im vertex-Teil gemessen.
 varying float massstab;
@@ -46,15 +51,15 @@ void fragment() {
 	float zacken = max(zacken_px / massstab, 1.0);
 	float breite = breite_px / massstab * (0.55 + 0.9 * rauschen(UV / px / zacken));
 	float rand = 0.0;
-	if (farbe.a < 0.5) {
+	if (farbe.a < schwelle) {
 		// Durchsichtige Stelle: Liegt in Randbreite das Bild? Dann steht hier Papier ueber.
 		for (int i = 0; i < 8; i++) {
 			float winkel = float(i) * 0.785398;
 			vec2 nachbar = UV + vec2(cos(winkel), sin(winkel)) * breite * px;
 			rand = max(rand, texture(TEXTURE, nachbar).a);
 		}
-		rand = smoothstep(0.3, 0.8, rand);
-	} else {
+		rand = smoothstep(schwelle * 0.6, schwelle * 1.6, rand);
+	} else if (innen_rand) {
 		// Deckende Stelle ganz am Rand der Textur: Aussen ist kein Platz fuer Papier, darum liegt der Rand hier innen.
 		float bis_kante = min(min(UV.x, 1.0 - UV.x) / px.x, min(UV.y, 1.0 - UV.y) / px.y);
 		rand = 1.0 - smoothstep(breite * 0.6, breite, bis_kante);
