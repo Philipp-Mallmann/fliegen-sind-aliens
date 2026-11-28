@@ -8960,3 +8960,10 @@ Angeschaut: Schnellcheck PASS (`regler.gd`), Verify PASS. Probe: Einstellungen g
 **Stichstelle.** Philipp hat sie im Editor noch einmal verschoben: (140, 189) bis (193, 269).
 
 Angeschaut: Schnellcheck PASS (`regler.gd`, `papierrand.gd`), Verify PASS. Probe: Totale, die Fliege steht ganz vor dem Gras; Einstellungen: alle Schilder mit Rand, Naegel nur ueber dem Brett mit Rand (vergroessert angesehen), Fliege oben an der Wand; in der Luft der Knopf oben rechts mit der Fliege.
+
+### Nachtrag: Schwanz mit schwarzer Kontur, Fliege ganz und tiefer, Markierungen am Boden weg (28.11.2026)
+
+- `assets/einstellungen/einstellungsfliege.png` noch einmal neu aus dem Original: Die Flaeche des Schwanzes jetzt mit 3,0 statt 2,3 verstaerkt. Seine Kontur war aussen noch grau: Alle grauen Punkte (wenig Farbe, nicht weiss) bis 16 Pixel um den Schwanz, die nicht zu einer anderen Flaeche gehoeren, sind jetzt fast schwarz (Farbe mal 0,12), wie die Konturen der anderen Teile. Ausserdem hat das Bild rundum 30 Pixel durchsichtigen Rand. Vorher war es genau auf die Fliege zugeschnitten; dort, wo sie an den Bildrand stiess, konnte die Papierkante nicht nach aussen und sass innen, die Fliege sah abgeschnitten aus.
+- `szenen/spiel.tscn`: `Einstellungsfliege` auf y 1370 statt 1312 (tiefer in der Wiese). Die Pfosten und Nummern 0 bis 7 am Boden (`Boden/Pfosten1` bis `8`, `Boden/Nummer0` bis `7`) sind geloescht; sie waren eine Hilfe zum Testen, wo man steht.
+
+Angeschaut: Verify PASS. Probe: Fliege auf der Wiese vergroessert, rundum mit Papierkante, nicht abgeschnitten; Totale ohne Nummern.
