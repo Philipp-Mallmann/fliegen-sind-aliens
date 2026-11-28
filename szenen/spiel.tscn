@@ -662,9 +662,10 @@ offset_right = 1440.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="Steuerung" type="CanvasLayer" parent="."]
+[node name="Steuerung" type="CanvasLayer" parent="." node_paths=PackedStringArray("figur")]
 layer = 2
 script = ExtResource("steuerung_skript")
+figur = NodePath("../Kanone/Figur")
 
 [node name="Bretter" type="Control" parent="Steuerung"]
 layout_mode = 3

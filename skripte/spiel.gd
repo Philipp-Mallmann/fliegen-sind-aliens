@@ -78,6 +78,10 @@ var im_all: bool = false
 # true heisst: Die Linie, unter der in der Startszene keine Wolken sind, steht fest in der Welt (ab losgehen).
 # Vorher wird sie in jedem Bild aus dem Bildschirm umgerechnet.
 var wolken_linie_steht: bool = false
+# true heisst: Er stuerzt gerade bis auf den Boden (fallen). Dann haelt koerper_folgen den fallenden Forscher im Bild.
+var faellt: bool = false
+# Wie weit der fallende Forscher schon vom unteren Bildrand hereingekommen ist, in Pixeln. Ein Tween zaehlt es hoch.
+var fall_einflug: float = 0.0
 # true heisst: Er ist abgestuerzt und liegt am Boden, bis alle Steine durch sind (aufstehen).
 var liegt: bool = false
 
@@ -124,6 +128,8 @@ func _process(delta: float) -> void:
 	$Einstellungsfliege.position.x = $Kanone.position.x + fliege_abstand
 	if not wolken_linie_steht:
 		wolken_linie_setzen()
+	if faellt:
+		koerper_folgen()
 
 
 # Rechnet die Linie wolken_intro_ab (ein Anteil der Bildhoehe) in eine Hoehe in der Welt um und gibt sie dem Wolken-Shader.
@@ -185,6 +191,8 @@ func kanone_kommt() -> void:
 func spielen() -> void:
 	$Kanone.set_process(true)
 	$Hindernisse.set_process(true)
+	# Jetzt kommen am Computer die Steuerungs-Bretter fuer die Tasten (steuerung.gd).
+	get_tree().call_group("steuerung", "spiel_geht_los")
 
 
 # Wird von der Figur gerufen, wenn die Einstiegs-Sequenz nach dem ersten Treffer vorbei ist. Mit dabei: die Nadel mit der Fliege.
@@ -244,7 +252,7 @@ func fliege_verlieren(weg: int) -> void:
 	wackeln(wackeln_fall, strecke / falltempo)
 	if flugkraft <= 0:
 		steigen.tween_callback(aufstehen)
-		fallen()
+		fallen(strecke / falltempo)
 		kamera_fahren(zoom_totale, versatz_totale, strecke / falltempo)
 		$Musik.leise()
 	else:
@@ -323,12 +331,21 @@ func kanone_zeigen(sichtbar: bool) -> void:
 func koerper_zuruecksetzen() -> void:
 	if koerperfahrt != null:
 		koerperfahrt.kill()
+	faellt = false
 	$Kanone/Aufstehen.position.y = koerper_unten
 
 
 # Der Absturz bis auf den Boden: Statt Kanone und Figur faellt der Forscher, bis er aufschlaegt.
-func fallen() -> void:
+# Er kommt sofort von unten ins Bild, wie beim Zwischenfall (Philipp 29.11.: "direkt von unten ins Bild").
+# Bis 29.11. stand er gleich an seinem Landeplatz weit unter dem Bild und kam erst herein, wenn die Kamera weit genug
+# herausgezoomt hatte: gemessen nach knapp der Haelfte des Absturzes (bei 20 Flugkraft nach 1,15 von 2,5 Sekunden).
+func fallen(dauer: float) -> void:
 	koerper_zuruecksetzen()
+	faellt = true
+	fall_einflug = 0.0
+	koerperfahrt = create_tween()
+	koerperfahrt.tween_property(self, "fall_einflug", koerper_einflug, minf(arm_raus_dauer, dauer * koerper_anteil))
+	koerper_folgen()
 	kanone_zeigen(false)
 	$Kanone/Figur.visible = false
 	$Kanone/Haenger.visible = false
@@ -336,7 +353,21 @@ func fallen() -> void:
 	$Kanone/Aufstehen.play("fallen")
 
 
+# Stellt den fallenden Forscher knapp an den unteren Bildrand, fall_einflug Pixel hereingekommen. Aber nie tiefer als
+# seinen Landeplatz (koerper_unten): Sobald der beim Herauszoomen im Bild ist, bleibt er dort.
+# Der untere Bildrand, von der Kanone aus gemessen: der Versatz der Kamera plus die halbe Bildhoehe, geteilt durch den Zoom.
+# In der Luft ist das versatz_luft + 540 = 20. Dort stand er beim Zwischenfall bei koerper_start.
+func koerper_folgen() -> void:
+	var kamera: Camera2D = $Kanone/Kamera
+	var halbe_hoehe: float = get_viewport().get_visible_rect().size.y / 2.0
+	var unten: float = kamera.offset.y + halbe_hoehe / kamera.zoom.y
+	var unten_luft: float = versatz_luft + halbe_hoehe / zoom_luft
+	$Kanone/Aufstehen.position.y = minf(koerper_unten, unten - unten_luft + koerper_start - fall_einflug)
+
+
 func aufstehen() -> void:
+	faellt = false
+	$Kanone/Aufstehen.position.y = koerper_unten
 	$Kanone/Arm.visible = false
 	$Kanone/Figur.visible = false
 	$Kanone/Aufstehen.visible = true
