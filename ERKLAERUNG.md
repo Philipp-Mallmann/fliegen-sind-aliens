@@ -8983,3 +8983,11 @@ Angeschaut: Verify war zuerst FAIL (die Variable hiess zweimal `massstab`, der S
 **Nachtrag dazu, gleicher Tag:** Philipp: Auf der Wiese war der Rand schon richtig, nur oben rechts und in den Einstellungen zu duenn. Darum hat die Fliege auf der Wiese wieder das normale Papier-Material (4,5 Pixel, ueber `papierrand.gd`); das breite (`papierrand_fliege.tres`, 9 Pixel) sitzt nur noch an den beiden Fliegenbildern in den Einstellungen und am Knopf oben rechts.
 
 **Und noch einmal, gleicher Tag:** Philipp: alle Fliegenbilder mit genau dem Rand wie auf der Wiese, nicht dicker. Zu duenn war er in den Einstellungen und oben rechts nur, weil der Shader die Verkleinerung in Menuebildern falsch gemessen hatte (siehe `gezeigt` oben). Darum ist `szenen/papierrand_fliege.tres` wieder geloescht; alle drei Fliegenbilder bekommen ueber `papierrand.gd` das normale Material (4,5 Pixel).
+
+### Nachtrag: Hoehenmesser leuchtet eisblau statt gelb (28.11.2026)
+
+Nur die Bilder in `assets/forscher/hoehenmesser/haengen/` sind neu, am Code aendert sich nichts. Umgefaerbt wurden nur die leuchtenden Teile: Bildpunkte mit kraeftigem Orange-Gelb (Farbton 12 bis 72 Grad, Saettigung ueber 0,2) bekommen den Farbton 190 Grad (Eisblau), Helligkeit 5 Prozent mehr. Je naeher ein Punkt an Orange liegt, desto mehr wird er umgefaerbt, darum gibt es keine harte Kante. Das graue Gehaeuse, die Hand und der Aermel haben kaum Saettigung und bleiben gleich. Stufe 0 hat kein Leuchten und ist Punkt fuer Punkt unveraendert. Werkzeug: `tools/hoehenmesser-bau/umfaerben.py` (Variante 4 von sechs, die du ausgesucht hast).
+
+**So wurde es angeschaut.** Verify PASS. Flugansicht bei Flugkraft 50 und 100: zehn und zwanzig eisblaue Laempchen, vor dem blauen Himmel gut zu unterscheiden. Nicht angeschaut: in Bewegung.
+
+**Frage.** Warum bleibt die Hand hautfarben, obwohl Haut auch orange-gelb ist?
