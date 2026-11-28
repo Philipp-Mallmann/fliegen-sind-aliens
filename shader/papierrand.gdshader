@@ -16,6 +16,10 @@ uniform sampler2D papier_korn : repeat_enable, filter_linear;
 uniform float schwelle = 0.5;
 // true heisst: Reicht das Bild bis an den Rand seiner Datei, liegt dort der Papierrand innen.
 uniform bool innen_rand = true;
+// Nur fuer die Wolken in der Startszene (spiel.gd): Unterhalb von unten_ab (Anteil der Bildhoehe, 0 oben, 1 unten)
+// wird das Bild so deckend wie unten_deckkraft. Mit 1.0 und 1.0 (so steht es hier) aendert sich nichts.
+uniform float unten_ab = 1.0;
+uniform float unten_deckkraft = 1.0;
 
 // Wie viele Bildschirm-Pixel ein Bildpunkt der Textur gerade gross ist. Wird im vertex-Teil gemessen.
 varying float massstab;
@@ -70,4 +74,7 @@ void fragment() {
 		COLOR.rgb = mix(COLOR.rgb, ton, rand);
 		COLOR.a = max(COLOR.a, rand * knoten_farbe.a);
 	}
+	// SCREEN_UV.y ist die Stelle auf dem Bildschirm, 0 oben, 1 unten. Um unten_ab herum wird weich ueberblendet.
+	float unten = smoothstep(unten_ab - 0.03, unten_ab + 0.03, SCREEN_UV.y);
+	COLOR.a *= mix(1.0, unten_deckkraft, unten);
 }

@@ -43,6 +43,9 @@ extends Node2D
 @export var arm_raus_dauer: float = 0.4
 # Die 21 Bilder des Hoehenmessers am Arm: 0, 1, 2 ... 20 Laempchen an. Je 5 Flugkraft leuchtet eines mehr.
 @export var hoehenmesser_bilder: Array[Texture2D] = []
+# In der Startszene gibt es unten keine Wolken (Philipp, 28.11.): Ab diesem Anteil der Bildhoehe (0 oben, 1 unten)
+# sind sie weg. 0.56 ist die Linie auf Philipps Foto, etwa auf Brusthoehe der stehenden Figur. Mit dem ersten Fang kommen sie in steigdauer Sekunden.
+@export var wolken_intro_ab: float = 0.56
 
 # Die Flugkraft aller Fliegen, die oben im Faecher haengen.
 var flugkraft: int = 0
@@ -90,6 +93,9 @@ func _ready() -> void:
 	$Hindernisse.set_process(false)
 	fliege_abstand = $Einstellungsfliege.position.x - $Kanone.position.x
 	anzeige_schreiben()
+	var wolken: ShaderMaterial = $PapierrandWolken.material
+	wolken.set_shader_parameter("unten_ab", wolken_intro_ab)
+	wolken.set_shader_parameter("unten_deckkraft", 0.0)
 
 
 func _process(delta: float) -> void:
@@ -121,6 +127,9 @@ func losgehen(nadel: Node2D = null) -> void:
 	$Kanone/RechteHand.visible = true
 	$Musik.laut()
 	$Kanone/Figur.wegschwenken(steigdauer)
+	# Die Wolken unten blenden ein, waehrend die Kamera hochfaehrt.
+	var wolken: Tween = create_tween()
+	wolken.tween_method(wolken_einblenden, 0.0, 1.0, steigdauer)
 	var haenger: Node2D = $Kanone/Haenger
 	haenger.visible = true
 	if not haenger.pendelt:
@@ -134,6 +143,11 @@ func losgehen(nadel: Node2D = null) -> void:
 	if nadel != null:
 		$Kanone/Uebergabe.erste(nadel, einzug, steigdauer)
 	einzug.tween_callback(kanone_kommt)
+
+
+# Wie deckend die Wolken unten sind: 0 unsichtbar, 1 ganz da. Gerufen vom Tween in losgehen.
+func wolken_einblenden(deckkraft: float) -> void:
+	$PapierrandWolken.material.set_shader_parameter("unten_deckkraft", deckkraft)
 
 
 # Die Hand sitzt: Der Kanonenarm der Figur ist weg, die Kanone des Spiels kommt von unten in die Mitte.

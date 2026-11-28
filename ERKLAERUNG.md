@@ -8611,3 +8611,77 @@ Neu in `fallen`. `global_position.y - ueberstand` ist die Unterkante des Steins.
 **So wurde es angeschaut.** Schnellcheck PASS fuer `hindernis.gd`, Verify PASS. Probe im Fenster: Stein warnt in der Luft, dann Absturz bis zum Boden, Bilder alle 0,3 bis 0,5 Sekunden. Beim Herauszoomen reicht der Schatten jedes Mal von der Unterkante des Steins bis an die Grasspitzen, auch waehrend der Stein faellt. Ein Stein knapp ueber dem Gras ist 0,5 Sekunden spaeter hinter der Wiese verschwunden (`z_index` -3, kein Schatten mehr). Nicht geaendert: Nach dem Aufstehen laedt das Spiel neu. Ein Stein, der dann noch in der Luft ist, verschwindet mit dem Neuladen, er faellt nicht fertig.
 
 **Fragen.** 1. Warum ist der Schatten nie laenger als ein Bild, obwohl er unendlich lang aussieht? 2. Was bedeutet ein `z_index` von -1 fuer den Stein? 3. Warum wird der Schatten in `frame_pre_draw` gezogen und nicht in `_process`?
+
+### Nachtrag: Mehr Fliegen in der Startszene, unten keine Wolken (`erzeuger.gd`, `spiel.gd`, `shader/papierrand.gdshader`, 28.11.2026)
+
+Dein Wunsch mit zwei Fotos: Links und rechts neben der Figur noch einmal je so viele Fliegen wie oben. Und in der Startszene keine Wolken in der unteren Bildhaelfte (ab der Linie, die du gezogen hast). Sobald die erste Fliege gefangen ist, sind ueberall wieder Wolken.
+
+**Fliegen (`skripte/erzeuger.gd`)**
+
+```gdscript
+@export var seite_innen: float = 1150.0
+@export var seite_aussen: float = 1400.0
+@export var seite_oben: float = 600.0
+@export var seite_unten: float = -1050.0
+```
+Wo die Seiten-Schwaerme sitzen. Seitlich: Die Mitte jeder Fliege liegt 1150 bis 1400 Pixel neben der Kanone. Eine normale Fliege fliegt 300 um ihre Mitte hin und her, also bleibt sie zwischen etwa 850 und 1700. Das Bild der Startszene reicht 1675 zu jeder Seite. Hoehe: von 600 ueber der Kanone bis 1050 darunter, das ist knapp ueber dem Gras.
+
+```gdscript
+	schwarm_setzen(-schwarm_breite, schwarm_breite, schwarm_unten, schwarm_oben)
+	schwarm_setzen(-seite_aussen, -seite_innen, seite_unten, seite_oben)
+	schwarm_setzen(seite_innen, seite_aussen, seite_unten, seite_oben)
+```
+In `_ready`. Die Schleife, die frueher direkt hier stand, ist jetzt die Funktion `schwarm_setzen`. Sie wird dreimal gerufen: oben (wie bisher), links (negative Abstaende) und rechts. Jeder Bereich bekommt von jeder Art ein oder zwei Fliegen, also gleich viele wie oben.
+
+```gdscript
+func schwarm_setzen(links: float, rechts: float, unten: float, oben: float) -> void:
+```
+Der Inhalt ist die alte Schleife. Neu sind nur die vier Werte: Statt fest `-schwarm_breite` und `schwarm_breite` nimmt sie `links` und `rechts`, statt `schwarm_unten` und `schwarm_oben` nimmt sie `unten` und `oben`.
+
+```gdscript
+		var zu_tief: bool = fliege.position.y > kanone.position.y + loeschen_unten and fliege.flucht == Vector2.ZERO and not schwarm
+```
+Geaendert in `aufraeumen`. Bisher wurde jede Fliege geloescht, die mehr als 300 Pixel unter der Kanone ist. Die Seiten-Schwaerme sind bis 1050 darunter, sie waeren sofort weg gewesen. Jetzt gilt "zu tief" nur, wenn die Fliege nicht flieht (`flucht == Vector2.ZERO`) und der Schwarm am Boden vorbei ist (`not schwarm`). Fliehende Fliegen verschwinden weiter, sobald sie seitlich 1800 Pixel weg sind (`zu_weit`).
+
+**Wolken (`shader/papierrand.gdshader` und `skripte/spiel.gd`)**
+
+Die Wolken sind nicht einzeln da: `Wolken` ist ein `Parallax2D`, das seine vier Wolken immer wieder wiederholt. Eine einzelne Wolke unsichtbar zu machen, wuerde sie an allen Wiederholungen verstecken, auch oben im Bild. Darum wird nicht die Wolke versteckt, sondern die Stelle auf dem Bildschirm: Alles, was die Wolken unterhalb der Linie malen, wird durchsichtig.
+
+```glsl
+uniform float unten_ab = 1.0;
+uniform float unten_deckkraft = 1.0;
+```
+Zwei neue Werte im Papierrand-Shader, den alle Wolken schon haben. `unten_ab`: wo die Linie liegt, als Anteil der Bildhoehe (0 oben, 1 unten). `unten_deckkraft`: wie deckend die Wolken unter der Linie sind. Mit 1 und 1 aendert sich nichts. So bleiben Figur, Kanone und Wiese unveraendert, die haben ein anderes Material mit diesem Shader.
+
+```glsl
+	float unten = smoothstep(unten_ab - 0.03, unten_ab + 0.03, SCREEN_UV.y);
+	COLOR.a *= mix(1.0, unten_deckkraft, unten);
+```
+Am Ende von `fragment`. `SCREEN_UV.y` ist, wo der Bildpunkt auf dem Bildschirm liegt (0 oben, 1 unten). `smoothstep` ergibt 0 ueber der Linie, 1 darunter und dazwischen einen weichen Uebergang ueber 6 Prozent der Bildhoehe. `mix(1.0, unten_deckkraft, unten)` ist ueber der Linie 1 (nichts aendert sich), darunter `unten_deckkraft`. Damit wird die Deckkraft (`COLOR.a`) malgenommen.
+
+```gdscript
+@export var wolken_intro_ab: float = 0.56
+```
+In `spiel.gd`: die Linie aus deinem Foto, etwa auf Brusthoehe der stehenden Figur.
+
+```gdscript
+	var wolken: ShaderMaterial = $PapierrandWolken.material
+	wolken.set_shader_parameter("unten_ab", wolken_intro_ab)
+	wolken.set_shader_parameter("unten_deckkraft", 0.0)
+```
+In `_ready`: Beim Start ist die Linie gesetzt und die Wolken darunter sind unsichtbar. `$PapierrandWolken.material` ist das Material, das alle Wolken tragen. `set_shader_parameter` setzt einen `uniform` im Shader. Weil das Spiel beim Neustart neu laedt, laeuft `_ready` dann wieder, und die Wolken unten sind wieder weg.
+
+```gdscript
+	var wolken: Tween = create_tween()
+	wolken.tween_method(wolken_einblenden, 0.0, 1.0, steigdauer)
+```
+In `losgehen` (beim ersten Fang): Die Wolken unten blenden waehrend der Kamerafahrt von 0 auf 1 ein. `tween_method` ruft in jedem Bild `wolken_einblenden` mit einer Zahl von 0 bis 1.
+
+```gdscript
+func wolken_einblenden(deckkraft: float) -> void:
+	$PapierrandWolken.material.set_shader_parameter("unten_deckkraft", deckkraft)
+```
+
+**So wurde es angeschaut.** Schnellcheck PASS fuer `erzeuger.gd` und `spiel.gd`, Verify PASS. Probe im Fenster, Bilder der Startszene nach 1 und 3 Sekunden: 22 Fliegen (vorher 5 bis 10), auch links und rechts neben der Figur bis knapp ueber dem Gras; nach 3 Sekunden noch alle 22. Unter der Linie keine Wolke, oben alle wie vorher. Nach dem Losgehen sind die unteren Wolken nach 0,3 Sekunden halb durchsichtig da, nach 1,8 Sekunden ganz. Die Linie haengt am Bildschirm, nicht an der Welt: Ein Fenster mit anderem Seitenverhaeltnis verschiebt sie etwas. Ob Anzahl und Verteilung passen, entscheidest du am Spiel.
+
+**Fragen.** 1. Warum kann man nicht einfach die untere Wolke unsichtbar machen? 2. Was liefert `smoothstep` ueber, auf und unter der Linie? 3. Warum werden die Fliegen am Seitenrand nicht mehr sofort geloescht?

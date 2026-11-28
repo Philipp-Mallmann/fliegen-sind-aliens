@@ -13,6 +13,15 @@ extends Node2D
 # Der obere Bildrand der Totale liegt 672 ueber der Kanone.
 @export var schwarm_unten: float = 250.0
 @export var schwarm_oben: float = 600.0
+# Links und rechts neben der Figur schwirrt noch einmal je so ein Schwarm (Philipp, 28.11.).
+# Seitlich liegt seine Mitte zwischen diesen beiden Abstaenden zur Kanone, links wie rechts, in Pixeln.
+# Eine Fliege fliegt bis zu 300 um ihre Mitte hin und her, so bleibt sie zwischen etwa 850 und 1700.
+@export var seite_innen: float = 1150.0
+@export var seite_aussen: float = 1400.0
+# Die Hoehe der Seiten-Schwaerme ueber der Kanone, hoechstens und mindestens. Negativ heisst unter der Kanone:
+# -1050 ist knapp ueber dem Gras (die Grasspitzen liegen 1220 unter der Kanone).
+@export var seite_oben: float = 600.0
+@export var seite_unten: float = -1050.0
 # Wie weit links oder rechts von der Kanone die Mitte einer neuen Fliege hoechstens liegt, in Pixeln.
 @export var breite: float = 400.0
 
@@ -45,12 +54,21 @@ var letzte_zone: Node = null
 
 func _ready() -> void:
 	letzte_zone = zonen.get_child(0)
+	# Drei Schwaerme: ueber der Figur, links und rechts von ihr.
+	schwarm_setzen(-schwarm_breite, schwarm_breite, schwarm_unten, schwarm_oben)
+	schwarm_setzen(-seite_aussen, -seite_innen, seite_unten, seite_oben)
+	schwarm_setzen(seite_innen, seite_aussen, seite_unten, seite_oben)
+
+
+# Setzt von jeder Art ein oder zwei Fliegen in einen Bereich. links und rechts: seitlicher Abstand zur Kanone,
+# unten und oben: Hoehe ueber der Kanone, alles in Pixeln.
+func schwarm_setzen(links: float, rechts: float, unten: float, oben: float) -> void:
 	for szene in schwarm_szenen:
 		for nummer in randi_range(1, 2):
 			var fliege: Node2D = szene.instantiate()
 			fliege.kanone = kanone
-			fliege.position.x = kanone.position.x + randf_range(-schwarm_breite, schwarm_breite)
-			fliege.position.y = kanone.position.y - randf_range(schwarm_unten, schwarm_oben)
+			fliege.position.x = kanone.position.x + randf_range(links, rechts)
+			fliege.position.y = kanone.position.y - randf_range(unten, oben)
 			fliege.mitte_x = fliege.position.x
 			add_child(fliege)
 
@@ -136,7 +154,9 @@ func freie_in_der_naehe() -> int:
 
 func aufraeumen() -> void:
 	for fliege in get_children():
-		var zu_tief: bool = fliege.position.y > kanone.position.y + loeschen_unten
+		# Zu tief zaehlt nur fuer eine Fliege, die nicht flieht, und nicht fuer den Schwarm am Boden: Seine Seiten
+		# schwirren bis knapp ueber dem Gras. Fliehende verschwinden, wenn sie seitlich weit genug weg sind.
+		var zu_tief: bool = fliege.position.y > kanone.position.y + loeschen_unten and fliege.flucht == Vector2.ZERO and not schwarm
 		var zu_hoch: bool = fliege.position.y < kanone.position.y - loeschen_oben
 		var zu_weit: bool = absf(fliege.position.x - kanone.position.x) > loeschen_seitlich
 		if zu_tief or zu_hoch or zu_weit:
