@@ -8574,3 +8574,40 @@ Geaendert in `zwischenfall`. `minf` nimmt die kleinere von zwei Zahlen. Bei eine
 Neu `erster_winkel` (5 Grad): Faehrt der Drehpunkt in eine neue Richtung los (`signf(tempo)` wechselt, schneller als 50 Pixel pro Sekunde), gilt fuer den ersten Schwung diese groessere Grenze. `erste_seite` merkt sich, auf welche Seite er ausschlaegt; schwingt der Koerper auf die andere Seite zurueck, gilt wieder `groesster_winkel` (3 Grad).
 
 Angeschaut: Schnellcheck PASS (`fliege.gd`, `erzeuger.gd`, `stechfliege.gd`, `nadel.gd`, `haengen.gd`), Verify PASS. Probe: alle sieben Arten aufgespiesst, Fleck bei allen 0,14 gross (an der Nadel gemessen), Nagel bei allen -4. Normale Fliege flieht in 0,5 s 911 Pixel. Pendel bei Fahrt rechts, Bremsen, Fahrt links: erster Schwung je Richtung bis 5 Grad, sonst bis 3 Grad, Verlauf zur Grenze hin abgeflacht (3,5 / 5,0 / 5,0 statt geradeaus bis zum Anschlag). Nicht angeschaut: die Stechfliege im Spiel.
+
+### Nachtrag: Schatten wandert mit dem Stein, Stein faellt hinter das Gras (`skripte/hindernis.gd`, 28.11.2026)
+
+Dein Hinweis: Faellt man bis zum Boden, war der Schatten verbuggt. Grund: Die Spalte (der Schatten) war fest 1230 Pixel lang. Beim Absturz zoomt die Kamera heraus, das Bild zeigt dann bis zu 2,3-mal mehr, und der Schatten hoerte mitten im Bild auf. Ausserdem verschwand er, sobald der Stein losfiel. Jetzt: Der Schatten bleibt, solange der Stein faellt, faengt immer unter dem Stein an und reicht bis knapp unter den unteren Bildrand, aber nicht ins Gras. Der Stein faellt hinter dem Gras durch.
+
+```gdscript
+@export var gras_oben: float = 1220.0
+@export var hinter_gras: int = -3
+```
+`gras_oben`: wo die erste Grasspitze der Wiese liegt, in der Welt. Die Kanone steht am Boden bei 0, die Wiese ist fest. Gemessen am Bild der Wiese: Ihre Oberkante liegt bei 783, die erste deckende Bildzeile ist Zeile 82, mal 5,33 (ihre Groesse) ergibt 1220. `hinter_gras`: siehe unten.
+
+```gdscript
+	RenderingServer.frame_pre_draw.connect(schatten_ziehen)
+```
+Wie `an_den_rand`: Kurz bevor das Bild gemalt wird, wird `schatten_ziehen` gerufen. Dann hat die Kamera fuer dieses Bild ihre Stelle schon.
+
+```gdscript
+func schatten_ziehen() -> void:
+	var unten: float = minf(bildrand_unten() + ueberstand, gras_oben) - global_position.y
+	$Spalte.offset_bottom = unten
+	$Spalte.visible = unten > $Spalte.offset_top
+```
+`bildrand_unten() + ueberstand` ist knapp unter dem unteren Bildrand. `minf` nimmt davon und `gras_oben` das, was hoeher liegt (die kleinere Zahl, nach unten wird es mehr). Minus `global_position.y` macht daraus eine Angabe von der Stelle des Hindernisses aus, so wie `offset_bottom` sie braucht. Oben beginnt der Schatten bei `offset_top`, der Unterkante des Steins (schon in `_ready` gesetzt). Darum geht er mit dem Stein mit. Liegt `unten` hoeher als `offset_top`, ist der Stein schon unter dem Bild oder im Gras: kein Schatten mehr.
+
+Zur Leistung: Der Schatten ist nie laenger als das Bild hoch, egal wie lang man faellt. Er wird nur jedes Bild neu bis an den Bildrand gezogen, so sieht er unendlich lang aus. Das kostet zwei Zuweisungen pro Bild.
+
+Weg sind dafuer `$Spalte.offset_bottom = 1080.0 + ueberstand` in `_ready` (die feste Laenge) und `$Spalte.visible = false` in `fallen` (das Verschwinden beim Losfallen).
+
+```gdscript
+	if global_position.y - ueberstand > gras_oben:
+		z_index = hinter_gras
+```
+Neu in `fallen`. `global_position.y - ueberstand` ist die Unterkante des Steins. Ist sie unter der ersten Grasspitze, rutscht das ganze Hindernis nach hinten. `z_index` sagt, was vorne gemalt wird: hoehere Zahl vorne. Die Wiese hat 0. Der Stein hat in der Szene 2, und das zaehlt dazu: 2 + (-3) = -1, also hinter der Wiese. Schatten und Matsch rutschen mit.
+
+**So wurde es angeschaut.** Schnellcheck PASS fuer `hindernis.gd`, Verify PASS. Probe im Fenster: Stein warnt in der Luft, dann Absturz bis zum Boden, Bilder alle 0,3 bis 0,5 Sekunden. Beim Herauszoomen reicht der Schatten jedes Mal von der Unterkante des Steins bis an die Grasspitzen, auch waehrend der Stein faellt. Ein Stein knapp ueber dem Gras ist 0,5 Sekunden spaeter hinter der Wiese verschwunden (`z_index` -3, kein Schatten mehr). Nicht geaendert: Nach dem Aufstehen laedt das Spiel neu. Ein Stein, der dann noch in der Luft ist, verschwindet mit dem Neuladen, er faellt nicht fertig.
+
+**Fragen.** 1. Warum ist der Schatten nie laenger als ein Bild, obwohl er unendlich lang aussieht? 2. Was bedeutet ein `z_index` von -1 fuer den Stein? 3. Warum wird der Schatten in `frame_pre_draw` gezogen und nicht in `_process`?

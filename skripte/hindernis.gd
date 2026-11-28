@@ -25,6 +25,12 @@ extends Node2D
 # So gross, dass er auch dann nicht fehlt, wenn man abstuerzt und die Kamera weit herauszoomt:
 # In der Totale reicht das Bild 1840 Pixel unter die Kanone, im Flug nur 20.
 @export var weg_abstand: float = 1900.0
+# Wo das Gras der Wiese anfaengt, in der Welt (die Kanone steht am Boden bei 0). Gemessen am Bild der Wiese:
+# Dort ist die erste Grasspitze. Bis hierhin reicht der Schatten, tiefer faellt der Stein hinter dem Gras.
+@export var gras_oben: float = 1220.0
+# So tief rutscht das ganze Hindernis (Stein, Schatten, Matsch), sobald der Stein ins Gras faellt. Die Wiese hat 0,
+# der Stein in sich 2, also liegt er mit -3 bei -1 und damit hinter der Wiese.
+@export var hinter_gras: int = -3
 # Die Szene des Matsches. Bei jeder zermatschten Fliege entsteht daraus ein Fleck.
 @export var matsch_szene: PackedScene
 # Die Farbe der Spalte auf jeder Pappe, von unten (blau) nach oben (fast schwarz). Die vierte Zahl ist die Deckkraft.
@@ -73,10 +79,11 @@ func _ready() -> void:
 	$Spalte.offset_left = -breite / 2.0
 	$Spalte.offset_right = breite / 2.0
 	$Spalte.offset_top = -ueberstand
-	$Spalte.offset_bottom = 1080.0 + ueberstand
 	# Kurz bevor das Bild gemalt wird, setzt sich die Warnung an den oberen Bildrand (an_den_rand).
 	# Erst dann sind Kanone und Kamera fuer dieses Bild fertig bewegt (auch das Steigen, ein Tween, kommt erst nach _process).
 	RenderingServer.frame_pre_draw.connect(an_den_rand)
+	# Danach wird der Schatten bis an den unteren Bildrand gezogen (schatten_ziehen).
+	RenderingServer.frame_pre_draw.connect(schatten_ziehen)
 
 
 func _process(delta: float) -> void:
@@ -114,11 +121,13 @@ func warnen(delta: float) -> void:
 
 func fallen(delta: float) -> void:
 	$Warnung.visible = false
-	$Spalte.visible = false
 	# Sinkt die Kanone (Absturz), faellt der Stein um dasselbe Stueck mehr. So bleibt er immer schneller als der Faecher.
 	var kanone_sinkt: float = maxf(kanone.position.y - kanone_vorher, 0.0)
 	kanone_vorher = kanone.position.y
 	position.y += falltempo * delta + kanone_sinkt
+	# Die Unterkante des Steins ist im Gras: Ab jetzt liegt das ganze Hindernis hinter der Wiese.
+	if global_position.y - ueberstand > gras_oben:
+		z_index = hinter_gras
 	for fliege in get_tree().get_nodes_in_group("fliegen"):
 		if im_klotz(fliege):
 			zermatschen(fliege)
@@ -133,6 +142,16 @@ func an_den_rand() -> void:
 	if gewarnt < warnzeit:
 		var kamera: Camera2D = get_viewport().get_camera_2d()
 		position.y = kamera.get_screen_center_position().y - 540.0 / kamera.zoom.y
+
+
+# Der Schatten faengt an der Unterkante des Steins an (offset_top, in _ready gesetzt) und reicht bis knapp unter
+# den unteren Bildrand, aber nie tiefer als bis zum Gras. Er wird in jedem Bild neu gezogen, waehrend der Warnung
+# und waehrend der Stein faellt. So ist er nie laenger als ein Bild hoch, auch wenn man ganz lang abstuerzt.
+# Liegt der Stein schon unter dem Bild oder im Gras, gibt es keinen Schatten mehr.
+func schatten_ziehen() -> void:
+	var unten: float = minf(bildrand_unten() + ueberstand, gras_oben) - global_position.y
+	$Spalte.offset_bottom = unten
+	$Spalte.visible = unten > $Spalte.offset_top
 
 
 # Wo der untere Bildrand gerade in der Welt liegt: die Bildmitte der Kamera plus die halbe Bildhoehe.
