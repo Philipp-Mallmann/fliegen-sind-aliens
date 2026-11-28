@@ -9152,3 +9152,14 @@ Angeschaut: Verify PASS. Probe: Schwarm in der Totale gezaehlt: normale 5, schne
 **Schnelle Fliege.** `szenen/fliege_schnell.tscn`: Groesse 1,25 statt 1,12; ihr Warnumriss ist fuer die neue Groesse neu gerechnet.
 
 Angeschaut: Schnellcheck PASS (`titel.gd`), Verify PASS. Probe: Totale mit Titel und Filter in 0 / 0,3 / 0,6 / 0,9; der Titel wechselt die Farben ueber die Buchstaben.
+
+### Nachtrag: Titel als Holo-Sticker, groesser; Filter sehr leicht (28.11.2026)
+
+**Titel.** 195 statt 130 gross. Die Oberkante bleibt, er waechst nach unten bis knapp ueber die Kanone: gemessen liegt die Spitze der nach oben gerichteten Kanone bei Bildzeile 334, die Schrift endet etwa bei 280.
+- Neues `Label` `Rand` hinter der Schrift: dieselbe Schrift mit einer 48 Pixel dicken, fast weissen Kontur. Das ist der Rand des Stickers. Die Schrift davor hat jetzt eine duenne dunkle Kontur (10).
+- `shader/regenbogen.gdshader` neu: wie ein Holo-Sticker (Vorbild: der WARNING-Sticker im Video von lahija_dl_sapo, Alexandria, Thema Styleform). Die vier Farben der Einstellungsfliege werden zu Silberweiss aufgehellt (`silber` 0,45) und laufen schraeg (`stelle.x + stelle.y * 0.8`) ueber die Buchstaben; ein zweiter, feinerer Verlauf in die andere Richtung macht das Schillern unruhiger. Dazu ein heller Glanzstreifen, der schraeg darueber wandert (`glanz`: 1 in der Mitte des Streifens, nach aussen weich 0).
+- `skripte/titel.gd`: blendet `Rand` mit aus.
+
+**Filter.** `shader/gruenfilter.gdshader`: Staerke 0,15 statt 0,3 (sehr leicht gruen), bis Philipp zwischen gruen, warm und kuehl waehlt.
+
+Angeschaut: Verify PASS. Probe: Totale mit Titel zu zwei Zeitpunkten (Farben und Glanz wandern), mit vier Filtern (ohne, gruen 0,15, warm 0,3, kuehl 0,3); Kanonenspitze gemessen.

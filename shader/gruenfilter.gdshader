@@ -7,7 +7,7 @@ uniform sampler2D bildschirm : hint_screen_texture, filter_linear_mipmap;
 // Die Farbe der Folie. Mit ihr wird jede Farbe malgenommen: Rot und Blau werden etwas schwaecher, Gruen bleibt.
 uniform vec4 folie : source_color = vec4(0.8, 1.0, 0.75, 1.0);
 // Wie stark die Folie wirkt: 0 heisst gar nicht, 1 heisst voll.
-uniform float staerke = 0.3;
+uniform float staerke = 0.15;
 
 void fragment() {
 	vec3 bild = texture(bildschirm, SCREEN_UV).rgb;

@@ -929,18 +929,33 @@ bereiche = [NodePath("../Wolken")]
 script = ExtResource("titel_skript")
 figur = NodePath("../Kanone/Figur")
 
-[node name="Schrift" type="Label" parent="Titel"]
-material = SubResource("ShaderMaterial_regenbogen")
-offset_left = 160.0
-offset_top = 80.0
-offset_right = 1360.0
-offset_bottom = 280.0
+[node name="Rand" type="Label" parent="Titel"]
+offset_left = 20.0
+offset_top = 95.0
+offset_right = 1420.0
+offset_bottom = 325.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 18
+theme_override_colors/font_outline_color = Color(0.97, 0.95, 0.9, 1)
+theme_override_constants/outline_size = 48
 theme_override_fonts/font = SubResource("FontVariation_fett")
-theme_override_font_sizes/font_size = 130
+theme_override_font_sizes/font_size = 195
+text = "Flies are aliens"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Schrift" type="Label" parent="Titel"]
+material = SubResource("ShaderMaterial_regenbogen")
+offset_left = 20.0
+offset_top = 95.0
+offset_right = 1420.0
+offset_bottom = 325.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.1, 0.16, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = SubResource("FontVariation_fett")
+theme_override_font_sizes/font_size = 195
 text = "Flies are aliens"
 horizontal_alignment = 1
 vertical_alignment = 1

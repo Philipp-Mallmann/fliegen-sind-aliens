@@ -1,41 +1,55 @@
-// Faerbt eine Schrift in den Farben der Einstellungsfliege, die langsam durch die Buchstaben wandern.
-// Nur die helle Fuellung der Schrift wird gefaerbt; die schwarze Kontur bleibt schwarz.
+// Schrift wie ein Holo-Sticker: silbrig-helle Pastellfarben laufen schraeg ueber die Buchstaben, und ein Glanzstreifen
+// wandert darueber. Die Farben kommen aus der Einstellungsfliege (Violett, Lavendel, Gruen, Mintgruen), aufgehellt.
+// Vorbild: der WARNING-Sticker im Video von lahija_dl_sapo (Alexandria, Thema Styleform).
+// Nur die helle Fuellung der Schrift wird gefaerbt; die dunkle Kontur bleibt.
 shader_type canvas_item;
 
-// Die vier Farben, aus der Einstellungsfliege genommen: Violett, Lavendel, Gruen, Mintgruen.
 uniform vec4 farbe_1 : source_color = vec4(0.42, 0.29, 0.58, 1.0);
 uniform vec4 farbe_2 : source_color = vec4(0.62, 0.6, 0.86, 1.0);
 uniform vec4 farbe_3 : source_color = vec4(0.47, 0.66, 0.45, 1.0);
 uniform vec4 farbe_4 : source_color = vec4(0.78, 0.9, 0.78, 1.0);
-// Ueber wie viele Pixel der Schrift alle vier Farben einmal durchlaufen.
-uniform float breite = 600.0;
-// Wie schnell die Farben wandern. 0.25 heisst: einmal ganz durch in 4 Sekunden.
-uniform float tempo = 0.25;
+// Wie stark die Farben zum Silberweiss hin aufgehellt werden. 0 heisst: die Farben wie sie sind.
+uniform float silber = 0.45;
+// Ueber wie viele Pixel alle vier Farben einmal durchlaufen, und wie schnell sie wandern.
+uniform float breite = 700.0;
+uniform float tempo = 0.12;
+// Der Glanzstreifen: wie breit (Anteil), wie oft er kommt (Pixel Abstand) und wie schnell.
+uniform float glanz_breite = 0.06;
+uniform float glanz_abstand = 1400.0;
+uniform float glanz_tempo = 0.35;
 
-// Wie weit rechts dieser Bildpunkt in der Schrift liegt, in Pixeln.
-varying float x;
+// Wo dieser Bildpunkt in der Schrift liegt, in Pixeln.
+varying vec2 stelle;
 
 void vertex() {
-	x = VERTEX.x;
+	stelle = VERTEX;
 }
 
 // Eine Farbe aus den vieren, weich ineinander uebergehend. t geht von 0 bis 1 einmal rundherum.
 vec3 farbe_bei(float t) {
-	float stelle = fract(t) * 4.0;
-	float rest = smoothstep(0.0, 1.0, fract(stelle));
-	if (stelle < 1.0) {
+	float ort = fract(t) * 4.0;
+	float rest = smoothstep(0.0, 1.0, fract(ort));
+	if (ort < 1.0) {
 		return mix(farbe_1.rgb, farbe_2.rgb, rest);
-	} else if (stelle < 2.0) {
+	} else if (ort < 2.0) {
 		return mix(farbe_2.rgb, farbe_3.rgb, rest);
-	} else if (stelle < 3.0) {
+	} else if (ort < 3.0) {
 		return mix(farbe_3.rgb, farbe_4.rgb, rest);
 	}
 	return mix(farbe_4.rgb, farbe_1.rgb, rest);
 }
 
 void fragment() {
-	// COLOR ist hier schon die Farbe der Schrift: weiss in der Fuellung, schwarz in der Kontur.
+	// COLOR ist hier schon die Farbe der Schrift: weiss in der Fuellung, dunkel in der Kontur.
 	if (COLOR.r > 0.5) {
-		COLOR.rgb = farbe_bei(x / breite - TIME * tempo);
+		// Schraeg: x und y zusammen, so laufen die Farben diagonal wie auf einer Holo-Folie.
+		float schraeg = (stelle.x + stelle.y * 0.8) / breite;
+		vec3 holo = mix(farbe_bei(schraeg - TIME * tempo), vec3(1.0), silber);
+		// Ein feiner zweiter Farbverlauf in die andere Richtung macht das Schillern unruhiger, wie bei Folie.
+		holo = mix(holo, mix(farbe_bei(schraeg * 2.3 + TIME * tempo * 0.7), vec3(1.0), silber), 0.3);
+		// Der Glanz: ein heller Streifen, der schraeg ueber die Schrift wandert.
+		float lage = fract((stelle.x + stelle.y * 0.6) / glanz_abstand - TIME * glanz_tempo);
+		float glanz = 1.0 - smoothstep(0.0, glanz_breite, abs(lage - 0.5));
+		COLOR.rgb = mix(holo, vec3(1.0), glanz * 0.8);
 	}
 }

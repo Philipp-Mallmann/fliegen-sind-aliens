@@ -28,4 +28,5 @@ func ausblenden() -> void:
 	geht = true
 	var weg: Tween = create_tween()
 	weg.tween_property($Schrift, "modulate:a", 0.0, ausblenden_dauer)
+	weg.parallel().tween_property($Rand, "modulate:a", 0.0, ausblenden_dauer)
 	weg.tween_callback(queue_free)
