@@ -9553,3 +9553,35 @@ Bisher drehte `kippen` die Figur mit `rotation_degrees` um ihren Nullpunkt. Der 
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe ohne Fenster: bei 0, +20 und -20 Grad liegt der Drehpunkt immer bei (130, 1535), der Kopf wandert zur Seite. Nicht angeschaut: im Fenster.
 
 **Fragen.** 1. Warum reicht `rotation_degrees` allein nicht? 2. Was passiert, wenn `drehpunkt` (0, 0) ist? 3. Warum muss `erster_treffer` den Ort zuruecksetzen?
+
+## Wolken ohne Gitter-Muster; Fliegen beim Dank drehen weich und machen Pause (`skripte/wolken.gd`, `skripte/dank.gd`, 29.11.2026)
+
+Dein Wunsch: Die Wolken standen wieder wie in einem Viereck, Reihe fuer Reihe gleich. Sie sollen versetzt stehen, sodass man kein Muster erkennt, vor allem im Anfangsbild, wo man mehr Flaeche sieht. Trotzdem soll immer mindestens eine Wolke im Bild sein. Und bei "Thanks to" (Tim) sollen die Fliegen beim Anfangen und Aufhoeren des Drehens weich werden, dann 2 Sekunden still stehen, damit man sie erkennt, und dann wieder drehen.
+
+### `wolken.gd`
+
+Bisher wurde jede Reihe genau gleich kopiert, alle 2000 Pixel nach oben. Die vier Wolken stehen als zwei Paare fast uebereinander (x 612 und 748, x 2312 und 2380). Das gab das Gitter.
+
+Jetzt in `reihen_anlegen`:
+- `zufall` ist ein eigener Zufallsgenerator (`RandomNumberGenerator`) mit festem Startwert `zufall_start` (3). Gleicher Startwert heisst: In jedem Spiel kommen dieselben Zufallszahlen, also dieselbe Verteilung. Nur dafuer gilt die Pruefung unten.
+- `plaetze` merkt sich die Orte der vier Vorlagen, bevor etwas verschoben wird.
+- Jede Reihe rutscht um `verschiebung` zur Seite, zufaellig zwischen -900 und 900 (`reihen_schub`).
+- Jede Wolke darin rutscht zusaetzlich zufaellig bis 250 zur Seite und 180 nach oben oder unten (`streuung`).
+- `fposmod(ort.x, repeat_size.x)` holt x zurueck ins Muster (0 bis 3400). Zur Seite wiederholt Godot es ja ohnehin.
+- Auch Reihe 0 (die vier Vorlagen selbst) wird so verschoben. Fuer alle anderen Reihen entsteht eine Kopie (`duplicate`).
+- `oberste_wolke` ist jetzt -29680 statt -29780: Die gruene Wolke ist inzwischen 575 hoch, ihre obere Haelfte knapp 300.
+
+**Wie die Werte gefunden wurden.** Probe ohne Fenster: Fuer jede Lage der Kamera im Flug (alle 80 Pixel zur Seite und nach oben, vom Boden bis 93 Flugkraft) die groesste Wolkenflaeche im Bild, gemessen am Rechteck jeder Wolke. Ganz oben (ab etwa 96) hoeren die Wolken absichtlich auf, darum zaehlt das nicht. Die alte Anordnung zeigte ueberall mindestens 115230 Quadratpixel (etwa 340 x 340). Ganz freie Verteilungen hatten Stellen ohne jede Wolke. Mit Reihen bis 900 und Wolken bis 250 / 180 versetzt wurden 60 Startwerte durchgerechnet. Startwert 3 war der beste. Im echten Spiel nachgemessen: ueberall mindestens 43594 Quadratpixel, also ein Wolkenstueck von etwa 209 x 209 Pixeln. Weniger als vorher, aber nie leer. Ein Plan der Wolken im Anfangsbild, vorher und nachher, zeigt kein Gitter mehr, waagrechte Reihen sind noch leicht zu ahnen.
+
+### `dank.gd`
+
+Bisher drehte sich die Figur in `_process` mit festem Tempo, ohne Pause. `_process` ist weg. In `figur_setzen` bekommt eine drehende Figur eine Endlos-Schleife (`set_loops()`), die ihr selbst gehoert (`figur.create_tween()`, wird die Figur geloescht, endet sie mit):
+1. `platz.set_rotation.bind(0.0)`: Drehung auf 0. Die Runde davor endete bei 8 Umdrehungen, das sieht genauso aus wie 0, also springt nichts.
+2. `tween_property(platz, "rotation", seite * dreh_umdrehungen * TAU, dreh_dauer)` mit `TRANS_SINE` und `EASE_IN_OUT`: 8 Umdrehungen (TAU ist eine) in 3,2 Sekunden, erst langsam, in der Mitte am schnellsten, am Ende langsam. Am Ende steht sie gerade. Rechts (`seite` -1) andersherum, wie Spiegelbilder.
+3. `tween_interval(dreh_pause)`: 2 Sekunden still.
+
+`dreh_tempo` ist durch `dreh_umdrehungen` (8), `dreh_dauer` (3,2) und `dreh_pause` (2) ersetzt. In der Mitte ist sie so schnell wie vorher (gemessen bis 24 pro Sekunde im Bogenmass, vorher fest 25,12).
+
+Angeschaut: Schnellcheck PASS (`wolken.gd`, `dank.gd`), Verify PASS. Ohne Fenster gemessen: Drehtempo von Tims Fliege alle 0,4 Sekunden: 4,8 / 13,9 / 20,5 / 24,2 / 24,0 / 20,6 / 13,4 / 4,4 / dann 0 fuer 2 Sekunden. Wolken: die Zahlen oben. Nicht angeschaut: im Fenster.
+
+**Fragen.** 1. Warum hat der Zufall einen festen Startwert? 2. Warum muss die Drehung genau eine ganze Zahl von Umdrehungen lang sein? 3. Was passiert mit der Schleife, wenn man zum naechsten Namen blaettert?

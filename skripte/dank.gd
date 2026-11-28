@@ -21,8 +21,12 @@ extends Control
 # Wie weit und wie schnell eine schwebende Figur auf und ab geht (Pixel, Sekunden fuer einmal hoch und runter).
 @export var schwebe_weite: float = 6.0
 @export var schwebe_dauer: float = 1.2
-# Wie schnell sich eine drehende Figur dreht, im Bogenmass pro Sekunde. 25.12 wie die normale Fliege (4 Umdrehungen pro Sekunde).
-@export var dreh_tempo: float = 25.12
+# Eine drehende Figur laeuft weich an, dreht sich dreh_umdrehungen Mal, laeuft weich aus, bis sie wieder gerade steht,
+# und steht dann dreh_pause Sekunden still, damit man sie erkennt (Philipp, 29.11.). Dann von vorn.
+# 8 Umdrehungen in 3,2 Sekunden: In der Mitte ist sie so schnell wie die normale Fliege im Spiel (etwa 4 Umdrehungen pro Sekunde).
+@export var dreh_umdrehungen: int = 8
+@export var dreh_dauer: float = 3.2
+@export var dreh_pause: float = 2.0
 # Wie lang die laengste Seite einer drehenden Figur ist, in Pixeln. So passt sie gedreht noch aufs Brett.
 @export var dreh_groesse: float = 110.0
 # Gibt den Figuren den weissen Papierrand (skripte/papierrand.gd).
@@ -34,16 +38,6 @@ var nummer: int = 0
 
 func _ready() -> void:
 	zeigen()
-
-
-# Dreht die beiden Plaetze, wenn die Figur sich drehen soll. Gedreht wird der Platz, nicht die Figur:
-# Die Mitte der Figur liegt genau auf dem Platz (figur_setzen), so dreht sie sich um ihre eigene Mitte.
-# Die rechte Figur ist gespiegelt, darum dreht sich ihr Platz andersherum: So drehen beide wie Spiegelbilder.
-func _process(delta: float) -> void:
-	if not is_visible_in_tree() or not drehen[nummer]:
-		return
-	$Links.rotation += dreh_tempo * delta
-	$Rechts.rotation -= dreh_tempo * delta
 
 
 func _input(ereignis: InputEvent) -> void:
@@ -109,6 +103,16 @@ func figur_setzen(platz: Node2D, was: Resource, kante: float, hoehe: float, seit
 	platz.add_child(figur)
 	platz.position = Vector2(kante - seite * flaeche.size.x * faktor / 2.0, hoehe)
 	papierrand.einrahmen(figur)
+	if drehen[nummer]:
+		# Gedreht wird der Platz, nicht die Figur: Die Mitte der Figur liegt genau auf dem Platz, so dreht sie sich um ihre
+		# eigene Mitte. Rechts (seite -1) dreht er sich andersherum: So drehen beide wie Spiegelbilder.
+		# TRANS_SINE mit EASE_IN_OUT: erst langsam, in der Mitte am schnellsten, am Ende wieder langsam.
+		# Ziel ist eine ganze Zahl von Umdrehungen (TAU ist eine), also steht sie am Ende wieder gerade.
+		# Zu Beginn jeder Runde wird auf 0 zurueckgesetzt; das sieht man nicht, 8 Umdrehungen sehen aus wie 0.
+		var runde: Tween = figur.create_tween().set_loops()
+		runde.tween_callback(platz.set_rotation.bind(0.0))
+		runde.tween_property(platz, "rotation", seite * dreh_umdrehungen * TAU, dreh_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		runde.tween_interval(dreh_pause)
 	if schweben[nummer]:
 		# as_relative: von da aus, wo sie gerade ist, ein Stueck hoch und wieder zurueck.
 		var hoch_runter: Tween = figur.create_tween().set_loops()
