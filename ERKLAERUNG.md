@@ -8685,3 +8685,131 @@ func wolken_einblenden(deckkraft: float) -> void:
 **So wurde es angeschaut.** Schnellcheck PASS fuer `erzeuger.gd` und `spiel.gd`, Verify PASS. Probe im Fenster, Bilder der Startszene nach 1 und 3 Sekunden: 22 Fliegen (vorher 5 bis 10), auch links und rechts neben der Figur bis knapp ueber dem Gras; nach 3 Sekunden noch alle 22. Unter der Linie keine Wolke, oben alle wie vorher. Nach dem Losgehen sind die unteren Wolken nach 0,3 Sekunden halb durchsichtig da, nach 1,8 Sekunden ganz. Die Linie haengt am Bildschirm, nicht an der Welt: Ein Fenster mit anderem Seitenverhaeltnis verschiebt sie etwas. Ob Anzahl und Verteilung passen, entscheidest du am Spiel.
 
 **Fragen.** 1. Warum kann man nicht einfach die untere Wolke unsichtbar machen? 2. Was liefert `smoothstep` ueber, auf und unter der Linie? 3. Warum werden die Fliegen am Seitenrand nicht mehr sofort geloescht?
+
+### Nachtrag: Schuss-Taste, Joystick, Hinweis zum Fahren, Dank (`joystick.gd`, `spiel.gd`, `spiel.tscn`, 28.11.2026)
+
+Deine Wuensche: Die Schuss-Taste nur am Handy, in der Schrift des Einstellungsmenues, weiss mit schwarzem Rand, ohne den grauen Kasten. Der Joystick weiter zur Mitte (auf ein Viertel der Breite) und im Stil der Schrift: schwarzer Knopf mit Kanten, zwei graue Ringe, nicht perfekt rund, mal dicker, mal duenner. Eine Erklaerung, wie man faehrt. Louisa raus aus dem Dank.
+
+**Schuss-Taste (`spiel.tscn`, `spiel.gd`)**
+
+Die Taste (`TasteSchuss`) hatte schon `visibility_mode = 1`: Godot malt ihr Bild nur am Touchscreen. Das Wort "Schuss" ist aber ein eigenes Label darin, und das wurde immer gemalt. Darum jetzt in `_ready`:
+
+```gdscript
+	$Bedienung/TasteSchuss.visible = DisplayServer.is_touchscreen_available()
+```
+`is_touchscreen_available()` ist true, wenn das Geraet einen Touchscreen hat. Genauso macht es der Joystick schon. Ist die Taste unsichtbar, ist auch das Wort darin unsichtbar.
+
+Das Bild der Taste ist jetzt `GradientTexture2D_unsichtbar`: 200 mal 200 Pixel, ganz durchsichtig (vierte Zahl 0). Man sieht also nichts, aber die Taste braucht das Bild, um zu wissen, wie gross die Flaeche zum Antippen ist. Das Label `Wort` hat die Schrift `FreckleFace-Regular.ttf` (die vom Holzschild im Einstellungsmenue), weiss (`font_color`), schwarzer Rand 14 dick (`outline_size`), Groesse 64.
+
+**Joystick (`skripte/joystick.gd`, neu geschrieben)**
+
+Vorher waren Ring und Knopf zwei graue Quadrate (`Grund` und `Knopf`, beide geloescht). Jetzt malt der Joystick sich selbst. Er steht bei x 360 statt 170, also auf einem Viertel der Bildbreite 1440.
+
+```gdscript
+@export var ring_innen: float = 95.0
+@export var ring_aussen: float = 140.0
+@export var ring_dicke: float = 14.0
+@export var ring_farbe: Color = Color(0.3, 0.3, 0.3, 0.7)
+@export var knopf_groesse: float = 50.0
+@export var knopf_farbe: Color = Color(0.05, 0.05, 0.05, 0.9)
+@export var ecken: int = 26
+@export var zacken: float = 0.06
+```
+Alles im Inspector einstellbar. Ein Rand besteht aus 26 Ecken, darum sieht man Kanten wie bei der Schrift. `zacken`: wie weit jede Ecke vom genauen Kreis abweicht, 0,06 heisst bis 6 Prozent.
+
+```gdscript
+var knopf: Vector2 = Vector2.ZERO
+var wackler: Array[float] = []
+var dicken: Array[float] = []
+```
+`knopf` ersetzt die alte Stelle des Knopf-Bilds. `wackler`: fuer jede Ecke eine Zufallszahl von -1 bis 1 (wie weit innen oder aussen). `dicken`: fuer jede Ecke, wie dick der Ring dort ist (0,4- bis 1,6-mal `ring_dicke`).
+
+```gdscript
+	var wuerfel: RandomNumberGenerator = RandomNumberGenerator.new()
+	wuerfel.seed = 7
+	for i in ecken:
+		wackler.append(wuerfel.randf_range(-1.0, 1.0))
+		dicken.append(wuerfel.randf_range(0.4, 1.6))
+```
+In `_ready`, einmal. Ein eigener Wuerfel mit fester Startzahl (`seed`) wuerfelt jedes Mal dieselben Zahlen: Der Joystick sieht bei jedem Start gleich aus und flackert nicht.
+
+`auslenken` und das Loslassen setzen jetzt `knopf` statt `$Knopf.position` und rufen `queue_redraw()`: Godot malt den Joystick im naechsten Bild neu und ruft dafuer `_draw` auf.
+
+```gdscript
+func _draw() -> void:
+	ring_malen(ring_aussen, 0)
+	ring_malen(ring_innen, 9)
+	var punkte: PackedVector2Array = []
+	for i in ecken:
+		var winkel: float = TAU * i / ecken
+		var weite: float = knopf_groesse * (1.0 + zacken * 1.5 * wackler[(i + 4) % ecken])
+		punkte.append(knopf + Vector2.from_angle(winkel) * weite)
+	draw_colored_polygon(punkte, knopf_farbe)
+```
+Erst die zwei Ringe, dann der Knopf darueber. `TAU` ist eine ganze Umdrehung (2 mal Pi). `TAU * i / ecken` verteilt die Ecken gleichmaessig rundherum. `Vector2.from_angle(winkel)` zeigt in diese Richtung, mal `weite` ergibt die Ecke. Die Weite wackelt mit der Zufallszahl dieser Ecke. `% ecken` ist der Rest beim Teilen: Nach der letzten Ecke geht es wieder bei 0 los. Das `+ 4` nimmt andere Zufallszahlen als die Ringe. `draw_colored_polygon` fuellt die Flaeche zwischen allen Ecken mit einer Farbe.
+
+```gdscript
+func ring_malen(weite: float, versatz: int) -> void:
+	for i in ecken:
+		var j: int = (i + 1) % ecken
+		var a: Vector2 = ecke(weite, i, versatz)
+		var b: Vector2 = ecke(weite, j, versatz)
+		var dicke_a: float = ring_dicke * dicken[(i + versatz) % ecken] / 2.0
+		var dicke_b: float = ring_dicke * dicken[(j + versatz) % ecken] / 2.0
+		var viereck: PackedVector2Array = [
+			a * (1.0 + dicke_a / weite), b * (1.0 + dicke_b / weite),
+			b * (1.0 - dicke_b / weite), a * (1.0 - dicke_a / weite),
+		]
+		draw_colored_polygon(viereck, ring_farbe)
+```
+Ein Ring mit Loch laesst sich nicht als eine Flaeche fuellen. Darum besteht er aus 26 Vierecken, je eins von Ecke `a` zur naechsten Ecke `b`. Jedes Viereck reicht an jeder Ecke um die halbe Dicke nach aussen (`1.0 + ...`) und nach innen (`1.0 - ...`). Weil jede Ecke eine eigene Dicke hat, ist der Ring mal dicker, mal duenner. `versatz` (0 und 9) gibt den beiden Ringen verschiedene Zufallszahlen.
+
+```gdscript
+func ecke(weite: float, i: int, versatz: int) -> Vector2:
+	var winkel: float = TAU * i / ecken
+	return Vector2.from_angle(winkel) * weite * (1.0 + zacken * wackler[(i + versatz) % ecken])
+```
+Wie beim Knopf: Ecke Nummer `i` auf dem Kreis, ein bisschen nach innen oder aussen gerueckt.
+
+**Hinweis zum Fahren (`spiel.tscn`, `spiel.gd`)**
+
+Neues Label `Bedienung/Hinweis`, oben in der Mitte, gleiche Schrift und Farben wie "Schuss", am Anfang unsichtbar.
+
+```gdscript
+@export var hinweis_weg: float = 300.0
+@export_multiline var hinweis_maus: String = "Maus zur Seite, A/D oder Pfeiltasten: fahren"
+@export_multiline var hinweis_handy: String = "Joystick zur Seite: fahren"
+var hinweis_start_x: float = 0.0
+```
+Die beiden Texte stehen im Inspector, dort kannst du sie aendern. `hinweis_weg`: so weit muss man fahren, dann geht der Hinweis weg. `hinweis_start_x`: wo die Kanone stand, als der Hinweis kam.
+
+```gdscript
+func hinweis_zeigen() -> void:
+	var hinweis: Label = $Bedienung/Hinweis
+	if DisplayServer.is_touchscreen_available():
+		hinweis.text = hinweis_handy
+	else:
+		hinweis.text = hinweis_maus
+	hinweis.visible = true
+	hinweis_start_x = $Kanone.position.x
+```
+Wird in `spielen` gerufen, also wenn die Kanone nach dem ersten Fang steht und man fahren kann. Am Handy kommt der Joystick-Text, sonst der fuer Maus und Tasten.
+
+```gdscript
+func hinweis_pruefen() -> void:
+	var hinweis: Label = $Bedienung/Hinweis
+	if not hinweis.visible or hinweis.modulate.a < 1.0:
+		return
+	if absf($Kanone.position.x - hinweis_start_x) < hinweis_weg:
+		return
+	var weg: Tween = create_tween()
+	weg.tween_property(hinweis, "modulate:a", 0.0, 0.5)
+	weg.tween_callback(hinweis.hide)
+```
+Jedes Bild aus `_process` gerufen. Nichts zu tun, wenn der Hinweis nicht da ist oder schon ausblendet (`modulate.a` unter 1). Ist die Kanone 300 Pixel gefahren (egal wohin, darum `absf`), blendet der Hinweis in einer halben Sekunde aus und wird danach versteckt (`hide`). Nach dem Neustart kommt er wieder.
+
+**Dank:** In `spiel.tscn` beim Schild `Dank` steht "Louisa" nicht mehr.
+
+**So wurde es angeschaut.** Schnellcheck PASS fuer `joystick.gd` und `spiel.gd`, Verify PASS. Probe im Fenster: Am PC sind Joystick und Schuss-Taste unsichtbar. Nach dem Losgehen steht der Hinweis oben; nach 350 Pixeln Fahrt ist er weg. Fuer das Bild wurden Joystick und Taste von Hand eingeschaltet und der Knopf ausgelenkt: zwei graue, unregelmaessige Ringe, schwarzer Knopf mit Kanten, "Schuss" weiss mit schwarzem Rand ohne Kasten. Am echten Handy nicht geprueft. Die Handy-Probe (`tools/mobile_probe.json`) zieht den Joystick jetzt ab x 360.
+
+**Fragen.** 1. Warum braucht die unsichtbare Schuss-Taste trotzdem ein Bild? 2. Warum wuerfelt der Joystick mit fester Startzahl? 3. Warum besteht ein Ring aus vielen Vierecken und nicht aus einer Flaeche?

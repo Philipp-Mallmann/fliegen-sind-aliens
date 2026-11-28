@@ -40,6 +40,7 @@
 [ext_resource type="Texture2D" uid="uid://dbxjf3aca1gf6" path="res://assets/einstellungen/wand.png" id="43_wand"]
 [ext_resource type="Texture2D" uid="uid://b20h7pjcu3kf8" path="res://assets/kanone/kanone-hinten.png" id="44_hinten"]
 [ext_resource type="PackedScene" path="res://szenen/schild.tscn" id="44_schild"]
+[ext_resource type="FontFile" path="res://assets/schrift/FreckleFace-Regular.ttf" id="schrift_freckle"]
 [ext_resource type="Texture2D" uid="uid://xjc3c4vfsqpk" path="res://assets/kanone/kanone-tonne.png" id="45_tonne"]
 [ext_resource type="Texture2D" uid="uid://dynmlffdcvspd" path="res://assets/forscher/aufstehen/aufprall.png" id="a1"]
 [ext_resource type="Texture2D" uid="uid://bbujjob3730uw" path="res://assets/forscher/aufstehen/kniend.png" id="a2"]
@@ -277,6 +278,14 @@ colors = PackedColorArray(1, 1, 1, 0.35, 1, 1, 1, 0.35)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_taste"]
 gradient = SubResource("Gradient_taste")
+width = 200
+height = 200
+
+[sub_resource type="Gradient" id="Gradient_unsichtbar"]
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_unsichtbar"]
+gradient = SubResource("Gradient_unsichtbar")
 width = 200
 height = 200
 
@@ -744,31 +753,39 @@ mouse_filter = 2
 [node name="Bedienung" type="CanvasLayer" parent="." unique_id=1432991439]
 
 [node name="Joystick" type="Node2D" parent="Bedienung" unique_id=1901375340]
-position = Vector2(170, 910)
+position = Vector2(360, 910)
 script = ExtResource("26_joystick")
-
-[node name="Grund" type="Sprite2D" parent="Bedienung/Joystick" unique_id=18113476]
-scale = Vector2(1.2, 1.2)
-texture = SubResource("GradientTexture2D_taste")
-
-[node name="Knopf" type="Sprite2D" parent="Bedienung/Joystick" unique_id=485726576]
-scale = Vector2(0.5, 0.5)
-texture = SubResource("GradientTexture2D_taste")
 
 [node name="TasteSchuss" type="TouchScreenButton" parent="Bedienung" unique_id=546598092]
 position = Vector2(1230, 880)
 scale = Vector2(0.85, 0.85)
-texture_normal = SubResource("GradientTexture2D_taste")
+texture_normal = SubResource("GradientTexture2D_unsichtbar")
 action = "schiessen"
 visibility_mode = 1
 
 [node name="Wort" type="Label" parent="Bedienung/TasteSchuss" unique_id=1487322037]
 offset_right = 200.0
 offset_bottom = 200.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 48
+theme_override_constants/outline_size = 14
+theme_override_fonts/font = ExtResource("schrift_freckle")
+theme_override_font_sizes/font_size = 64
 text = "Schuss"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hinweis" type="Label" parent="Bedienung"]
+visible = false
+offset_top = 230.0
+offset_right = 1440.0
+offset_bottom = 330.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_fonts/font = ExtResource("schrift_freckle")
+theme_override_font_sizes/font_size = 56
+text = "Maus zur Seite, A/D oder Pfeiltasten: fahren"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -918,7 +935,7 @@ offset_top = 760.0
 offset_right = 1390.0
 offset_bottom = 1075.0
 schrift = "Thanks to
-Steffen, Amke, Louisa, Loki, Mattis, Ivan, Sophie, Lysann, Mischa, Alina"
+Steffen, Amke, Loki, Mattis, Ivan, Sophie, Lysann, Mischa, Alina"
 groesse = 51
 
 [node name="Titel" parent="Einstellungen" unique_id=1292271785 instance=ExtResource("44_schild")]
