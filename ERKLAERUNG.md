@@ -9109,3 +9109,28 @@ Angeschaut: Schnellcheck PASS (`einstellungen.gd`, `spiel.gd`), Verify PASS. Pro
 `ziel` ist der Winkel des Pendels mit der weichen Grenze (`grenze * tanh(winkel / grenze)`). `feder * feder * (ziel - anzeige)` zieht zum Ziel, `2.0 * feder * anzeige_tempo` bremst. Genau mit dieser Bremse ("kritisch gedaempft") kommt sie so schnell wie moeglich an, ohne ueberzuschiessen. Weil sich `anzeige_tempo` nur allmaehlich aendert, faengt jede Bewegung langsam an und hoert langsam auf, auch wenn die Kanone jetzt ruckartig losfaehrt. `weich_zeit` (0,3 s) stellt ein, wie weich.
 
 Angeschaut: Schnellcheck PASS (`haengen.gd`, `kanone.gd`), Verify PASS. Probe mit sofortigem Anfahren und Anhalten (360 Pixel pro Sekunde): Die Drehung steigt allmaehlich, rundet vor der Grenze ab (2,5 / 2,7 / 2,7 / 2,7 / 2,6) und schwingt ohne harten Halt zurueck; hoechstens 2,9 Grad.
+
+### Nachtrag: Die Stechfliege schwingt beim Sitzen mit dem Arm (28.11.2026)
+
+**`skripte/stechfliege.gd`.** Neu `var vorher_an: Node`: der Knoten, an dem die Fliege vor dem Sitzen hing (die Kanone).
+
+Am Ende von `stechen()`:
+
+```gdscript
+	if arm != null:
+		vorher_an = get_parent()
+		reparent(arm)
+```
+`reparent` haengt die Fliege an einen anderen Knoten und behaelt dabei ihre Lage, Drehung und Groesse auf dem Bildschirm, sie springt also nicht. Ab jetzt ist sie ein Kind des Arms und schwingt mit ihm, wie der Blutfleck.
+
+```gdscript
+func vom_arm() -> void:
+	if vorher_an != null:
+		reparent(vorher_an)
+		sitz_ort = position
+```
+Nach der Sitzzeit (`ablauf.tween_callback(vom_arm)`, direkt nach `tween_interval(sitzzeit)`) kommt sie zurueck an die Kanone. `sitz_ort` wird auf die Stelle gesetzt, an der sie jetzt ist: Der Arm hat sich ja bewegt, und der Abflug-Bogen (`abflug_vorbereiten`) startet dort. Danach dreht sie sich wieder gerade und fliegt weg wie vorher.
+
+**So wurde es angeschaut.** Schnellcheck PASS, Verify PASS. Probe: Stechfliege losgeschickt, waehrend sie sass, pendelte der Arm von 0,5 bis 1,6 Grad: Der Stachel wanderte in der Welt mit (622 auf 617), auf der Hand blieb er an derselben Stelle (54, 121). Sichtbare Groesse blieb 1. Danach hing sie wieder an der Kanone, flog weg und wurde geloescht. Nicht angeschaut: in Bewegung, und ob sie beim Zurueckhaengen sichtbar ruckt.
+
+**Frage.** Warum muss `sitz_ort` in `vom_arm` neu gesetzt werden?

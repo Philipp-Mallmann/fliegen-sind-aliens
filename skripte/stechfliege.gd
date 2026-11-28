@@ -25,6 +25,8 @@ extends Node2D
 var ziel: Vector2 = Vector2.ZERO
 # Der Arm (Kanone/Haenger/Inhalt). Der Blutfleck wird an ihn gehaengt und pendelt mit ihm. Setzt der Stecher.
 var arm: Node2D = null
+# Der Knoten, an dem die Fliege vor dem Sitzen hing (die Kanone). Dorthin kommt sie zum Wegfliegen zurueck.
+var vorher_an: Node = null
 # Wo ihre Mitte beim Sitzen ist: so weit neben dem ziel, dass die Spitze des Stachels (Knoten Stachel) genau auf ziel liegt.
 var sitz_ort: Vector2 = Vector2.ZERO
 # Wo der Bogen gerade anfaengt und wo er aufhoert.
@@ -48,6 +50,7 @@ func _ready() -> void:
 	ablauf.tween_property(self, "rotation", sitz_drehung, 0.15)
 	ablauf.tween_callback(stechen)
 	ablauf.tween_interval(sitzzeit)
+	ablauf.tween_callback(vom_arm)
 	ablauf.tween_property(self, "rotation", 0.0, 0.15)
 	ablauf.tween_callback(abflug_vorbereiten)
 	ablauf.tween_method(bogen_fliegen, 0.0, 1.0, flugzeit)
@@ -83,6 +86,18 @@ func stechen() -> void:
 	var verblassen: Tween = stich.create_tween()
 	verblassen.tween_property(stich, "modulate:a", 0.0, stich_dauer)
 	verblassen.tween_callback(stich.queue_free)
+	# Solange sie sitzt, haengt auch die Fliege selbst am Arm und schwingt mit ihm.
+	# reparent behaelt ihre Lage, Drehung und Groesse auf dem Bildschirm, sie springt also nicht.
+	if arm != null:
+		vorher_an = get_parent()
+		reparent(arm)
+
+
+# Zum Wegfliegen kommt sie wieder an die Kanone, von da, wo sie gerade sitzt (der Arm hat sich ja bewegt).
+func vom_arm() -> void:
+	if vorher_an != null:
+		reparent(vorher_an)
+		sitz_ort = position
 
 
 func abflug_vorbereiten() -> void:
