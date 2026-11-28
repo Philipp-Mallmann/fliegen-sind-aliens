@@ -10,6 +10,8 @@ extends Node2D
 @export var erster_winkel: float = 5.0
 # Wie viel staerker die Feder ueber der Grenze zurueckzieht als das Pendel selbst.
 @export var wand: float = 6.0
+# Wie weich die gezeigte Drehung dem Pendel folgt, in Sekunden. Groesser heisst: weicher, aber traeger.
+@export var weich_zeit: float = 0.3
 # Wie lange eine ganze Schwingung (hin und zurueck) dauert, in Sekunden.
 @export var schwingdauer: float = 1.6
 # Wie schnell das Schwingen abklingt. 0 heisst: nie.
@@ -30,6 +32,9 @@ var pendelt: bool = false
 var grenze: float = 0.0
 # In welche Richtung der Drehpunkt zuletzt gefahren ist: 1 rechts, -1 links, 0 noch gar nicht.
 var fahrtrichtung: float = 0.0
+# Die Drehung, die man sieht, und wie schnell sie sich gerade aendert. Sie folgt dem Pendel weich (siehe _process).
+var anzeige: float = 0.0
+var anzeige_tempo: float = 0.0
 # Auf welche Seite der erste Schwung in die neue Richtung geht: 1 oder -1, 0 heisst noch nicht entschieden.
 var erste_seite: float = 0.0
 
@@ -75,7 +80,14 @@ func _process(delta: float) -> void:
 			erste_seite = 0.0
 	# Weiche Grenze beim Zeigen: tanh waechst bei kleinen Werten fast gleich mit und wird zur Grenze hin immer
 	# langsamer. So bremst der Schwung vor der Grenze ab, wie ein echtes Pendel.
-	rotation = grenze * tanh(winkel / grenze)
+	var ziel: float = grenze * tanh(winkel / grenze)
+	# Die gezeigte Drehung haengt an einer gedaempften Feder an diesem Ziel ("kritisch gedaempft": sie schwingt nicht
+	# ueber, sondern kommt so schnell wie moeglich ohne Ueberschiessen an). So faengt jede Bewegung langsam an und hoert
+	# langsam auf, auch wenn die Kanone ruckartig losfaehrt (Ease-In und Ease-Out).
+	var feder: float = TAU / weich_zeit
+	anzeige_tempo += (feder * feder * (ziel - anzeige) - 2.0 * feder * anzeige_tempo) * delta
+	anzeige += anzeige_tempo * delta
+	rotation = anzeige
 	# Der erste Schwung ist vorbei, wenn der Koerper auf die andere Seite zurueckschwingt. Dann gilt wieder die normale Grenze.
 	if grenze > deg_to_rad(groesster_winkel):
 		if erste_seite == 0.0 and absf(winkel) > deg_to_rad(1.0):

@@ -2,8 +2,6 @@ extends Node2D
 
 # Hoechstes Tempo der Kanone, in Pixeln pro Sekunde.
 @export var tempo: float = 360.0
-# Wie schnell die Kanone anfaehrt und abbremst, in Pixeln pro Sekunde pro Sekunde.
-@export var beschleunigung: float = 720.0
 # Welcher Teil des Tempos waehrend Uebergabe und Steigen bleibt. 0 heisst: Man lenkt dann gar nicht, 0.5 hiesse halb so schnell.
 @export var steig_anteil: float = 0.0
 # Die Szene der Nadel. Bei jedem Schuss entsteht daraus eine neue Nadel.
@@ -58,7 +56,8 @@ func fahren(delta: float) -> void:
 	if steigt or $Uebergabe.laeuft:
 		hoechstes = tempo * steig_anteil
 	var ziel_tempo: float = richtung * hoechstes
-	aktuelles_tempo = move_toward(aktuelles_tempo, ziel_tempo, beschleunigung * delta)
+	# Sofort volles Tempo, ohne Anfahren und Abbremsen (Philipp 28.11.: "richtig snappy ... instant").
+	aktuelles_tempo = ziel_tempo
 	position.x += aktuelles_tempo * delta
 
 

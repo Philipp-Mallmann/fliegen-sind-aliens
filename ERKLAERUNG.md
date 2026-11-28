@@ -9094,3 +9094,18 @@ Vorher hing der Fleck an der Kanone. Die pendelt nicht, der Arm schon: Der Fleck
 **Erstes Steh-Bild.** `szenen/spiel.tscn`: `st_koerper1` zeigt wieder `stehen-koerper-1.png` statt `stehen-koerper-1-hoehenmesser.png`. In dem Bild haengt der Arm unten, da gehoert kein Hoehenmesser hin.
 
 Angeschaut: Schnellcheck PASS (`einstellungen.gd`, `spiel.gd`), Verify PASS. Probe in der Totale: Knopf oben rechts sichtbar, Wiesenfliege nicht; Klick auf den Knopf: Wand oben, Spiel nicht angehalten, keine Fliege an der Wand; zweiter Klick: Wand zu.
+
+### Nachtrag: Kanone ohne Anfahren, Arm schwingt weich (28.11.2026)
+
+**Kanone.** `skripte/kanone.gd`: `aktuelles_tempo = ziel_tempo` statt `move_toward(..., beschleunigung * delta)`. Die Kanone hat sofort ihr volles Tempo und steht sofort, wenn man loslaesst. `beschleunigung` ist weg.
+
+**Haengender Arm.** `skripte/haengen.gd`: Die gezeigte Drehung folgt dem Pendel jetzt ueber eine gedaempfte Feder:
+```gdscript
+	var feder: float = TAU / weich_zeit
+	anzeige_tempo += (feder * feder * (ziel - anzeige) - 2.0 * feder * anzeige_tempo) * delta
+	anzeige += anzeige_tempo * delta
+	rotation = anzeige
+```
+`ziel` ist der Winkel des Pendels mit der weichen Grenze (`grenze * tanh(winkel / grenze)`). `feder * feder * (ziel - anzeige)` zieht zum Ziel, `2.0 * feder * anzeige_tempo` bremst. Genau mit dieser Bremse ("kritisch gedaempft") kommt sie so schnell wie moeglich an, ohne ueberzuschiessen. Weil sich `anzeige_tempo` nur allmaehlich aendert, faengt jede Bewegung langsam an und hoert langsam auf, auch wenn die Kanone jetzt ruckartig losfaehrt. `weich_zeit` (0,3 s) stellt ein, wie weich.
+
+Angeschaut: Schnellcheck PASS (`haengen.gd`, `kanone.gd`), Verify PASS. Probe mit sofortigem Anfahren und Anhalten (360 Pixel pro Sekunde): Die Drehung steigt allmaehlich, rundet vor der Grenze ab (2,5 / 2,7 / 2,7 / 2,7 / 2,6) und schwingt ohne harten Halt zurueck; hoechstens 2,9 Grad.
