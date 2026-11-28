@@ -886,13 +886,14 @@ bus = &"Musik"
 stream = ExtResource("32_ende")
 bus = &"Musik"
 
-[node name="Stecher" type="Node" parent="." unique_id=1909475743 node_paths=PackedStringArray("kanone", "zonen", "zone", "stichstelle")]
+[node name="Stecher" type="Node" parent="." unique_id=1909475743 node_paths=PackedStringArray("kanone", "zonen", "zone", "stichstelle", "arm")]
 script = ExtResource("42_stecher")
 stechfliege_szene = ExtResource("41_stechfliege")
 kanone = NodePath("../Kanone")
 zonen = NodePath("../Zonen")
 zone = NodePath("../Zonen/Scheue")
 stichstelle = NodePath("../Kanone/RechteHand/Stichstelle")
+arm = NodePath("../Kanone/Haenger/Inhalt")
 
 [node name="Punktanzeige" type="CanvasLayer" parent="." unique_id=834256822 node_paths=PackedStringArray("spiel") groups=["punktanzeige"]]
 layer = 3

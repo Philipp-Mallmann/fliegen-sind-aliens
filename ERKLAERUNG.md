@@ -9060,3 +9060,26 @@ Die Schattenflaeche: oben die Unterkante, dann rechts senkrecht nach unten bis `
 **So wurde es angeschaut.** Schnellcheck PASS (`hindernis.gd`, `spiel.gd`), Verify PASS. Probe: alle fuenf Steine nebeneinander, Schatten kraeftig orange eingefaerbt: Er beginnt bei jedem Stein an der Unterkante und geht seitlich bis zur breitesten Stelle hoch, ohne Luecke. Ein Blutfleck je Stein sitzt auf der Kante. Hoehenmesser ueber die echten Signale: Flugkraft 3 = 1 Laempchen, 7 = 2, 44 = 9, 114 = 20. Nicht angeschaut: in Bewegung, und mit der echten Schattenfarbe auf jeder Pappe.
 
 **Fragen.** 1. Warum geht die Suche von unten nach oben und nicht von oben nach unten? 2. Was waere mit `flugkraft / 5` (ohne `.0`) bei Flugkraft 3? 3. Warum muss das Polygon in jedem Bild neu gesetzt werden?
+
+### Nachtrag: Der Blutfleck der Stechfliege schwingt mit dem Arm (28.11.2026)
+
+Vorher hing der Fleck an der Kanone. Die pendelt nicht, der Arm schon: Der Fleck blieb in der Luft stehen, waehrend die Hand darunter schwang.
+
+**`skripte/stecher.gd`.** Neu `@export var arm: Node2D`, in der Szene auf `Kanone/Haenger/Inhalt` gesetzt (der Knoten, der Hand, Arm und Hoehenmesser traegt und pendelt). `fliege.arm = arm` gibt ihn jeder Stechfliege mit, wie schon `ziel`.
+
+**`skripte/stechfliege.gd`.**
+
+```gdscript
+	var stelle: Vector2 = get_parent().to_global(ziel)
+	if arm != null:
+		arm.add_child(stich)
+		stich.scale = stich.scale / arm.global_scale
+	else:
+		get_parent().add_child(stich)
+	stich.global_position = stelle
+```
+`to_global` rechnet `ziel` (in der Lage der Kanone) in die Welt um. Der Fleck wird ein Kind des Arms, damit dreht und bewegt er sich mit ihm. Der Arm ist im Flug 1,9 gross: Ohne die Teilung waere der Fleck auch 1,9-mal so gross. `global_position` setzt ihn zum Schluss genau an die Stichstelle, egal an welchem Knoten er haengt. Ohne Arm (`null`) geht es wie vorher.
+
+**So wurde es angeschaut.** Schnellcheck PASS (`stecher.gd`, `stechfliege.gd`), Verify PASS. Probe: Stich ausgeloest, dann pendelte der Arm: Der Fleck wanderte in der Welt mit (642 auf 621), auf der Hand blieb er an derselben Stelle (56, 121), sichtbare Groesse 0,18 wie vorher. Nicht angeschaut: in Bewegung. Die Stechfliege selbst sitzt weiter fest und schwingt nicht mit.
+
+**Frage.** Warum wird `global_position` erst nach `add_child` gesetzt?

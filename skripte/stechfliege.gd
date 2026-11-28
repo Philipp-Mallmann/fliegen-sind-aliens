@@ -23,6 +23,8 @@ extends Node2D
 
 # Die Stelle auf dem Arm, in die sie sticht. Setzt der Stecher, bevor sie ins Spiel kommt.
 var ziel: Vector2 = Vector2.ZERO
+# Der Arm (Kanone/Haenger/Inhalt). Der Blutfleck wird an ihn gehaengt und pendelt mit ihm. Setzt der Stecher.
+var arm: Node2D = null
 # Wo ihre Mitte beim Sitzen ist: so weit neben dem ziel, dass die Spitze des Stachels (Knoten Stachel) genau auf ziel liegt.
 var sitz_ort: Vector2 = Vector2.ZERO
 # Wo der Bogen gerade anfaengt und wo er aufhoert.
@@ -68,8 +70,16 @@ func bogen_fliegen(anteil: float) -> void:
 
 func stechen() -> void:
 	var stich: Node2D = stich_szene.instantiate()
-	stich.position = ziel
-	get_parent().add_child(stich)
+	# Wo der Stich in der Welt ist (ziel ist in der Lage der Kanone angegeben).
+	var stelle: Vector2 = get_parent().to_global(ziel)
+	if arm != null:
+		# Am Arm haengt der Fleck und schwingt mit. Der Arm ist im Flug 1,9 gross, darum wird der Fleck
+		# um genau so viel kleiner gemacht: Er sieht dann so gross aus wie vorher.
+		arm.add_child(stich)
+		stich.scale = stich.scale / arm.global_scale
+	else:
+		get_parent().add_child(stich)
+	stich.global_position = stelle
 	var verblassen: Tween = stich.create_tween()
 	verblassen.tween_property(stich, "modulate:a", 0.0, stich_dauer)
 	verblassen.tween_callback(stich.queue_free)

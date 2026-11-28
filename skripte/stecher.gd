@@ -12,6 +12,8 @@ extends Node
 @export var zone: Node
 # Das Rechteck auf dem Arm, in dem sie sich hinsetzt. Im Editor verschieben und groesser oder kleiner ziehen.
 @export var stichstelle: Control
+# Die Hand mit dem Arm, die beim Fliegen pendelt (Kanone/Haenger/Inhalt). Der Blutfleck des Stichs haengt an ihr.
+@export var arm: Node2D
 # Wie viele Sekunden zwischen zwei Stechfliegen vergehen, mindestens und hoechstens.
 @export var abstand_kurz: float = 6.0
 @export var abstand_lang: float = 12.0
@@ -35,4 +37,5 @@ func _process(delta: float) -> void:
 	var punkt: Vector2 = flaeche.position + Vector2(randf() * flaeche.size.x, randf() * flaeche.size.y)
 	var fliege: Node2D = stechfliege_szene.instantiate()
 	fliege.ziel = kanone.to_local(punkt)
+	fliege.arm = arm
 	kanone.add_child(fliege)
