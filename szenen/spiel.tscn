@@ -23,7 +23,6 @@
 [ext_resource type="PackedScene" uid="uid://cy8sn2iydr7sj" path="res://szenen/fliege_boss.tscn" id="21_boss"]
 [ext_resource type="Script" uid="uid://b5bq330c7u6gb" path="res://skripte/zonen.gd" id="22_zonen"]
 [ext_resource type="Script" uid="uid://cvklwrx1wxep" path="res://skripte/zone.gd" id="23_zone"]
-[ext_resource type="Script" uid="uid://dns7ylcko1chc" path="res://skripte/test_sprung.gd" id="24_sprung"]
 [ext_resource type="Script" uid="uid://cs2vov7l7hrrv" path="res://skripte/start_totale.gd" id="25_totale"]
 [ext_resource type="Script" uid="uid://clyv3nh78f8cr" path="res://skripte/joystick.gd" id="26_joystick"]
 [ext_resource type="Script" uid="uid://dol0cvvg2wr7r" path="res://skripte/einstellungsfliege.gd" id="27_efliege"]
@@ -744,41 +743,6 @@ text = "Im All!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Zone" type="Label" parent="Bedienung" unique_id=308955573]
-offset_left = 20.0
-offset_top = 10.0
-offset_right = 700.0
-offset_bottom = 60.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 32
-text = "Zone"
-
-[node name="TestHinweis" type="Label" parent="Bedienung" unique_id=1872498304]
-offset_left = 20.0
-offset_top = 55.0
-offset_right = 700.0
-offset_bottom = 90.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 22
-text = "Test: Tasten 1 bis 4 springen in eine Zone, 0 oder R = Neustart"
-
-[node name="Neustart" type="Button" parent="Bedienung" unique_id=1743905150]
-offset_left = 1220.0
-offset_top = 10.0
-offset_right = 1420.0
-offset_bottom = 70.0
-focus_mode = 0
-theme_override_font_sizes/font_size = 32
-text = "Neustart"
-
-[node name="TasteNeustart" type="TouchScreenButton" parent="Bedienung/Neustart" unique_id=1160724643]
-scale = Vector2(1, 0.3)
-texture_normal = SubResource("GradientTexture2D_taste")
-action = "neustart"
-visibility_mode = 1
-
 [node name="Ton" type="Node" parent="." unique_id=1348607761]
 
 [node name="Steigen" type="AudioStreamPlayer" parent="Ton" unique_id=62759776]
@@ -802,10 +766,9 @@ stream = ExtResource("14_sieg")
 volume_db = -6.0
 bus = &"Effekte"
 
-[node name="Zonen" type="Node" parent="." unique_id=1899758533 node_paths=PackedStringArray("kanone", "anzeige")]
+[node name="Zonen" type="Node" parent="." unique_id=1899758533 node_paths=PackedStringArray("kanone")]
 script = ExtResource("22_zonen")
 kanone = NodePath("../Kanone")
-anzeige = NodePath("../Bedienung/Zone")
 
 [node name="Anfang" type="Node" parent="Zonen" unique_id=1689094012]
 script = ExtResource("23_zone")
@@ -828,11 +791,6 @@ ab_flugkraft = 74.1
 fliegen = Array[PackedScene]([ExtResource("20_teleport")])
 einmalig = Array[PackedScene]([ExtResource("21_boss")])
 mindestens = 3
-
-[node name="TestSprung" type="Node" parent="." unique_id=1062253324 node_paths=PackedStringArray("zonen", "knopf")]
-script = ExtResource("24_sprung")
-zonen = NodePath("../Zonen")
-knopf = NodePath("../Bedienung/Neustart")
 
 [node name="Einstellungsfliege" type="Node2D" parent="." unique_id=1855713512]
 position = Vector2(700, 1312)

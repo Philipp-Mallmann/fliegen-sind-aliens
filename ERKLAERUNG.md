@@ -8439,3 +8439,17 @@ Dein Wunsch: Die Schrift "Abgestuerzt!" beim Aufschlag faellt weg. "Triple Kill"
 Angeschaut: Schnellcheck PASS (`spiel.gd`, `punktanzeige.gd`), Verify PASS. Standbild im Spiel 0,2 Sekunden nach dem Erscheinen: "Triple Kill" rechts der Mitte, schraeg, ueber der Hand. Nicht angeschaut: der Aufschlag ohne Schrift.
 
 **Fragen.** 1. Warum dreht sich das Wort um seine Mitte und nicht um seine linke obere Ecke? 2. Was muesste man aendern, damit das Kombo-Wort links von der Mitte steht? 3. Warum bleibt "+4" gerade?
+
+### Nachtrag: Testtasten, Zonen-Anzeige und Neustart-Knopf raus (28.11.2026)
+
+Wie in der Spec fuer die Abgabe vorgemerkt:
+
+- `szenen/spiel.tscn`: Die Knoten `Bedienung/Zone` (Schild "Zone: Anfang"), `Bedienung/TestHinweis` ("Test: Tasten 1 bis 4 ..."), `Bedienung/Neustart` (Knopf oben rechts, mit seiner Touch-Taste `TasteNeustart`) und `TestSprung` sind geloescht.
+- `skripte/test_sprung.gd` ist geloescht (Tasten 1 bis 4 springen in eine Zone, 0, R und der Knopf starten neu).
+- `skripte/spiel.gd`: `springen(auf)` ist weg, nur `test_sprung.gd` hat sie benutzt.
+- `skripte/zonen.gd`: `anzeige` und `_process` sind weg (sie schrieben den Zonennamen aufs Schild). `aktuelle()` bleibt, der Erzeuger fragt damit, welche Fliegen kommen.
+- `project.godot`: Die Eingabe `neustart` (Taste R) ist geloescht.
+
+Neu gestartet wird jetzt nur noch so, wie es das Spiel vorsieht: nach dem Absturz auf den Boden (`spiel.gd`, `neustart` nach dem Aufstehen).
+
+Angeschaut: Schnellcheck PASS (`spiel.gd`, `zonen.gd`), Verify PASS, keine Stelle im Code ruft die geloeschten Dinge noch auf (gesucht nach `springen(`, `TestSprung`, `neustart`-Eingabe).

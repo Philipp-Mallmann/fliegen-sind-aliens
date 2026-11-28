@@ -180,14 +180,6 @@ func fliege_zaehlen(dazu: int) -> void:
 			hindernis.queue_free()
 
 
-# Nur zum Testen (test_sprung.gd): setzt die Flugkraft auf einen Wert und faehrt dorthin, als haette man gerade gefangen.
-func springen(auf: int) -> void:
-	flugkraft = auf
-	losgehen()
-	$Erzeuger.schwarm_aufloesen()
-	fliege_zaehlen(0)
-
-
 func fliege_verlieren(weg: int) -> void:
 	flugkraft -= weg
 	anzeige_schreiben()
