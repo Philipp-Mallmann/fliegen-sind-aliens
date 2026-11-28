@@ -16,6 +16,7 @@ steine = Array[Texture2D]([ExtResource("4_stein1"), ExtResource("5_stein2"), Ext
 matsch_szene = ExtResource("2_matsch")
 
 [node name="Spalte" type="Polygon2D" parent="."]
+z_index = -2
 color = Color(0, 0, 0, 0.5)
 
 [node name="Klotz" type="Sprite2D" parent="."]

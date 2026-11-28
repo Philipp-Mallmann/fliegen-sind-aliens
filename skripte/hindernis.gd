@@ -31,6 +31,10 @@ extends Node2D
 # So tief rutscht das ganze Hindernis (Stein, Schatten, Matsch), sobald der Stein ins Gras faellt. Die Wiese hat 0,
 # der Stein in sich 2, also liegt er mit -3 bei -1 und damit hinter der Wiese.
 @export var hinter_gras: int = -3
+# So weit reicht der Schatten unter die Oberkante des Grases (gras_oben), in Pixeln. Dort ist die Wiese schon dicht,
+# und weil der Schatten hinter der Wiese liegt (Spalte z_index -2), sieht man sein Ende nicht.
+# 300: Das Gras ist im Bild der Wiese ab Zeile 136 dicht, das sind 1508 in der Welt, gras_oben ist 1220.
+@export var gras_zugabe: float = 300.0
 # Die Szene des Matsches. Bei jeder zermatschten Fliege entsteht daraus ein Fleck.
 @export var matsch_szene: PackedScene
 # Die Farbe der Spalte auf jeder Pappe, von unten (blau) nach oben (fast schwarz). Die vierte Zahl ist die Deckkraft.
@@ -173,11 +177,11 @@ func unterkante_bei(x: float) -> float:
 
 # Der Schatten ist eine Flaeche (Polygon2D): oben genau die Unterkante des Steins, von der breitesten Stelle links
 # ueber die runde Unterseite bis zur breitesten Stelle rechts. So gibt es keine Luecke zwischen Stein und Schatten.
-# Unten reicht er bis knapp unter den unteren Bildrand, aber nie tiefer als bis zum Gras. Er wird in jedem Bild
+# Unten reicht er bis knapp unter den unteren Bildrand, aber nie tiefer als ein Stueck ins Gras hinein (hinter der Wiese). Er wird in jedem Bild
 # neu gezogen, waehrend der Warnung und waehrend der Stein faellt. Liegt der Stein unter dem Bild oder im Gras,
 # gibt es keinen Schatten mehr.
 func schatten_ziehen() -> void:
-	var unten: float = minf(bildrand_unten() + ueberstand, gras_oben) - global_position.y
+	var unten: float = minf(bildrand_unten() + ueberstand, gras_oben + gras_zugabe) - global_position.y
 	var flaeche: PackedVector2Array = unterkante.duplicate()
 	flaeche.append(Vector2(unterkante[unterkante.size() - 1].x, unten))
 	flaeche.append(Vector2(unterkante[0].x, unten))

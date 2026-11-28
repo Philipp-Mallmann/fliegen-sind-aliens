@@ -9247,3 +9247,11 @@ Bisher hat sich `Wolken` nach oben endlos wiederholt (`repeat_size.y` 1600). Jet
 Angeschaut: Schnellcheck PASS (`spiel.gd`, `start_totale.gd`, `ende.gd`, `wolken.gd`), Verify PASS. Probe im Fenster: Flugkraft 95 mit fuenf Nadeln am Griff, dann die letzten 5, alle halbe Sekunde ein Bild. Bei 95 noch eine Wolke, auf dem Weg nach oben zieht die letzte nach unten weg, bei 100 keine. Untertasse kommt von links oben, wird gross, kippt, Kanone faehrt weg, Forscher mit Kanonenarm wird klein und verschwindet von unten in der Untertasse, ueber ihr erscheint nichts. Bild 4 schrumpft weg. Nicht angeschaut: mit echten Fliegen an den Nadeln, und das Gefuehl (Zeiten, Schwung).
 
 **Fragen.** 1. Warum steht die Untertasse ueber dem Forscher, obwohl der spaeter umgehaengt wird? 2. Was passiert, wenn man `maske_setzen` schon vor der ersten Fahrt aufruft? 3. Warum braucht `wolken.gd` `call_deferred`?
+
+### Nachtrag: Schatten enden hinter dem Gras (28.11.2026)
+
+Der Schatten der Steine hoerte genau an der Oberkante des Grases auf (`gras_oben`, 1220). Das Gras ist dort ungleichmaessig, und in der weiten Bodenansicht sah man das Ende des Schattens ueber dem Gras.
+- `skripte/hindernis.gd`: neu `gras_zugabe` (300). Der Schatten reicht jetzt bis `gras_oben + gras_zugabe` (1520). Gemessen am Bild der Wiese: Ab Zeile 136 ist das Gras dicht (keine Luecken mehr), das ist in der Welt 783 + 136 x 5,33 = 1508.
+- `szenen/hindernis.tscn`: `Spalte` hat `z_index = -2`. Damit liegt der Schatten hinter der Wiese (und hinter den Wolken), und das Gras verdeckt sein Ende.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Probe: zwei warnende Steine in der Totale, beide Schatten laufen hinter dem Gras aus, kein sichtbares Ende.
