@@ -7,24 +7,20 @@ extends Node2D
 # Wie schnell der Gegenstand faellt, in Pixeln pro Sekunde. Stuerzt die Kanone gerade ab, kommt ihr Tempo dazu (siehe fallen):
 # Sonst wuerde der Faecher den Stein von oben einholen.
 @export var falltempo: float = 750.0
-# Wie lange ein Blinken der Warnung dauert, in Sekunden. Kleiner heisst schneller. Zwei Abschnitte (Philipp, 28.11.:
-# laenger langsam, das Schnelle erst knapp vor dem Fall): Bis schnell_ab Sekunden vor dem Fall wird es nur von
-# blinken_anfang bis blinken_langsam schneller. In den letzten schnell_ab Sekunden geht es von blinken_langsam bis blinken_ende.
-# Vorher war es eine einzige gerade Linie von 1,0 (9 Sekunden vorher) bis 0,1: schnell (0,3 und weniger) ab 2 Sekunden vorher.
-@export var blinken_anfang: float = 1.0
-@export var blinken_langsam: float = 0.6
+# Das Warnschild blinkt nur in den letzten schnell_ab Sekunden vor dem Fall, davor ist es gar nicht zu sehen (Philipp, 28.11.:
+# "es soll erst warnen, wenn es so dieses ganz schnelle Blinken macht. Davor soll es ueberhaupt nicht blinken").
+# Ein Blinken dauert dabei erst blinken_anfang Sekunden und wird bis zum Fall auf blinken_ende schneller. Kleiner heisst schneller.
+@export var blinken_anfang: float = 0.6
 @export var blinken_ende: float = 0.1
 @export var schnell_ab: float = 1.0
 # So weit ragen Stein und Spalte ueber den Bildrand hinaus, in Pixeln: der Stein nach oben, die Spalte nach oben und unten.
 # Wackelt das Bild oder steigt die Kamera schnell, sieht man so nie das Ende der Spalte oder den wartenden Stein.
 @export var ueberstand: float = 150.0
-# Wie breit das Warnschild am Anfang und am Ende der Warnung ist, als Anteil an der Breite des Steins (und damit des Schattens).
-# 1.3 heisst: am Ende ragt es links und rechts je 15 Prozent ueber den Schatten hinaus (Philipp, 28.11.).
-# Vorher war es eine feste Groesse (0,25 bis 1,5 mal 120 Pixel), am Ende schmaler als jeder Stein.
-@export var groesse_anfang: float = 0.4
-@export var groesse_ende: float = 1.3
-# So viel Abstand hat die Oberkante des Schilds zum oberen Bildrand, in Pixeln.
-@export var schild_rand: float = 4.0
+# Wie gross das Warnschild ist. 1 ist die Groesse des Bildes (120 Pixel breit). Es bleibt immer gleich gross
+# (Philipp, 28.11.: so gross wie frueher am Ende der Warnung, also 1,5).
+@export var groesse: float = 1.5
+# Wo die Mitte des Schilds unter dem oberen Bildrand steht, in Pixeln. Bei 80 und Groesse 1,5 (156 hoch) bleibt oben 2 frei.
+@export var schild_hoehe: float = 80.0
 # Wie kraeftig die Spalte (der Schatten unter dem fallenden Stein) am Anfang der Warnung zu sehen ist. 1 heisst: voll, wie am Ende.
 @export var spalte_anfang: float = 0.3
 # Wie laut der Warnton am Anfang und am Ende der Warnung piept, in Dezibel. 0 ist die Lautstaerke der Datei.
@@ -113,15 +109,15 @@ func warnen(delta: float) -> void:
 	kanone_vorher = kanone.position.y
 	var rest: float = warnzeit - gewarnt
 	var anteil: float = clampf(1.0 - rest / volle_warnzeit, 0.0, 1.0)
-	# Die Breite in Pixeln, dann der Massstab, mit dem das Bild (120 breit) so breit wird. Es haengt oben am Bildrand:
-	# Seine Mitte liegt eine halbe Schildhoehe unter dem Rand.
-	var schild_breite: float = lerpf(groesse_anfang, groesse_ende, anteil) * breite
-	$Warnung.scale = Vector2.ONE * schild_breite / $Warnung.texture.get_width()
-	$Warnung.position.y = $Warnung.texture.get_height() * $Warnung.scale.y / 2.0 + schild_rand
+	$Warnung.scale = Vector2.ONE * groesse
+	$Warnung.position.y = schild_hoehe
 	$Spalte.color = spalte_farben[hintergrund.nummer]
 	$Spalte.modulate.a = lerpf(spalte_anfang, 1.0, anteil)
-	var takt: float = blink_takt(rest)
-	var an: bool = fmod(gewarnt, takt) < takt / 2.0
+	# Vor den letzten schnell_ab Sekunden ist das Schild aus, also piept auch nichts (der Ton kommt mit jedem Einschalten).
+	var an: bool = false
+	if rest <= schnell_ab:
+		var takt: float = blink_takt(rest)
+		an = fmod(gewarnt, takt) < takt / 2.0
 	if an and not $Warnung.visible and not $TonWarnung.playing:
 		$TonWarnung.volume_db = lerpf(ton_leise, ton_laut, anteil)
 		$TonWarnung.play()
@@ -137,14 +133,17 @@ func warnen(delta: float) -> void:
 		get_parent().get_node("TonKlotz").play()
 
 
-# Wie lange ein Blinken gerade dauert, abhaengig davon, wie viele Sekunden es noch bis zum Fall sind (rest).
+# true heisst: Von diesem Stein sieht man noch etwas: Er warnt noch oder faellt noch ueber dem Gras.
+# Ist er ins Gras gefallen (z_index hinter_gras, siehe fallen), liegt er hinter der Wiese und ist weg.
+# Gefragt von spiel.gd (ausspielen): Erst dann steht der abgestuerzte Forscher auf.
+func noch_zu_sehen() -> bool:
+	return z_index != hinter_gras
+
+
+# Wie lange ein Blinken gerade dauert, in den letzten schnell_ab Sekunden. rest: Sekunden bis zum Fall.
+# 1 - rest / schnell_ab ist 0 am Anfang dieses Abschnitts und 1 beim Fall.
 func blink_takt(rest: float) -> float:
-	if rest > schnell_ab:
-		# Langsamer Abschnitt: von volle_warnzeit Sekunden vorher bis schnell_ab Sekunden vorher. weg ist 0 am Anfang, 1 am Ende.
-		var weg: float = clampf(1.0 - (rest - schnell_ab) / (volle_warnzeit - schnell_ab), 0.0, 1.0)
-		return lerpf(blinken_anfang, blinken_langsam, weg)
-	# Schneller Abschnitt: die letzten schnell_ab Sekunden.
-	return lerpf(blinken_langsam, blinken_ende, 1.0 - rest / schnell_ab)
+	return lerpf(blinken_anfang, blinken_ende, clampf(1.0 - rest / schnell_ab, 0.0, 1.0))
 
 
 func fallen(delta: float) -> void:

@@ -74,6 +74,8 @@ var einzug: Tween = null
 # Wo der Griff steht, wenn die Hand an ihrem Platz ist. Wird in _ready gemerkt.
 var griff_platz: Vector2 = Vector2.ZERO
 # Die Fahrt der Hand aus dem Bild und zurueck, und die Fahrt der Kanone von unten. null heisst: Es gab noch keine.
+# true heisst: Er ist abgestuerzt und liegt am Boden, bis alle Steine durch sind (aufstehen).
+var liegt: bool = false
 var armfahrt: Tween = null
 var kanonenfahrt: Tween = null
 # Wo die Kanone stand, als der Hinweis zum Fahren erschien.
@@ -334,9 +336,33 @@ func kanone_zeigen(sichtbar: bool) -> void:
 			nadel.draht_zeigen(sichtbar)
 
 
+	await ausspielen()
+	# Hat er waehrenddessen noch eine Fliege gefangen, ist er nicht mehr am Boden (aufstehen_abbrechen).
+	if not liegt:
+		return
+	$Kanone/Aufstehen.play("aufstehen")
+
+
+# Wartet Bild fuer Bild, bis von keinem Stein mehr etwas zu sehen ist. Jeder Stein ist in der Gruppe "hindernisse"
+# (hindernis.tscn). Ein Stein im Gras zaehlt nicht mehr (hindernis.gd, noch_zu_sehen): Er liegt hinter der Wiese,
+# geloescht wird er aber erst 1900 Pixel tiefer. Darauf zu warten hiesse, ohne Grund sekundenlang zu liegen.
+func ausspielen() -> void:
+	while stein_zu_sehen():
+		await get_tree().process_frame
+
+
+func stein_zu_sehen() -> bool:
+	for stein in get_tree().get_nodes_in_group("hindernisse"):
+		if stein.noch_zu_sehen():
+			return true
+	return false
 # Haelt eine laufende Fahrt des Forschers an und stellt ihn wieder unten hin.
 func koerper_zuruecksetzen() -> void:
 	if koerperfahrt != null:
+	# Lag er schon am Boden, kommen ab jetzt wieder Steine.
+	if liegt:
+		liegt = false
+		$Hindernisse.set_process(true)
 		koerperfahrt.kill()
 	$Kanone/Aufstehen.position.y = koerper_unten
 
@@ -355,7 +381,14 @@ func aufstehen() -> void:
 	$Kanone/Arm.visible = false
 	$Kanone/Figur.visible = false
 	$Kanone/Aufstehen.visible = true
-	$Kanone/Aufstehen.play("aufstehen")
+	# Erst nur das erste Bild: Er liegt (Philipp, 28.11.). Es kommen keine neuen Steine mehr, aber was gerade warnt
+	# oder faellt, spielt sich noch aus. Erst wenn kein Stein mehr da ist, steht er auf, und danach startet das Spiel neu.
+	# stop haelt die Fall-Animation an, danach steht das erste Bild von "aufstehen" still da.
+	$Kanone/Aufstehen.stop()
+	$Kanone/Aufstehen.animation = "aufstehen"
+	$Kanone/Aufstehen.frame = 0
+	liegt = true
+	$Hindernisse.set_process(false)
 	$Ton/Aufstehen.play()
 	wackeln(wackeln_aufprall, aufprall_dauer)
 

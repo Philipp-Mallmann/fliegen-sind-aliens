@@ -9392,3 +9392,26 @@ Gemessen (Sekunden vor dem Fall : Dauer eines Blinkens): vorher 4 : 0,50, 3 : 0,
 Angeschaut: Schnellcheck PASS, Verify PASS, die Blink-Zahlen ohne Fenster aus `blink_takt` gelesen. Nicht angeschaut: das grosse Schild im Spiel (die Probe im Fenster hast du abgebrochen).
 
 **Fragen.** 1. Warum haengt die Groesse des Schilds jetzt vom Stein ab? 2. Was aendert sich, wenn `schnell_ab` 2 ist? 3. Warum muss die Hoehe des Schilds jedes Bild neu gesetzt werden?
+
+## Nach dem Absturz liegen bleiben, bis alle Steine durch sind; Warnschild wieder klein und nur in der letzten Sekunde (28.11.2026)
+
+Dein Wunsch: Nach dem Absturz auf den Boden verschwand beim Aufstehen alles, was gerade noch los war (zum Beispiel ein fallender Stein). Jetzt bleibt er liegen, bis das ausgespielt ist, erst dann kommt das zweite Bild vom Aufstehen und danach der Neustart. Das Warnschild ist wieder so gross wie frueher am Ende (1,5) und waechst nicht mehr. Das langsame Blinken faellt weg: Das Schild ist erst in der letzten Sekunde zu sehen und blinkt dann schnell.
+
+### `skripte/spiel.gd`
+
+- Neu `liegt`: true, solange er am Boden liegt und wartet.
+- `aufstehen`: Statt sofort `play("aufstehen")`: `stop()` haelt die Fall-Animation an, `animation = "aufstehen"` und `frame = 0` zeigen das erste Bild still (er liegt). `$Hindernisse.set_process(false)`: Es kommen keine neuen Steine mehr. Die schon da sind, haben ihr eigenes `_process` und laufen weiter. Dann `await ausspielen()`, und erst danach `play("aufstehen")`. Wenn die Animation durch ist, kommt wie bisher `neustart` (Signal `animation_finished`).
+- `if not liegt: return`: Faengt er waehrend des Liegens noch eine Fliege (eine Nadel war noch unterwegs), ist das Aufstehen abgebrochen worden. Dann wird hier nicht weitergemacht.
+- `ausspielen()`: wartet Bild fuer Bild (`await get_tree().process_frame`), solange `stein_zu_sehen()` true ist.
+- `stein_zu_sehen()`: geht durch alle Knoten der Gruppe `hindernisse` und fragt jeden, ob noch etwas von ihm zu sehen ist.
+- `aufstehen_abbrechen`: Lag er, wird `liegt` false, und die Steine kommen wieder (`set_process(true)`).
+
+### `skripte/hindernis.gd`
+
+- `noch_zu_sehen()` - neu: false, sobald der Stein ins Gras gefallen ist (`z_index` ist dann `hinter_gras`, er liegt hinter der Wiese). Geloescht wird er erst 1900 Pixel tiefer. Darauf zu warten hiesse in der Probe fast 10 Sekunden liegen, so sind es gut 6.
+- Warnschild: `groesse` (1,5) und `schild_hoehe` (80) ersetzen `groesse_anfang`, `groesse_ende` und `schild_rand`. In `warnen` wird es einfach auf diese Groesse und Hoehe gesetzt. Es ist also immer 180 Pixel breit, wie frueher am Ende der Warnung.
+- Blinken: `an` ist false, solange mehr als `schnell_ab` (1) Sekunde bis zum Fall bleibt: kein Schild, kein Piepen (der Ton kommt mit jedem Einschalten des Schilds). In der letzten Sekunde blinkt es, ein Blinken dauert erst `blinken_anfang` (0,6) und am Ende `blinken_ende` (0,1) Sekunden. `blinken_langsam` ist weg. Der Schatten und der gelbe Umriss an den Fliegen im Schatten zeigen die Gefahr weiterhin die ganze Zeit.
+
+Angeschaut: Schnellcheck PASS (`spiel.gd`, `hindernis.gd`), Verify PASS. Probe ohne Fenster: Flugkraft 2, ein Stein mit 4 Sekunden Warnung, nach 0,5 Sekunden Absturz auf 0. Er liegt mit Bild 1 still, der Stein warnt und faellt, nach 6,35 Sekunden (Stein im Gras) steht er auf, nach etwa 7 Sekunden ist das Aufstehen fertig. Das Schild war 3,5 Sekunden vor dem Fall unsichtbar, spaeter sichtbar, Groesse immer 1,5. Nicht angeschaut: im Fenster.
+
+**Fragen.** 1. Warum laufen die Steine weiter, obwohl `$Hindernisse.set_process(false)` gesetzt ist? 2. Was passiert ohne die Zeile `if not liegt: return`? 3. Warum piept es vor der letzten Sekunde nicht mehr?
