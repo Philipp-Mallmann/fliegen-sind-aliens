@@ -8935,3 +8935,13 @@ Neu `sitz_ort`: wo ihre Mitte beim Sitzen ist.
 Ein `Transform2D` beschreibt Drehen, Strecken (hier: spiegeln) und Verschieben auf einmal. `sitzend * $Stachel.position` sagt, wo der Stachel liegt, wenn die Fliege so gedreht und gespiegelt ist, gemessen von ihrer Mitte. Zieht man das vom `ziel` ab, landet die Stachelspitze genau auf dem `ziel`, der Stichstelle. Anflug und Abflug gehen jetzt zu und von `sitz_ort`, der Blutfleck kommt wie bisher auf `ziel`.
 
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe: sitzende Fliege, Stachelspitze, Stichstelle und Blutfleck liegen aufeinander.
+
+### Nachtrag: Regler in der Mitte, Einstellungsfliege als Bild, Stichstelle verschoben (28.11.2026)
+
+**Regler.** `skripte/regler.gd`: neu `lautstaerke_voll` (2.0). Alle Naegel heissen jetzt doppelt so laut wie normal, die Haelfte der Naegel ist die normale Lautstaerke. Beim Start steht der Kanal auf normal (linear 1), `zeigen(... / lautstaerke_voll)` zeigt darum genau die Haelfte. Beim Stellen wird umgekehrt malgenommen: `float(stecken) / anzahl * lautstaerke_voll`. So kann man gleich lauter und leiser stellen, und das Spiel klingt am Anfang wie bisher. Ganz rechts ist es 6 Dezibel lauter als normal.
+
+**Einstellungsfliege.** `assets/einstellungen/einstellungsfliege.png`: Philipps Zeichnung aus dem Bot (Alexandria, Foto vom 28.11. 18:55; das Original bleibt dort unveraendert). Der weisse Grund ist weg: Weiss, das mit dem Bildrand verbunden ist, wurde durchsichtig (Flutfuellung von den Ecken aus), die Kante leicht weichgezeichnet. In `szenen/spiel.tscn` ersetzt ein `Sprite2D` `Bild` (Groesse 0,26, etwa 220 x 200 Pixel wie der graue Block) den `ColorRect` `Form`. Das Wort "Einst." auf der Fliege ist versteckt (`Wort`, `visible = false`). Die Fliege steht ausserdem in den `bereiche` des Papierrands, sie gehoert zur Bedienung.
+
+**Stichstelle.** Philipp hat `Kanone/RechteHand/Stichstelle` im Editor auf (127, 144) bis (188, 234) gesetzt (vorher (100, 50) bis (200, 140)). Der Editor hat `spiel.tscn` dabei neu gespeichert (Reihenfolge, `unique_id`), am Inhalt sonst nichts.
+
+Angeschaut: Schnellcheck PASS (`regler.gd`), Verify PASS. Probe: Einstellungen geoeffnet, beide Regler mit 10 von 20 Naegeln; Totale mit der Fliege auf der Wiese, mit Papierrand; Spiel mit eingeblendetem Stichbereich: er liegt auf dem Handgelenk ueber dem Hoehenmesser.

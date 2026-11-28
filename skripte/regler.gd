@@ -9,8 +9,11 @@ extends Control
 @export var beschriftung: String = "SFX"
 # Ein einzelner Nagel. Der Regler setzt ihn so oft nebeneinander, wie anzahl sagt.
 @export var nagel_szene: PackedScene
-# Wie viele Naegel auf dem Brett Platz haben. Alle Naegel heisst: volle Lautstaerke.
+# Wie viele Naegel auf dem Brett Platz haben.
 @export var anzahl: int = 20
+# Wie laut es ist, wenn alle Naegel stecken, gemessen an der normalen Lautstaerke. 2 heisst: doppelt so laut.
+# Darum stecken am Anfang genau die Haelfte der Naegel (normale Lautstaerke): Man kann gleich lauter und leiser stellen.
+@export var lautstaerke_voll: float = 2.0
 # So sieht ein fehlender Nagel aus: schwarz und halb durchsichtig, also ein Schatten.
 @export var schatten: Color = Color(0.0, 0.0, 0.0, 0.35)
 
@@ -22,7 +25,7 @@ func _ready() -> void:
 	$Name.text = beschriftung
 	for nummer in anzahl:
 		$Naegel.add_child(nagel_szene.instantiate())
-	zeigen(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(bus)))
+	zeigen(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(bus)) / lautstaerke_voll)
 
 
 func _input(ereignis: InputEvent) -> void:
@@ -40,7 +43,7 @@ func _input(ereignis: InputEvent) -> void:
 func setzen(x: float) -> void:
 	var wert: float = clampf((x - $Naegel.global_position.x) / $Naegel.size.x, 0.0, 1.0)
 	var stecken: int = ceili(wert * anzahl)
-	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index(bus), float(stecken) / anzahl)
+	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index(bus), float(stecken) / anzahl * lautstaerke_voll)
 	zeigen(float(stecken) / anzahl)
 
 

@@ -16,7 +16,7 @@
 [ext_resource type="AudioStream" uid="uid://cqinjrkcg1liq" path="res://assets/audio/sfx/sieg.ogg" id="14_sieg"]
 [ext_resource type="AudioStream" uid="uid://c7n38k4ccc4bp" path="res://assets/audio/sfx/klotz.wav" id="15_klotz"]
 [ext_resource type="AudioStream" uid="uid://bkc0wx2mwsu68" path="res://assets/audio/sfx/matsch.wav" id="16_matsch"]
-[ext_resource type="PackedScene" path="res://szenen/fliege_schnell.tscn" id="17_schnell"]
+[ext_resource type="PackedScene" uid="uid://b6c6i5qrm6bv6" path="res://szenen/fliege_schnell.tscn" id="17_schnell"]
 [ext_resource type="PackedScene" uid="uid://c60dujfrak3dp" path="res://szenen/fliege_scheu.tscn" id="18_scheu"]
 [ext_resource type="PackedScene" path="res://szenen/fliege_koeder.tscn" id="19_koeder"]
 [ext_resource type="PackedScene" path="res://szenen/fliege_teleport.tscn" id="20_teleport"]
@@ -40,11 +40,11 @@
 [ext_resource type="Texture2D" uid="uid://dbxjf3aca1gf6" path="res://assets/einstellungen/wand.png" id="43_wand"]
 [ext_resource type="Texture2D" uid="uid://b20h7pjcu3kf8" path="res://assets/kanone/kanone-hinten.png" id="44_hinten"]
 [ext_resource type="PackedScene" path="res://szenen/schild.tscn" id="44_schild"]
-[ext_resource type="FontFile" path="res://assets/schrift/FreckleFace-Regular.ttf" id="schrift_freckle"]
 [ext_resource type="Texture2D" uid="uid://xjc3c4vfsqpk" path="res://assets/kanone/kanone-tonne.png" id="45_tonne"]
 [ext_resource type="Texture2D" uid="uid://dynmlffdcvspd" path="res://assets/forscher/aufstehen/aufprall.png" id="a1"]
 [ext_resource type="Texture2D" uid="uid://bbujjob3730uw" path="res://assets/forscher/aufstehen/kniend.png" id="a2"]
 [ext_resource type="PackedScene" path="res://szenen/forscher_arm.tscn" id="arm_foto"]
+[ext_resource type="Shader" uid="uid://d2wanoy102pxa" path="res://shader/bildrand.gdshader" id="bildrand_shader"]
 [ext_resource type="Texture2D" uid="uid://kcreoknpmlx8" path="res://assets/kanone/drahtrolle-anim/drahtrolle-01.png" id="d1"]
 [ext_resource type="Texture2D" uid="uid://cvk6a0n448oky" path="res://assets/kanone/drahtrolle-anim/drahtrolle-02.png" id="d2"]
 [ext_resource type="Texture2D" uid="uid://c1rdl5r2aj2hl" path="res://assets/kanone/drahtrolle-anim/drahtrolle-03.png" id="d3"]
@@ -73,28 +73,28 @@
 [ext_resource type="Texture2D" uid="uid://cjxi35vrrrtec" path="res://assets/forscher/haengen/haengen-hose.png" id="hg_hose"]
 [ext_resource type="Texture2D" uid="uid://brwnvcnwhxykl" path="res://assets/forscher/haengen/haengen-kopf.png" id="hg_kopf"]
 [ext_resource type="Texture2D" uid="uid://c1lsyiem3hqg3" path="res://assets/forscher/haengen/haengen-oberkoerper.png" id="hg_oberkoerper"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-000.png" id="hm_000"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-005.png" id="hm_005"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-010.png" id="hm_010"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-015.png" id="hm_015"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-020.png" id="hm_020"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-025.png" id="hm_025"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-030.png" id="hm_030"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-035.png" id="hm_035"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-040.png" id="hm_040"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-045.png" id="hm_045"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-050.png" id="hm_050"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-055.png" id="hm_055"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-060.png" id="hm_060"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-065.png" id="hm_065"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-070.png" id="hm_070"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-075.png" id="hm_075"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-080.png" id="hm_080"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-085.png" id="hm_085"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-090.png" id="hm_090"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-095.png" id="hm_095"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-100.png" id="hm_100"]
-[ext_resource type="Texture2D" path="res://assets/forscher/hoehenmesser/haengen/guertel.png" id="hm_guertel"]
+[ext_resource type="Texture2D" uid="uid://5d6s2ygbs0cv" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-000.png" id="hm_000"]
+[ext_resource type="Texture2D" uid="uid://d3oi70mhaiicg" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-005.png" id="hm_005"]
+[ext_resource type="Texture2D" uid="uid://b00pwpckgirut" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-010.png" id="hm_010"]
+[ext_resource type="Texture2D" uid="uid://gy84boarwabj" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-015.png" id="hm_015"]
+[ext_resource type="Texture2D" uid="uid://fwmsv0wxmkuh" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-020.png" id="hm_020"]
+[ext_resource type="Texture2D" uid="uid://dp42kqvfx64yq" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-025.png" id="hm_025"]
+[ext_resource type="Texture2D" uid="uid://dl224mofnkn22" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-030.png" id="hm_030"]
+[ext_resource type="Texture2D" uid="uid://bev27y0rxp81d" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-035.png" id="hm_035"]
+[ext_resource type="Texture2D" uid="uid://bsh0o3dwi8t3l" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-040.png" id="hm_040"]
+[ext_resource type="Texture2D" uid="uid://ywxmbmc6arjt" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-045.png" id="hm_045"]
+[ext_resource type="Texture2D" uid="uid://d035ex4uvv56b" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-050.png" id="hm_050"]
+[ext_resource type="Texture2D" uid="uid://dryyspx6vfynh" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-055.png" id="hm_055"]
+[ext_resource type="Texture2D" uid="uid://cc3jm5fld2b2k" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-060.png" id="hm_060"]
+[ext_resource type="Texture2D" uid="uid://bdq1syvbqyt5x" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-065.png" id="hm_065"]
+[ext_resource type="Texture2D" uid="uid://dwqausfah5ujt" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-070.png" id="hm_070"]
+[ext_resource type="Texture2D" uid="uid://427ss6orim1f" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-075.png" id="hm_075"]
+[ext_resource type="Texture2D" uid="uid://cqohmb5dvu8vo" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-080.png" id="hm_080"]
+[ext_resource type="Texture2D" uid="uid://f5upxi6se710" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-085.png" id="hm_085"]
+[ext_resource type="Texture2D" uid="uid://bifhr0txrjovr" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-090.png" id="hm_090"]
+[ext_resource type="Texture2D" uid="uid://dlo72scvsg5tl" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-095.png" id="hm_095"]
+[ext_resource type="Texture2D" uid="uid://dpuvawygkmet" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-100.png" id="hm_100"]
+[ext_resource type="Texture2D" uid="uid://x7dnxjnl5a48" path="res://assets/forscher/hoehenmesser/haengen/guertel.png" id="hm_guertel"]
 [ext_resource type="Texture2D" uid="uid://dvpbbqtn603vf" path="res://assets/hintergrund/riffel/riffel-1-blau.png" id="p01"]
 [ext_resource type="Texture2D" uid="uid://bdl0imbn3qaak" path="res://assets/hintergrund/riffel/riffel-2-gelb.png" id="p02"]
 [ext_resource type="Texture2D" uid="uid://d2xht8namsnb4" path="res://assets/hintergrund/riffel/riffel-3-creme.png" id="p03"]
@@ -103,7 +103,12 @@
 [ext_resource type="Texture2D" uid="uid://cvniqq2dlygu1" path="res://assets/hintergrund/riffel/riffel-6-indigo.png" id="p06"]
 [ext_resource type="Texture2D" uid="uid://cjotxxjwgfwxf" path="res://assets/hintergrund/riffel/riffel-7-nachtblau.png" id="p07"]
 [ext_resource type="Texture2D" uid="uid://b51qj80smql6e" path="res://assets/hintergrund/riffel/riffel-8-fast-schwarz.png" id="p08"]
+[ext_resource type="Texture2D" uid="uid://bcn016xm2w6ve" path="res://assets/papier/papier_korn.png" id="papier_korn"]
+[ext_resource type="Material" path="res://szenen/papierrand.tres" id="papier_material"]
+[ext_resource type="Script" uid="uid://deuurvos3i1qk" path="res://skripte/papierrand.gd" id="papier_skript"]
+[ext_resource type="Material" path="res://szenen/papierrand_wolken.tres" id="papier_wolken"]
 [ext_resource type="Script" uid="uid://daqucobhg7atx" path="res://skripte/punktanzeige.gd" id="punkt_skript"]
+[ext_resource type="FontFile" uid="uid://dxbvo6v15duvm" path="res://assets/schrift/FreckleFace-Regular.ttf" id="schrift_freckle"]
 [ext_resource type="Texture2D" uid="uid://dwvanf7r6nf75" path="res://assets/forscher/stehen/stehen-koerper-1.png" id="st_koerper1"]
 [ext_resource type="Texture2D" uid="uid://rg1qvxbtpwpi" path="res://assets/forscher/stehen/stehen-koerper-2.png" id="st_koerper2"]
 [ext_resource type="Texture2D" uid="uid://bcw6nh30n8k82" path="res://assets/forscher/stehen/stehen-kopf-1.png" id="st_kopf1"]
@@ -116,11 +121,44 @@
 [ext_resource type="Texture2D" uid="uid://1vlwr37wby86" path="res://assets/forscher/stehen/warten-kopf-1.png" id="wa_kopf1"]
 [ext_resource type="Texture2D" uid="uid://dd76awy0adhhy" path="res://assets/forscher/stehen/warten-kopf-2.png" id="wa_kopf2"]
 [ext_resource type="PackedScene" path="res://szenen/zahl.tscn" id="zahl_szene"]
-[ext_resource type="Script" path="res://skripte/papierrand.gd" id="papier_skript"]
-[ext_resource type="Material" path="res://szenen/papierrand.tres" id="papier_material"]
-[ext_resource type="Material" path="res://szenen/papierrand_wolken.tres" id="papier_wolken"]
-[ext_resource type="Shader" path="res://shader/bildrand.gdshader" id="bildrand_shader"]
-[ext_resource type="Texture2D" path="res://assets/papier/papier_korn.png" id="papier_korn"]
+[ext_resource type="Texture2D" path="res://assets/einstellungen/einstellungsfliege.png" id="efliege_bild"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
+animations = [{
+"frames": [{
+"duration": 3.0,
+"texture": ExtResource("a1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("a2")
+}],
+"loop": 0,
+"name": &"aufstehen",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f1_fallen")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f2_fallen")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f3_fallen")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f4_fallen")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f5_fallen")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f6_fallen")
+}],
+"loop": 1,
+"name": &"fallen",
+"speed": 12.0
+}]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_feuer"]
 animations = [{
@@ -186,43 +224,6 @@ animations = [{
 "speed": 12.0
 }]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
-animations = [{
-"frames": [{
-"duration": 3.0,
-"texture": ExtResource("a1")
-}, {
-"duration": 1.0,
-"texture": ExtResource("a2")
-}],
-"loop": 0,
-"name": &"aufstehen",
-"speed": 6.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("f1_fallen")
-}, {
-"duration": 1.0,
-"texture": ExtResource("f2_fallen")
-}, {
-"duration": 1.0,
-"texture": ExtResource("f3_fallen")
-}, {
-"duration": 1.0,
-"texture": ExtResource("f4_fallen")
-}, {
-"duration": 1.0,
-"texture": ExtResource("f5_fallen")
-}, {
-"duration": 1.0,
-"texture": ExtResource("f6_fallen")
-}],
-"loop": 1,
-"name": &"fallen",
-"speed": 12.0
-}]
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_kopf"]
 animations = [{
 "frames": [{
@@ -273,13 +274,14 @@ animations = [{
 "speed": 3.0
 }]
 
-[sub_resource type="Gradient" id="Gradient_taste"]
-colors = PackedColorArray(1, 1, 1, 0.35, 1, 1, 1, 0.35)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_taste"]
-gradient = SubResource("Gradient_taste")
-width = 200
-height = 200
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bildrand"]
+shader = ExtResource("bildrand_shader")
+shader_parameter/groesse = Vector2(1440, 1080)
+shader_parameter/breite_px = 12.0
+shader_parameter/zacken_px = 16.0
+shader_parameter/papier = Color(0.96, 0.93, 0.86, 1)
+shader_parameter/papier_schatten = Color(0.84, 0.79, 0.7, 1)
+shader_parameter/papier_korn = ExtResource("papier_korn")
 
 [sub_resource type="Gradient" id="Gradient_unsichtbar"]
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0)
@@ -288,10 +290,6 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0)
 gradient = SubResource("Gradient_unsichtbar")
 width = 200
 height = 200
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_bildrand"]
-shader = ExtResource("bildrand_shader")
-shader_parameter/papier_korn = ExtResource("papier_korn")
 
 [node name="Spiel" type="Node2D" unique_id=218368046]
 script = ExtResource("5_spiel")
@@ -556,13 +554,13 @@ position = Vector2(-219, -23)
 texture = ExtResource("hg_oberkoerper")
 centered = false
 
-[node name="Guertel" type="Sprite2D" parent="Kanone/Haenger/Inhalt"]
+[node name="Guertel" type="Sprite2D" parent="Kanone/Haenger/Inhalt" unique_id=255338626]
 z_index = 1
 position = Vector2(-11, 131)
 texture = ExtResource("hm_guertel")
 centered = false
 
-[node name="Hoehenmesser" type="Sprite2D" parent="Kanone/Haenger/Inhalt"]
+[node name="Hoehenmesser" type="Sprite2D" parent="Kanone/Haenger/Inhalt" unique_id=120546407]
 z_index = 1
 position = Vector2(14, 146)
 texture = ExtResource("hm_000")
@@ -616,10 +614,10 @@ color = Color(0.6, 0.6, 0.6, 0)
 
 [node name="Stichstelle" type="ReferenceRect" parent="Kanone/RechteHand" unique_id=674756912]
 layout_mode = 0
-offset_left = 100.0
-offset_top = 50.0
-offset_right = 200.0
-offset_bottom = 140.0
+offset_left = 127.0
+offset_top = 144.0
+offset_right = 188.0
+offset_bottom = 234.0
 mouse_filter = 2
 border_color = Color(1, 0.2, 0.2, 1)
 border_width = 3.0
@@ -742,9 +740,9 @@ texture = ExtResource("43_kanone")
 [node name="Spitze" type="Marker2D" parent="Kanone/Figur/Schulter/Armbild/Bild" unique_id=1917775842]
 position = Vector2(1.5, -648)
 
-[node name="Bildrand" type="CanvasLayer" parent="."]
+[node name="Bildrand" type="CanvasLayer" parent="." unique_id=1159730094]
 
-[node name="Flaeche" type="ColorRect" parent="Bildrand"]
+[node name="Flaeche" type="ColorRect" parent="Bildrand" unique_id=941941953]
 material = SubResource("ShaderMaterial_bildrand")
 offset_right = 1440.0
 offset_bottom = 1080.0
@@ -775,7 +773,7 @@ text = "Schuss"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Hinweis" type="Label" parent="Bedienung"]
+[node name="Hinweis" type="Label" parent="Bedienung" unique_id=217203569]
 visible = false
 offset_top = 230.0
 offset_right = 1440.0
@@ -854,14 +852,12 @@ mindestens = 3
 position = Vector2(700, 1312)
 script = ExtResource("27_efliege")
 
-[node name="Form" type="ColorRect" parent="Einstellungsfliege" unique_id=1922910470]
-offset_left = -100.0
-offset_top = -100.0
-offset_right = 100.0
-offset_bottom = 100.0
-color = Color(0.15, 0.15, 0.15, 1)
+[node name="Bild" type="Sprite2D" parent="Einstellungsfliege"]
+scale = Vector2(0.26, 0.26)
+texture = ExtResource("efliege_bild")
 
 [node name="Wort" type="Label" parent="Einstellungsfliege" unique_id=1314700057]
+visible = false
 offset_left = -100.0
 offset_top = -100.0
 offset_right = 100.0
@@ -948,7 +944,7 @@ offset_bottom = -10.0
 schrift = "Einstellungen"
 groesse = 60
 
-[node name="Restart" parent="Einstellungen/Titel" instance=ExtResource("44_schild")]
+[node name="Restart" parent="Einstellungen/Titel" unique_id=599071394 instance=ExtResource("44_schild")]
 visible = false
 layout_mode = 0
 offset_left = 560.0
@@ -958,7 +954,7 @@ offset_bottom = 115.0
 schrift = "Restart"
 groesse = 44
 
-[node name="Ecke" type="ColorRect" parent="Einstellungen"]
+[node name="Ecke" type="ColorRect" parent="Einstellungen" unique_id=1589068475]
 visible = false
 offset_left = 1330.0
 offset_top = 20.0
@@ -967,7 +963,7 @@ offset_bottom = 110.0
 mouse_filter = 2
 color = Color(0.15, 0.15, 0.15, 1)
 
-[node name="Wort" type="Label" parent="Einstellungen/Ecke"]
+[node name="Wort" type="Label" parent="Einstellungen/Ecke" unique_id=361674889]
 layout_mode = 0
 offset_right = 90.0
 offset_bottom = 90.0
@@ -1002,13 +998,13 @@ script = ExtResource("punkt_skript")
 zahl_szene = ExtResource("zahl_szene")
 spiel = NodePath("..")
 
-[node name="Papierrand" type="Node" parent="." node_paths=PackedStringArray("bereiche", "auslassen")]
+[node name="Papierrand" type="Node" parent="." unique_id=1379397943 node_paths=PackedStringArray("bereiche", "auslassen")]
 script = ExtResource("papier_skript")
 material = ExtResource("papier_material")
-bereiche = [NodePath("../Kanone/Figur"), NodePath("../Kanone/Arm"), NodePath("../Kanone/Haenger"), NodePath("../Kanone/Aufstehen"), NodePath("../Boden/Wiese")]
+bereiche = [NodePath("../Kanone/Figur"), NodePath("../Kanone/Arm"), NodePath("../Kanone/Haenger"), NodePath("../Kanone/Aufstehen"), NodePath("../Boden/Wiese"), NodePath("../Einstellungsfliege")]
 auslassen = [NodePath("../Kanone/Arm/FeuerLinks"), NodePath("../Kanone/Arm/FeuerRechts")]
 
-[node name="PapierrandWolken" type="Node" parent="." node_paths=PackedStringArray("bereiche")]
+[node name="PapierrandWolken" type="Node" parent="." unique_id=1180524942 node_paths=PackedStringArray("bereiche")]
 script = ExtResource("papier_skript")
 material = ExtResource("papier_wolken")
 bereiche = [NodePath("../Wolken")]
