@@ -10,6 +10,8 @@ extends Control
 @export var links: Array[Resource] = []
 @export var rechts: Array[Resource] = []
 @export var schweben: Array[bool] = []
+# Ob sich die Figur auf der Stelle dreht, wie die normale Fliege im Spiel (Tim, Philipp 29.11.).
+@export var drehen: Array[bool] = []
 # Wie hoch eine Figur neben dem Namen ist, in Pixeln: etwa so hoch wie die Schrift.
 @export var figur_hoehe: float = 80.0
 # Wie breit eine Figur hoechstens ist, in Pixeln.
@@ -19,6 +21,10 @@ extends Control
 # Wie weit und wie schnell eine schwebende Figur auf und ab geht (Pixel, Sekunden fuer einmal hoch und runter).
 @export var schwebe_weite: float = 6.0
 @export var schwebe_dauer: float = 1.2
+# Wie schnell sich eine drehende Figur dreht, im Bogenmass pro Sekunde. 25.12 wie die normale Fliege (4 Umdrehungen pro Sekunde).
+@export var dreh_tempo: float = 25.12
+# Wie lang die laengste Seite einer drehenden Figur ist, in Pixeln. So passt sie gedreht noch aufs Brett.
+@export var dreh_groesse: float = 110.0
 # Gibt den Figuren den weissen Papierrand (skripte/papierrand.gd).
 @export var papierrand: Node
 
@@ -28,6 +34,16 @@ var nummer: int = 0
 
 func _ready() -> void:
 	zeigen()
+
+
+# Dreht die beiden Plaetze, wenn die Figur sich drehen soll. Gedreht wird der Platz, nicht die Figur:
+# Die Mitte der Figur liegt genau auf dem Platz (figur_setzen), so dreht sie sich um ihre eigene Mitte.
+# Die rechte Figur ist gespiegelt, darum dreht sich ihr Platz andersherum: So drehen beide wie Spiegelbilder.
+func _process(delta: float) -> void:
+	if not is_visible_in_tree() or not drehen[nummer]:
+		return
+	$Links.rotation += dreh_tempo * delta
+	$Rechts.rotation -= dreh_tempo * delta
 
 
 func _input(ereignis: InputEvent) -> void:
@@ -66,6 +82,8 @@ func zeigen() -> void:
 func figur_setzen(platz: Node2D, was: Resource, kante: float, hoehe: float, seite: float) -> void:
 	for alt in platz.get_children():
 		alt.queue_free()
+	# Hat sich hier vorher eine Figur gedreht, steht der Platz noch schief.
+	platz.rotation = 0.0
 	if was == null:
 		return
 	var figur: Node2D
@@ -79,6 +97,12 @@ func figur_setzen(platz: Node2D, was: Resource, kante: float, hoehe: float, seit
 	var flaeche: Rect2 = umriss(figur)
 	# So hoch wie die Schrift, aber hoechstens figur_breite breit (Wolken sind breit, sonst wuerden sie riesig).
 	var faktor: float = minf(figur_hoehe / flaeche.size.y, figur_breite / flaeche.size.x)
+	# Eine drehende Figur steht mal quer, mal hochkant. Darum zaehlt ihre laengste Seite, und sie braucht nach allen
+	# Seiten gleich viel Platz: ein Quadrat so gross wie diese Seite.
+	if drehen[nummer]:
+		var laengste: float = maxf(flaeche.size.x, flaeche.size.y)
+		faktor = dreh_groesse / laengste
+		flaeche = Rect2(flaeche.get_center() - Vector2(laengste, laengste) / 2.0, Vector2(laengste, laengste))
 	figur.scale = Vector2(faktor * seite, faktor)
 	# Die Figur so verschieben, dass die Mitte ihrer Flaeche auf dem Platz liegt.
 	figur.position = -flaeche.get_center() * figur.scale
@@ -88,8 +112,10 @@ func figur_setzen(platz: Node2D, was: Resource, kante: float, hoehe: float, seit
 	if schweben[nummer]:
 		# as_relative: von da aus, wo sie gerade ist, ein Stueck hoch und wieder zurueck.
 		var hoch_runter: Tween = figur.create_tween().set_loops()
-		hoch_runter.tween_property(figur, "position:y", -schwebe_weite, schwebe_dauer / 2.0).as_relative().set_trans(Tween.TRANS_SINE)
-		hoch_runter.tween_property(figur, "position:y", schwebe_weite, schwebe_dauer / 2.0).as_relative().set_trans(Tween.TRANS_SINE)
+		# Bewegt wird der Platz, nicht die Figur: Dreht sich der Platz (drehen), ginge die Figur sonst im Kreis statt auf und ab.
+		# Der Tween gehoert trotzdem der Figur (figur.create_tween): Wird sie geloescht, hoert er mit ihr auf.
+		hoch_runter.tween_property(platz, "position:y", -schwebe_weite, schwebe_dauer / 2.0).as_relative().set_trans(Tween.TRANS_SINE)
+		hoch_runter.tween_property(platz, "position:y", schwebe_weite, schwebe_dauer / 2.0).as_relative().set_trans(Tween.TRANS_SINE)
 
 
 # Das Rechteck, das alle Bilder einer Figur zusammen bedecken, gemessen ohne die Verkleinerung der Figur selbst.

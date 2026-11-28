@@ -9526,3 +9526,15 @@ Deine Wuensche: Beim Absturz soll der fallende Forscher gleich von unten ins Bil
 Angeschaut: Schnellcheck PASS (`spiel.gd`, `steuerung.gd`), Verify PASS. Absturz nachher: bei 1, 3, 8 und 20 Flugkraft ist der Koerper nach 0,02 Sekunden im Bild. Vier Bilder vom Absturz aus 20 Flugkraft: er kommt unten herein und landet auf der Wiese. Bretter ohne Fenster: ohne Treffer ist "Shoot" 1 Sekunde nach dem ersten Klick drin, die Tasten draussen; nach Spielbeginn beide drin; 2,7 Sekunden nach einem Schuss "Shoot" draussen, die Tasten noch drin. Mit Treffer: nach 1 Sekunde beide draussen, nach Spielbeginn beide drin. Nicht angeschaut: im Browser.
 
 **Fragen.** 1. Warum ist der untere Bildrand beim Herauszoomen immer weiter von der Kanone weg? 2. Was waere ohne `minf` in `koerper_folgen`? 3. Warum wartet "Shoot" nach dem ersten Klick 0,4 Sekunden?
+
+## Tim im Dank, mit drehender normaler Fliege (`skripte/dank.gd`, `szenen/spiel.tscn`, 29.11.2026)
+
+Dein Wunsch: Tim kommt in den Dank, er hat die normale Fliege gemalt. Sie dreht sich auf der Stelle wie im Spiel und geht dabei leicht hoch und runter.
+
+**`spiel.tscn`.** In den Listen von `Liste` steht am Ende ein zehnter Eintrag: Name "Tim", links und rechts die normale Fliege (`fliege_normal.tscn`), `schweben` true. Neue Liste `drehen`: nur bei Tim true.
+
+**`dank.gd`.** Neue Einstellungen `drehen` (je Person), `dreh_tempo` (25,12 im Bogenmass pro Sekunde, wie `drehtempo` der normalen Fliege: vier Umdrehungen pro Sekunde) und `dreh_groesse` (110). Neu `_process`: Bei einer drehenden Figur dreht es jedes Bild den Platz `Links` weiter und `Rechts` andersherum. Gedreht wird der Platz, nicht die Figur, weil die Mitte der Figur genau auf dem Platz liegt: So dreht sie sich um ihre eigene Mitte. Rechts ist die Figur gespiegelt, darum andersherum: Die beiden drehen wie Spiegelbilder. In `figur_setzen` wird `platz.rotation` wieder 0, sonst stuende nach Tim die naechste Figur schief. Eine drehende Figur steht mal quer, mal hochkant. Darum zaehlt bei ihr die laengste Seite (`dreh_groesse`), und ihre Flaeche wird ein Quadrat so gross wie diese Seite, damit sie gedreht nicht in den Namen ragt. Das Schweben bewegt jetzt den Platz statt der Figur: Sonst ginge eine drehende Figur im Kreis statt auf und ab. Der Tween gehoert weiter der Figur und hoert mit ihr auf.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Probe im Fenster, vier Bilder kurz nacheinander: Tim, beide Fliegen drehen spiegelbildlich und bleiben auf dem Brett. Nicht angeschaut: im Browser.
+
+**Fragen.** 1. Warum dreht sich der rechte Platz andersherum? 2. Was passiert ohne `platz.rotation = 0.0`, wenn man von Tim weiterblaettert? 3. Warum wuerde die Fliege im Kreis gehen, wenn das Schweben an der Figur saesse?
