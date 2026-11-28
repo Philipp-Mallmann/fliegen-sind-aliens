@@ -93,6 +93,8 @@
 [ext_resource type="Texture2D" uid="uid://1vlwr37wby86" path="res://assets/forscher/stehen/warten-kopf-1.png" id="wa_kopf1"]
 [ext_resource type="Texture2D" uid="uid://dd76awy0adhhy" path="res://assets/forscher/stehen/warten-kopf-2.png" id="wa_kopf2"]
 [ext_resource type="PackedScene" path="res://szenen/zahl.tscn" id="zahl_szene"]
+[ext_resource type="Script" path="res://skripte/papierrand.gd" id="papier_skript"]
+[ext_resource type="Material" path="res://szenen/papierrand.tres" id="papier_material"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_feuer"]
 animations = [{
@@ -913,3 +915,9 @@ layer = 3
 script = ExtResource("punkt_skript")
 zahl_szene = ExtResource("zahl_szene")
 spiel = NodePath("..")
+
+[node name="Papierrand" type="Node" parent="." node_paths=PackedStringArray("bereiche", "auslassen")]
+script = ExtResource("papier_skript")
+material = ExtResource("papier_material")
+bereiche = [NodePath("../Kanone/Figur"), NodePath("../Kanone/Arm"), NodePath("../Kanone/Haenger"), NodePath("../Kanone/Aufstehen")]
+auslassen = [NodePath("../Kanone/Arm/FeuerLinks"), NodePath("../Kanone/Arm/FeuerRechts")]

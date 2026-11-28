@@ -8453,3 +8453,20 @@ Wie in der Spec fuer die Abgabe vorgemerkt:
 Neu gestartet wird jetzt nur noch so, wie es das Spiel vorsieht: nach dem Absturz auf den Boden (`spiel.gd`, `neustart` nach dem Aufstehen).
 
 Angeschaut: Schnellcheck PASS (`spiel.gd`, `zonen.gd`), Verify PASS, keine Stelle im Code ruft die geloeschten Dinge noch auf (gesucht nach `springen(`, `TestSprung`, `neustart`-Eingabe).
+
+### Nachtrag: Papierrand um alles, was zu dir gehoert (28.11.2026)
+
+Wie in Pineapple und Mond: Figur, Kanone und Hand sehen aus wie aus Papier gerissen und aufgeklebt. Daran erkennt man, was zu dir gehoert.
+
+**`shader/papierrand.gdshader`** (neu, eine kurze Fassung des Pineapple-Shaders). Fuer jeden Bildpunkt:
+- Ist er durchsichtig (`farbe.a < 0.5`), wird in acht Richtungen (alle 45 Grad, `0.785398` ist ein Achtelkreis im Bogenmass) im Abstand `breite` nachgesehen, ob dort Bild ist. Wenn ja, steht hier Papier ueber den Rand des Fotos.
+- Ist er deckend, aber ganz am Rand der Textur, kommt das Papier nach innen: Manche Bilder (die Kanone) reichen bis an die Kante ihrer Datei, da ist aussen kein Platz.
+- `breite` wackelt mit `rauschen(...)` zwischen 55 und 145 Prozent von `breite_px`. Daher die Zacken des Risses. `rauschen` mischt Zufallszahlen benachbarter ganzer Stellen weich (`rest * rest * (3.0 - 2.0 * rest)` macht den Uebergang rund).
+- `massstab` misst im `vertex`-Teil, wie stark das Bild auf dem Bildschirm vergroessert ist (eigene Groesse mal Kamera-Zoom, `CANVAS_MATRIX * MODEL_MATRIX`). Geteilt dadurch ist der Rand ueberall gleich breit (4,5 Bildschirm-Pixel), ob das Bild gross oder klein ist und ob die Kamera zoomt.
+- Die Farbe ist Papierweiss, mit Fasern aus `assets/papier/papier_korn.png` (das Papierkorn aus Pineapple, kopiert wie schon fuer Mond).
+
+**`szenen/papierrand.tres`**: das Material (Shader plus Papierkorn).
+
+**`skripte/papierrand.gd`** (neu, Knoten `Papierrand` in `szenen/spiel.tscn`): In `_ready` geht `einrahmen` durch die `bereiche` und alle ihre Kinder (eine Funktion, die sich selbst aufruft) und gibt jedem Bild (`Sprite2D` oder `AnimatedSprite2D`) ohne eigenes Material das Papier-Material. Bereiche: `Kanone/Figur` (Totale, mit dem Kanonenarm), `Kanone/Arm` (die Kanone im Spiel), `Kanone/Haenger` (der haengende Forscher mit der Hand) und `Kanone/Aufstehen` (der fallende Forscher). Ausgelassen: das Feuer der Triebwerke.
+
+Angeschaut: Schnellcheck PASS (`papierrand.gd`), Verify PASS. Probe: Totale und Spiel nach einem Fang, Material sitzt an Kanone und Hand, Rand eng an Figur, Kanone und Arm. Wo zwei Fotos uebereinander liegen (Hand und Arm, Daumen), sieht man innen eine Naht wie bei aufgeklebten Schnipseln.

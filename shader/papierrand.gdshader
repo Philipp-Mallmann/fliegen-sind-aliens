@@ -1,0 +1,68 @@
+// Weisser Papierrand: Das Bild sieht aus, als waere es aus Papier gerissen und aufgeklebt.
+// So sind alle Dinge markiert, die zu dir gehoeren (Figur, Kanone, Hand). Vorbild: Pineapple und Mond.
+shader_type canvas_item;
+
+// Wie breit der Rand ist, in Bildschirm-Pixeln. Ueberall gleich breit, egal wie gross das Bild ist.
+uniform float breite_px = 4.5;
+// Wie grob der Rand zackt, in Bildschirm-Pixeln. Gross heisst: wenige, breite Ausrisse.
+uniform float zacken_px = 10.0;
+// Die Papierfarbe und ein etwas dunklerer Ton fuer die Fasern.
+uniform vec4 papier : source_color = vec4(0.96, 0.93, 0.86, 1.0);
+uniform vec4 papier_schatten : source_color = vec4(0.84, 0.79, 0.70, 1.0);
+// Ein Bild mit Papierkorn (aus Pineapple). Davon kommen die Fasern im Rand.
+uniform sampler2D papier_korn : repeat_enable, filter_linear;
+
+// Wie viele Bildschirm-Pixel ein Bildpunkt der Textur gerade gross ist. Wird im vertex-Teil gemessen.
+varying float massstab;
+// Die Farbe des Knotens (modulate).
+varying vec4 knoten_farbe;
+
+// Eine scheinbar zufaellige Zahl zwischen 0 und 1 fuer eine Stelle.
+float wuerfeln(vec2 stelle) {
+	return fract(sin(dot(stelle, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Weiches Rauschen: zwischen den ganzzahligen Stellen wird gleitend gemischt. Das gibt die Zacken des Risses.
+float rauschen(vec2 stelle) {
+	vec2 ganz = floor(stelle);
+	vec2 rest = fract(stelle);
+	rest = rest * rest * (3.0 - 2.0 * rest);
+	float unten = mix(wuerfeln(ganz), wuerfeln(ganz + vec2(1.0, 0.0)), rest.x);
+	float oben = mix(wuerfeln(ganz + vec2(0.0, 1.0)), wuerfeln(ganz + vec2(1.0, 1.0)), rest.x);
+	return mix(unten, oben, rest.y);
+}
+
+void vertex() {
+	knoten_farbe = COLOR;
+	// Wie stark das Bild auf dem Bildschirm vergroessert ist: eigene Groesse mal Kamera-Zoom.
+	massstab = length((CANVAS_MATRIX * MODEL_MATRIX)[0].xy);
+}
+
+void fragment() {
+	vec4 farbe = texture(TEXTURE, UV);
+	COLOR = farbe * knoten_farbe;
+	vec2 px = TEXTURE_PIXEL_SIZE;
+	// Breite und Zacken in Bildpunkten der Textur.
+	float zacken = max(zacken_px / massstab, 1.0);
+	float breite = breite_px / massstab * (0.55 + 0.9 * rauschen(UV / px / zacken));
+	float rand = 0.0;
+	if (farbe.a < 0.5) {
+		// Durchsichtige Stelle: Liegt in Randbreite das Bild? Dann steht hier Papier ueber.
+		for (int i = 0; i < 8; i++) {
+			float winkel = float(i) * 0.785398;
+			vec2 nachbar = UV + vec2(cos(winkel), sin(winkel)) * breite * px;
+			rand = max(rand, texture(TEXTURE, nachbar).a);
+		}
+		rand = smoothstep(0.3, 0.8, rand);
+	} else {
+		// Deckende Stelle ganz am Rand der Textur: Aussen ist kein Platz fuer Papier, darum liegt der Rand hier innen.
+		float bis_kante = min(min(UV.x, 1.0 - UV.x) / px.x, min(UV.y, 1.0 - UV.y) / px.y);
+		rand = 1.0 - smoothstep(breite * 0.6, breite, bis_kante);
+	}
+	if (rand > 0.01) {
+		float korn = texture(papier_korn, UV / px * massstab / 400.0).r;
+		vec3 ton = mix(papier.rgb, papier_schatten.rgb, 0.3 * korn);
+		COLOR.rgb = mix(COLOR.rgb, ton, rand);
+		COLOR.a = max(COLOR.a, rand * knoten_farbe.a);
+	}
+}
