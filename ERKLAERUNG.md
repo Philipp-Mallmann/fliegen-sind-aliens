@@ -8918,3 +8918,20 @@ Neu geordnet. Nur ein Druck mit Maus oder Finger zaehlt. `get_global_rect().has_
 Eine Folge des Lenkens mit der Maus: Wer mit der Maus zum Knopf oben rechts faehrt, laesst die Kanone dabei nach rechts fahren.
 
 **Fragen.** 1. Warum loest der Klick auf den Knopf keinen Schuss aus? 2. Wozu muss die Musik auf "Always" stehen? 3. Warum wird vor dem Neuladen `paused` auf false gesetzt?
+
+### Nachtrag: Stechfliege gespiegelt, sticht mit dem Stachel (28.11.2026)
+
+Richtigstellung zum Nachtrag davor: Die Drehung war nicht falsch, Philipp wollte die Fliege gespiegelt haben, damit sie mit den Fuessen nach rechts auf dem Arm sitzt.
+
+`skripte/stechfliege.gd`, in `_ready`: `scale.x = -1.0` spiegelt die ganze Fliege (alle Bilder sind ihre Kinder). Gespiegelt und um `-PI / 2` gedreht ist genau das Spiegelbild der alten Haltung (ungespiegelt und um `+PI / 2` gedreht).
+
+`szenen/stechfliege.tscn`: neuer `Marker2D` `Stachel` auf (-63,47 / 20,68). Das ist die Spitze des Stachels: im Bild der Fliege bei Pixel x 8, y 260 (Philipp), die Bildmitte ist (296,5 / 166), mal die Bildgroesse 0,22.
+
+Neu `sitz_ort`: wo ihre Mitte beim Sitzen ist.
+```gdscript
+	var sitzend: Transform2D = Transform2D(sitz_drehung, Vector2(-1.0, 1.0), 0.0, Vector2.ZERO)
+	sitz_ort = ziel - sitzend * $Stachel.position
+```
+Ein `Transform2D` beschreibt Drehen, Strecken (hier: spiegeln) und Verschieben auf einmal. `sitzend * $Stachel.position` sagt, wo der Stachel liegt, wenn die Fliege so gedreht und gespiegelt ist, gemessen von ihrer Mitte. Zieht man das vom `ziel` ab, landet die Stachelspitze genau auf dem `ziel`, der Stichstelle. Anflug und Abflug gehen jetzt zu und von `sitz_ort`, der Blutfleck kommt wie bisher auf `ziel`.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Probe: sitzende Fliege, Stachelspitze, Stichstelle und Blutfleck liegen aufeinander.

@@ -9,7 +9,7 @@ extends Node2D
 # Wie lange sie auf dem Arm sitzt, in Sekunden.
 @export var sitzzeit: float = 0.8
 # Wie weit sie sich zum Sitzen dreht. PI / 2 ist eine Vierteldrehung, also hochkant. Minus heisst: gegen den Uhrzeigersinn.
-# Bis 28.11. stand hier +PI / 2, da drehte sie sich falsch herum (Philipp: "genau andersrum um 90 Grad").
+# Weil sie gespiegelt ist (siehe _ready), sitzt sie mit -PI / 2 wie das Spiegelbild der alten Haltung: Fuesse nach rechts.
 @export var sitz_drehung: float = -PI / 2.0
 # Woher sie kommt und wohin sie wieder fliegt, von der Stelle auf dem Arm aus gesehen, in Pixeln.
 @export var anflug_von: Vector2 = Vector2(-600.0, -900.0)
@@ -21,8 +21,10 @@ extends Node2D
 # Wie lange der Blutfleck braucht, bis er verblasst ist, in Sekunden.
 @export var stich_dauer: float = 3.0
 
-# Die Stelle auf dem Arm, an der sie sich hinsetzt. Setzt der Stecher, bevor sie ins Spiel kommt.
+# Die Stelle auf dem Arm, in die sie sticht. Setzt der Stecher, bevor sie ins Spiel kommt.
 var ziel: Vector2 = Vector2.ZERO
+# Wo ihre Mitte beim Sitzen ist: so weit neben dem ziel, dass die Spitze des Stachels (Knoten Stachel) genau auf ziel liegt.
+var sitz_ort: Vector2 = Vector2.ZERO
 # Wo der Bogen gerade anfaengt und wo er aufhoert.
 var bogen_start: Vector2 = Vector2.ZERO
 var bogen_ende: Vector2 = Vector2.ZERO
@@ -31,8 +33,14 @@ var bogen_mitte: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	position = ziel + anflug_von
-	bogen_setzen(position, ziel, -ausholen)
+	# Gespiegelt: Im Bild schaut sie nach links, so schaut sie nach rechts und sitzt mit den Fuessen nach rechts auf dem Arm.
+	scale.x = -1.0
+	# Wie die Fliege beim Sitzen liegt: gedreht um sitz_drehung und gespiegelt. Damit wird ausgerechnet, wo der Stachel
+	# dann im Verhaeltnis zu ihrer Mitte ist, und die Mitte so weit vom ziel weg gesetzt.
+	var sitzend: Transform2D = Transform2D(sitz_drehung, Vector2(-1.0, 1.0), 0.0, Vector2.ZERO)
+	sitz_ort = ziel - sitzend * $Stachel.position
+	position = sitz_ort + anflug_von
+	bogen_setzen(position, sitz_ort, -ausholen)
 	var ablauf: Tween = create_tween()
 	ablauf.tween_method(bogen_fliegen, 0.0, 1.0, flugzeit)
 	ablauf.tween_property(self, "rotation", sitz_drehung, 0.15)
@@ -68,4 +76,4 @@ func stechen() -> void:
 
 
 func abflug_vorbereiten() -> void:
-	bogen_setzen(ziel, ziel + abflug_nach, ausholen)
+	bogen_setzen(sitz_ort, sitz_ort + abflug_nach, ausholen)

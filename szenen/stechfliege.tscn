@@ -75,6 +75,9 @@ position = Vector2(20.2, -64.1)
 scale = Vector2(0.22, 0.22)
 texture = ExtResource("f_vorn_1")
 
+[node name="Stachel" type="Marker2D" parent="."]
+position = Vector2(-63.47, 20.68)
+
 [node name="Flattern" type="AnimationPlayer" parent="."]
 libraries = {
 &"": SubResource("AnimationLibrary_fluegel")
