@@ -9585,3 +9585,15 @@ Bisher drehte sich die Figur in `_process` mit festem Tempo, ohne Pause. `_proce
 Angeschaut: Schnellcheck PASS (`wolken.gd`, `dank.gd`), Verify PASS. Ohne Fenster gemessen: Drehtempo von Tims Fliege alle 0,4 Sekunden: 4,8 / 13,9 / 20,5 / 24,2 / 24,0 / 20,6 / 13,4 / 4,4 / dann 0 fuer 2 Sekunden. Wolken: die Zahlen oben. Nicht angeschaut: im Fenster.
 
 **Fragen.** 1. Warum hat der Zufall einen festen Startwert? 2. Warum muss die Drehung genau eine ganze Zahl von Umdrehungen lang sein? 3. Was passiert mit der Schleife, wenn man zum naechsten Namen blaettert?
+
+## Glanz bleibt nicht mehr auf dem Einstellungs-Symbol stehen (`skripte/titel.gd`, 29.11.2026)
+
+Dein Fund: Das Einstellungs-Symbol blieb mit dem Glanz darauf haengen, als waere die Animation eingefroren.
+
+**Ursache.** Den Glanz auf dem Symbol steuert `titel.gd` (`glanz_fahren`): Erst wandert der Streifen, danach setzt eine Zeile ihn weit weg (-10000). Der Titel wird aber geloescht, sobald man klickt oder zum ersten Mal trifft (`ausblenden`, am Ende `queue_free`). Passiert das, waehrend der Streifen gerade ueber dem Symbol ist, endet die Fahrt mittendrin, und die Zeile zum Wegsetzen kommt nie. Das Symbol selbst bleibt aber da, mit dem Streifen darauf.
+
+**Neu `_exit_tree()`.** Godot ruft es immer auf, wenn ein Knoten den Baum verlaesst, also auch beim Loeschen und beim Neustart der Szene. Dort wird der Streifen auf dem Symbol weggesetzt. `is_instance_valid(ecke_glanz)` prueft vorher, ob es das Symbol noch gibt: Beim Neustart kann es schon vor dem Titel geloescht sein.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Probe ohne Fenster: gewartet, bis der Streifen auf dem Symbol war (Ort 50), dann den Titel ausgeblendet. 1,5 Sekunden spaeter: Titel weg, Streifen bei -10000, also nicht mehr zu sehen.
+
+**Fragen.** 1. Warum reichte die Zeile am Ende von `glanz_fahren` nicht? 2. Was waere ohne `is_instance_valid`?

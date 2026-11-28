@@ -45,6 +45,16 @@ func glanz_fahren(material: ShaderMaterial, von: float, bis: float) -> void:
 	material.set_shader_parameter("glanz_ort", -10000.0)
 
 
+# Wird der Titel geloescht, waehrend der Glanz gerade ueber dem Einstellungs-Symbol laeuft, endet seine Fahrt mittendrin,
+# und die Zeile, die den Streifen wegsetzt (glanz_fahren), kommt nie. Der Streifen bliebe dann auf dem Symbol stehen
+# (Philipp, 29.11.: "eingefroren"). Das Symbol gehoert nicht zum Titel und bleibt da, darum wird es hier aufgeraeumt.
+# _exit_tree kommt immer, wenn der Knoten den Baum verlaesst: beim Ausblenden, aber auch beim Neustart der Szene.
+func _exit_tree() -> void:
+	# is_instance_valid: Beim Neustart der Szene kann das Symbol schon vor dem Titel geloescht sein.
+	if is_instance_valid(ecke_glanz):
+		ecke_glanz.material.set_shader_parameter("glanz_ort", -10000.0)
+
+
 func _input(ereignis: InputEvent) -> void:
 	if (ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch) and ereignis.pressed:
 		ausblenden()
