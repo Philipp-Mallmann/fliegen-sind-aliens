@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shader/papierrand.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/papier/papier_korn.png" id="2_korn"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/breite_px = 9.0
+shader_parameter/zacken_px = 14.0
+shader_parameter/papier_korn = ExtResource("2_korn")

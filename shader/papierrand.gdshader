@@ -30,6 +30,9 @@ varying float massstab;
 varying vec4 knoten_farbe;
 // Wo dieser Bildpunkt auf der Ebene liegt. Zum Vergleich mit aussparen.
 varying vec2 welt;
+// Die Ecke des Bildes, in der eigenen Einheit des Knotens (bei einem Sprite Bildpunkte der Textur, bei einem
+// Menuebild Pixel der Flaeche). Daran sieht man, ob ein Menuebild seine Textur verkleinert zeigt.
+varying vec2 lokal;
 
 // Eine scheinbar zufaellige Zahl zwischen 0 und 1 fuer eine Stelle.
 float wuerfeln(vec2 stelle) {
@@ -51,15 +54,20 @@ void vertex() {
 	// Wie stark das Bild auf dem Bildschirm vergroessert ist: eigene Groesse mal Kamera-Zoom.
 	massstab = length((CANVAS_MATRIX * MODEL_MATRIX)[0].xy);
 	welt = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	lokal = VERTEX;
 }
 
 void fragment() {
 	vec4 farbe = texture(TEXTURE, UV);
 	COLOR = farbe * knoten_farbe;
 	vec2 px = TEXTURE_PIXEL_SIZE;
+	// Ein Menuebild (TextureRect) zeigt seine Textur oft verkleinert, ohne dass der Knoten selbst verkleinert ist.
+	// dFdx misst, wie viel sich ein Wert von einem Bildpunkt zum naechsten aendert: einmal die Flaeche, einmal die Textur.
+	// Das Verhaeltnis ist die Verkleinerung. Bei einem Sprite ist es 1, dort bleibt alles wie vorher.
+	float gezeigt = massstab * abs(dFdx(lokal.x)) / max(abs(dFdx(UV.x / px.x)), 0.0001);
 	// Breite und Zacken in Bildpunkten der Textur.
-	float zacken = max(zacken_px / massstab, 1.0);
-	float breite = breite_px / massstab * (0.55 + 0.9 * rauschen(UV / px / zacken));
+	float zacken = max(zacken_px / gezeigt, 1.0);
+	float breite = breite_px / gezeigt * (0.55 + 0.9 * rauschen(UV / px / zacken));
 	float rand = 0.0;
 	if (farbe.a < schwelle) {
 		// Durchsichtige Stelle: Liegt in Randbreite das Bild? Dann steht hier Papier ueber.
@@ -80,7 +88,7 @@ void fragment() {
 		rand = 0.0;
 	}
 	if (rand > 0.01) {
-		float korn = texture(papier_korn, UV / px * massstab / 400.0).r;
+		float korn = texture(papier_korn, UV / px * gezeigt / 400.0).r;
 		vec3 ton = mix(papier.rgb, papier_schatten.rgb, 0.3 * korn);
 		COLOR.rgb = mix(COLOR.rgb, ton, rand);
 		COLOR.a = max(COLOR.a, rand * knoten_farbe.a);

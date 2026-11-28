@@ -122,6 +122,7 @@
 [ext_resource type="Texture2D" uid="uid://1vlwr37wby86" path="res://assets/forscher/stehen/warten-kopf-1.png" id="wa_kopf1"]
 [ext_resource type="Texture2D" uid="uid://dd76awy0adhhy" path="res://assets/forscher/stehen/warten-kopf-2.png" id="wa_kopf2"]
 [ext_resource type="PackedScene" path="res://szenen/zahl.tscn" id="zahl_szene"]
+[ext_resource type="Material" path="res://szenen/papierrand_fliege.tres" id="papier_fliege"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
 animations = [{
@@ -728,6 +729,7 @@ script = ExtResource("27_efliege")
 halbe_groesse = 150.0
 
 [node name="Bild" type="Sprite2D" parent="Einstellungsfliege" unique_id=563941528]
+material = ExtResource("papier_fliege")
 scale = Vector2(0.39, 0.39)
 texture = ExtResource("efliege_bild")
 
@@ -769,10 +771,10 @@ stretch_mode = 1
 
 [node name="Fliege" type="ColorRect" parent="Einstellungen/Wand" unique_id=444617737]
 layout_mode = 0
-offset_left = 978.0
-offset_top = -43.0
-offset_right = 1107.0
-offset_bottom = 86.0
+offset_left = 961.0
+offset_top = 8.0
+offset_right = 1124.0
+offset_bottom = 171.0
 mouse_filter = 2
 color = Color(0.15, 0.15, 0.15, 0)
 
@@ -784,6 +786,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+material = ExtResource("papier_fliege")
 texture = ExtResource("efliege_bild")
 expand_mode = 1
 stretch_mode = 5
@@ -845,10 +848,10 @@ groesse = 44
 
 [node name="Ecke" type="ColorRect" parent="Einstellungen" unique_id=1589068475]
 visible = false
-offset_left = 1330.0
-offset_top = 20.0
+offset_left = 1306.0
+offset_top = 8.0
 offset_right = 1420.0
-offset_bottom = 110.0
+offset_bottom = 122.0
 mouse_filter = 2
 color = Color(0.15, 0.15, 0.15, 0)
 
@@ -860,6 +863,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+material = ExtResource("papier_fliege")
 texture = ExtResource("efliege_bild")
 expand_mode = 1
 stretch_mode = 5

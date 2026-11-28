@@ -8967,3 +8967,15 @@ Angeschaut: Schnellcheck PASS (`regler.gd`, `papierrand.gd`), Verify PASS. Probe
 - `szenen/spiel.tscn`: `Einstellungsfliege` auf y 1370 statt 1312 (tiefer in der Wiese). Die Pfosten und Nummern 0 bis 7 am Boden (`Boden/Pfosten1` bis `8`, `Boden/Nummer0` bis `7`) sind geloescht; sie waren eine Hilfe zum Testen, wo man steht.
 
 Angeschaut: Verify PASS. Probe: Fliege auf der Wiese vergroessert, rundum mit Papierkante, nicht abgeschnitten; Totale ohne Nummern.
+
+### Nachtrag: Breiter Papierrand an der Einstellungsfliege, auch in Menuebildern richtig (28.11.2026)
+
+- `szenen/papierrand_fliege.tres` (neu): dasselbe Papier-Material, aber `breite_px` 9 statt 4,5 und `zacken_px` 14. Es sitzt an den drei Fliegenbildern (Wiese, Wand, Knopf oben rechts); weil sie damit schon ein Material haben, laesst `papierrand.gd` sie aus.
+- `assets/einstellungen/einstellungsfliege.png`: rundum 120 statt 30 Pixel durchsichtiger Rand, sonst haette der breitere Rand im kleinen Knopf keinen Platz. Die Kaesten fuer Wand und Knopf sind entsprechend groesser, damit die Fliege darin gleich gross bleibt. Die Fliege an der Wand sitzt jetzt ganz im Bild (oben 8 statt -60).
+- `shader/papierrand.gdshader`: Bisher war der Rand in Menuebildern viel zu duenn. Ein `TextureRect` zeigt seine Textur verkleinert, ohne dass der Knoten verkleinert ist; `massstab` (aus `MODEL_MATRIX`) war dort 1, obwohl die Textur auf ein Zehntel geschrumpft war. Neu:
+```glsl
+	float gezeigt = massstab * abs(dFdx(lokal.x)) / max(abs(dFdx(UV.x / px.x)), 0.0001);
+```
+`dFdx` sagt, wie stark sich ein Wert von einem Bildpunkt zum rechts daneben aendert. `lokal` ist die Stelle in der eigenen Einheit des Knotens, `UV / px` die Stelle in Pixeln der Textur. Teilt man das eine durch das andere, kommt heraus, wie gross ein Texturpixel gerade gezeigt wird. Bei einem Sprite sind beide Einheiten gleich (das Verhaeltnis ist 1), dort aendert sich nichts. Breite, Zacken und Papierkorn rechnen jetzt mit `gezeigt`. Dadurch sind auch die Raender an Holzschildern und Naegeln jetzt genau so breit wie gedacht (4,5 Pixel).
+
+Angeschaut: Verify war zuerst FAIL (die Variable hiess zweimal `massstab`, der Shader liess sich nicht uebersetzen, alle Raender waren weg), nach dem Umbenennen in `gezeigt` PASS. Probe: Fliege auf der Wiese, an der Wand und im Knopf oben rechts mit breitem Rand, ganz im Bild; Schilder und Naegel weiter mit Rand.
