@@ -213,6 +213,15 @@ func wegschwenken(dauer: float) -> void:
 	schwenk.tween_property($Schulter, "rotation", $Schulter.rotation - deg_to_rad(wegschwenk_winkel), dauer)
 
 
+# Fuer das Ende im All (ende.gd): Der Kanonenarm ist wieder da und haengt still am Forscher, in einem festen Winkel.
+# Zielen und schiessen geht nicht mehr (aktiv bleibt false). relativ stammt noch vom Anhaengen in der Totale.
+func ende_haengen(winkel: float) -> void:
+	aktiv = false
+	folgt = true
+	$Schulter.visible = true
+	$Schulter.rotation = winkel
+
+
 # Wird von spiel.gd gerufen, wenn die Kamera angekommen ist: Der Arm mit der Kanone verschwindet, die Figur pendelt nicht mehr mit.
 # Ab jetzt sieht man die Kanone des Spiels und die Hand des haengenden Forschers.
 func ausschalten() -> void:

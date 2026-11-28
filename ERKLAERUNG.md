@@ -9187,3 +9187,63 @@ Angeschaut: Verify PASS. Probe: beide Feuer an, eisblau wie das Leuchten des Hoe
 Die 21 Bilder `assets/forscher/hoehenmesser/haengen/hoehenmesser-000.png` bis `-100.png` sind neu gefaerbt: Wo der Hoehenmesser leuchtet (Cyan, kraeftig genug), kommen Farbton und Saettigung jetzt vom Feuer der Triebwerke (um 137 Grad gedreht wie im Spiel), die Helligkeit bleibt die des Hoehenmessers. Das Feuerbild wurde dafuer auf die Groesse des Hoehenmessers gelegt und Stelle fuer Stelle uebernommen, vorher weichgezeichnet (der Farbton als Pfeil auf dem Farbkreis gemittelt, damit er nicht springt) und auf das Spektrum des Feuers begrenzt (Tuerkis 160 bis Eisblau 200 Grad). So schwankt das Leuchten wie das Feuer, von Tuerkis-Gruen oben bis Eisblau unten. Gerechnet ausserhalb des Spielordners; Code und die leeren Hoehenmesser am Boden sind unveraendert.
 
 Angeschaut: Stufen 0, 25, 50, 75, 100 nebeneinander; keine Ausreisser-Pixel mehr (der erste Versuch hatte bunte Punkte vom Rand des Feuerbilds).
+
+
+## Das Ende im All: die Untertasse (`skripte/ende.gd`, `szenen/ende.tscn`, `skripte/wolken.gd`, 28.11.2026)
+
+Dein Wunsch: Bei 100 Flugkraft kommt die Untertasse der Fliegen. Bild 1 fliegt aus dem oberen Drittel von links herein, ist dabei erst ein Drittel so gross und wird auf dem Weg in die Mitte gross. Am Ende schwingt sie kurz zurueck und wieder vor. Dann laufen Bild 1 bis 3 ab. Die Kanone faehrt nach unten weg. Der Forscher mit Kanonenarm, Faeden und Fliegen wird klein (etwa ein Fuenftel so breit wie die Untertasse), kommt unter die Untertasse und steigt hinter ihr hinein. Was die Untertasse beruehrt, ist weg und kommt oben nicht wieder heraus. Waehrenddessen wippt sie. Danach Bild 4, sie zittert und wird zu ihrer eigenen Mitte hin winzig, bis sie weg ist. Die Wolken hoeren kurz unter dem All auf, darueber ist nur noch die Pappe. Die Schrift "Im All!" gibt es nicht mehr.
+
+### Die Bilder (`assets/untertasse/ende/untertasse-1.png` bis `-4.png`)
+
+Aus deinen vier Photoshop-Dateien (je zwei Ebenen: grosse Untertasse unten, kleine oben) und deiner Anordnung in Krita (gespeichert hat Krita sie nur als automatische Sicherung, die liegt jetzt als `assets/untertasse/kra/untertasse-angeordnet.kra` daneben). Fuer jedes Bild aus Krita ist ausgerechnet, welches Foto es ist und wie gross und wo es steht (Bild 1 hattest du um 9 Prozent vergroessert). Dann sind die zwei Ebenen einzeln so hingesetzt und ein gruenes Leuchten dazugelegt: eines hinter dem ganzen Schiff und eines zwischen den Ebenen, das aus dem Spalt scheint. Jedes Bild ist auf seinen Inhalt zugeschnitten. Wo seine Mitte auf dem Bildschirm steht, steht in `orte`.
+
+### `szenen/ende.tscn` - neu
+
+- `Ende` (Node2D, `ende.gd`): sitzt in `spiel.tscn` an der Kanone bei (-720, -1060). Die Kamera zeigt im Flug die Kanone 520 Pixel ueber der Bildmitte, und das Bild ist 1440 x 1080. Also ist (-720, -1060) genau die linke obere Ecke des Bildschirms. Darum sind alle Orte in `ende.gd` Bildschirm-Pixel, genau wie in Krita.
+- `Maske` (Polygon2D) mit `clip_children = 1`: Alles, was in diesem Knoten liegt, wird nur dort gezeichnet, wo die Maske selbst liegt. Die Maske ist ein riesiges Rechteck, dessen Oberkante `maske_setzen` verschiebt.
+- `Maske/Abflug` (Node2D): Hier hinein werden am Ende Forscher, Figur, Faecher und Griff umgehaengt, damit sie zusammen klein werden.
+- `Untertasse` (Sprite2D) mit `z_index = 10`: wird ueber allem anderen der Kanone gemalt. Darum liegt der Forscher hinter ihr.
+
+### `skripte/ende.gd` - neu
+
+Oben die Einstellungen in drei Gruppen (`@export_group`, im Inspector aufklappbar): Anflug, Forscher, Abflug. Jede hat einen Kommentar.
+
+`_ready`: Das Ende ist unsichtbar, und die Maske beginnt bei -100000, schneidet also noch nichts ab.
+
+`_process`: Solange `wippt` true ist, geht die Untertasse auf und ab. `sin` liefert eine Welle zwischen -1 und 1. `wipp_zeit / wippen_dauer * TAU` heisst: Nach `wippen_dauer` Sekunden ist eine ganze Welle durch. Bewegt wird `offset` (wohin das Bild innerhalb des Knotens rutscht), nicht `position`. So stoert das Wippen keine andere Fahrt.
+
+`starten()`: der ganze Ablauf von oben nach unten. `await` heisst: Hier wartet die Funktion, bis die Fahrt (oder der Timer) fertig ist, und macht dann in der naechsten Zeile weiter. Das Spiel laeuft waehrenddessen weiter.
+
+`anfliegen()`: Die Untertasse startet bei `start_ort` (-300, 180), links ausserhalb, in der Mitte des oberen Drittels, mit `start_groesse` 1/3. Ort und Groesse fahren gleichzeitig (`set_parallel`) zu Bild 1 in der Mitte. `EASE_OUT` heisst: Am Ende wird sie langsam. Dann der Ausgleich: `richtung` ist die Flugrichtung als Pfeil der Laenge 1 (`normalized`). Die Untertasse faehrt 16 Pixel dagegen zurueck, dann 6 Pixel (0,4 mal 16) ueber das Ziel hinaus, dann aufs Ziel. Jeder Schritt dauert 0,22 Sekunden.
+
+Bild 2 und 3: je `bild_dauer` (1/12 Sekunde, wie in deiner Krita-Datei mit 12 Bildern pro Sekunde) warten, dann `bild_setzen`.
+
+`forscher_hinein()`:
+- Die Kanone (`Arm`) faehrt in 0,6 Sekunden 700 Pixel nach unten und wird dann versteckt (`arm.hide`). Die graue Hand `RechteHand` wird ausgeblendet.
+- `Abflug` wird auf den Griff gesetzt. Um diesen Punkt (die Hand) schrumpft spaeter alles.
+- `reparent(abflug)` haengt Figur, Haenger, Faecher und Griff in `Abflug` um. Sie springen dabei nicht, weil `reparent` ihren Ort auf dem Bildschirm beibehaelt. Die Faeden haengen am Griff und kommen mit. Die Nadeln mit den Fliegen sind Kinder des Faechers und kommen mit.
+- `figur.ende_haengen(...)`: der Kanonenarm ist wieder da (siehe unten).
+- `klein`: Die Untertasse in Bild 3 ist 871 Pixel breit, ein Fuenftel davon ist 174. Forscher und Fliegen sind in voller Groesse etwa 1200 breit (`gruppen_breite`). 174 / 1200 ist der Massstab.
+- Erste Fahrt (1,8 Sekunden): `Abflug` faehrt unter die Untertasse (Unterkante plus 60 Pixel) und wird klein. Gleichzeitig wird der Forscher selbst (`Inhalt`) von 1,9 (nur der Arm im Bild) wieder auf 0,935 gesetzt, seine Groesse in der Totale. So sieht man ihn ganz.
+- `maske_setzen(orte[2].y)`: Ab jetzt wird alles ueber der Mitte der Untertasse nicht mehr gezeichnet. Weil die Untertasse davor liegt, sieht man zwischen ihrer Unterkante und ihrer Mitte den Forscher auch nicht. Was hinter ihr hochsteigt, ist also weg, sobald es sie beruehrt.
+- Zweite Fahrt (2,2 Sekunden): nach oben, bis auch die Fuesse ueber der Mitte sind (1100 Pixel Koerperlaenge mal Massstab).
+
+Danach Bild 4, `zittern()`: `tween_method` ruft `wackeln` 0,7 Sekunden lang in jedem Bild auf. `wackeln` setzt den `offset` jedes Mal zufaellig bis zu 5 Pixel daneben. Zum Schluss wird `scale` in 1 Sekunde zu 0. `EASE_IN` heisst: erst langsam, dann immer schneller weg. Ein Sprite2D ist um seine Mitte gezeichnet, also schrumpft er zu seiner eigenen Mitte.
+
+### `skripte/start_totale.gd` - `ende_haengen(winkel)` neu
+
+Der Kanonenarm (`Schulter`) wird wieder sichtbar und auf einen festen Winkel gestellt. `folgt = true` laesst die Figur wieder am Forscher mitpendeln, mit `relativ` vom Anhaengen in der Totale. `aktiv` bleibt false: Zielen und schiessen geht nicht. Der Winkel ist 205 Grad (`arm_winkel` in `ende.gd`): nach unten und etwas nach links. Bei 160 lag der Arm in der Probe genau hinter dem Koerper.
+
+### `skripte/wolken.gd` - neu, am Knoten `Wolken`
+
+Bisher hat sich `Wolken` nach oben endlos wiederholt (`repeat_size.y` 1600). Jetzt ist `repeat_size.y` 0: nach oben keine Wiederholung mehr. Stattdessen legt `reihen_anlegen` Kopien der vier Wolken Reihe fuer Reihe uebereinander, alle 1600 Pixel, eine Reihe unter dem Boden und dann nach oben. Eine Kopie entsteht nur, wenn ihre Mitte tiefer als `oberste_wolke` (-29780) liegt. Bei 100 Flugkraft ist der untere Bildrand bei -29980, eine Wolke ist hoechstens etwa 400 hoch: Dort ist also keine mehr zu sehen, eine Flugkraft tiefer schon. Die Schleife hoert auf, wenn in einer Reihe keine Wolke mehr passt. `call_deferred` startet das Anlegen erst nach allen `_ready`: Dann hat `PapierrandWolken` den Wolken schon ihren Rand gegeben, und `duplicate()` kopiert ihn mit.
+
+### `skripte/spiel.gd`
+
+- Neu `im_all`: true, sobald 100 erreicht sind. `fliege_zaehlen` und `fliege_verlieren` hoeren dann sofort auf (`return`). Ein Fang danach wuerde sonst `$Kanone/Haenger` suchen, der dann in `Ende` haengt.
+- Bei 100: `steigen.tween_callback($Kanone/Ende.starten)`: Wenn die Kanone oben angekommen ist, startet das Ende. Der Erzeuger macht keine neuen Fliegen mehr (`set_process(false)`), jede freie Fliege bekommt eine Fluchtrichtung von der Kanone weg. Der Fahr-Hinweis wird ausgeblendet.
+- Die Schrift "Im All!" (`Bedienung/Sieg`) ist aus `spiel.tscn` geloescht, die Zeile, die sie zeigte, auch (Wunsch ueber den anderen Chat).
+
+Angeschaut: Schnellcheck PASS (`spiel.gd`, `start_totale.gd`, `ende.gd`, `wolken.gd`), Verify PASS. Probe im Fenster: Flugkraft 95 mit fuenf Nadeln am Griff, dann die letzten 5, alle halbe Sekunde ein Bild. Bei 95 noch eine Wolke, auf dem Weg nach oben zieht die letzte nach unten weg, bei 100 keine. Untertasse kommt von links oben, wird gross, kippt, Kanone faehrt weg, Forscher mit Kanonenarm wird klein und verschwindet von unten in der Untertasse, ueber ihr erscheint nichts. Bild 4 schrumpft weg. Nicht angeschaut: mit echten Fliegen an den Nadeln, und das Gefuehl (Zeiten, Schwung).
+
+**Fragen.** 1. Warum steht die Untertasse ueber dem Forscher, obwohl der spaeter umgehaengt wird? 2. Was passiert, wenn man `maske_setzen` schon vor der ersten Fahrt aufruft? 3. Warum braucht `wolken.gd` `call_deferred`?

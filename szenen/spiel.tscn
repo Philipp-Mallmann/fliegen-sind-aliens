@@ -116,6 +116,8 @@
 [ext_resource type="Texture2D" uid="uid://dvlg44owkko2j" path="res://assets/forscher/stehen/stehen-kopf-2.png" id="st_kopf2"]
 [ext_resource type="PackedScene" path="res://szenen/wolke_bewegt.tscn" id="w4"]
 [ext_resource type="PackedScene" path="res://szenen/wolke_bewegt2.tscn" id="w5"]
+[ext_resource type="PackedScene" path="res://szenen/ende.tscn" id="ende_szene"]
+[ext_resource type="Script" path="res://skripte/wolken.gd" id="wolken_skript"]
 [ext_resource type="Script" uid="uid://cvku0lkffoxw1" path="res://skripte/warten.gd" id="warten_skript"]
 [ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-1-hoehenmesser.png" id="wa_koerper1"]
 [ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-2-hoehenmesser.png" id="wa_koerper2"]
@@ -339,8 +341,9 @@ expand_mode = 1
 stretch_mode = 1
 
 [node name="Wolken" type="Parallax2D" parent="." unique_id=2144808862]
-repeat_size = Vector2(2600, 1600)
+repeat_size = Vector2(2600, 0)
 repeat_times = 4
+script = ExtResource("wolken_skript")
 
 [node name="AnfangNormal" parent="Wolken" unique_id=806549534 instance=ExtResource("w4")]
 position = Vector2(300, 300)
@@ -679,18 +682,6 @@ text = "Maus zur Seite, A/D oder Pfeiltasten: fahren"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Sieg" type="Label" parent="Bedienung" unique_id=1754753577]
-visible = false
-offset_top = 440.0
-offset_right = 1440.0
-offset_bottom = 640.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 140
-text = "Im All!"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Ton" type="Node" parent="." unique_id=1348607761]
 
 [node name="Steigen" type="AudioStreamPlayer" parent="Ton" unique_id=62759776]
@@ -974,3 +965,7 @@ material = SubResource("ShaderMaterial_gruen")
 offset_right = 1440.0
 offset_bottom = 1080.0
 mouse_filter = 2
+
+[node name="Ende" parent="Kanone" node_paths=PackedStringArray("kanone") instance=ExtResource("ende_szene")]
+position = Vector2(-720, -1060)
+kanone = NodePath("..")

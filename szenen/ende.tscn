@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/ende.gd" id="1_ende"]
+[ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-1.png" id="u1"]
+[ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-2.png" id="u2"]
+[ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-3.png" id="u3"]
+[ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-4.png" id="u4"]
+
+[node name="Ende" type="Node2D"]
+script = ExtResource("1_ende")
+bilder = Array[Texture2D]([ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4")])
+orte = Array[Vector2]([Vector2(713, 591), Vector2(711, 527), Vector2(720.5, 483.5), Vector2(697, 485.5)])
+
+[node name="Maske" type="Polygon2D" parent="."]
+clip_children = 1
+
+[node name="Abflug" type="Node2D" parent="Maske"]
+
+[node name="Untertasse" type="Sprite2D" parent="."]
+z_index = 10
+texture = ExtResource("u1")
+position = Vector2(713, 591)

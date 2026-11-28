@@ -78,6 +78,8 @@ var armfahrt: Tween = null
 var kanonenfahrt: Tween = null
 # Wo die Kanone stand, als der Hinweis zum Fahren erschien.
 var hinweis_start_x: float = 0.0
+# true heisst: 100 Flugkraft sind erreicht, das Ende mit der Untertasse laeuft. Ab dann zaehlt kein Fang und kein Verlust mehr.
+var im_all: bool = false
 
 
 func _ready() -> void:
@@ -207,6 +209,9 @@ func erster_fang(nadel: Node2D) -> void:
 
 
 func fliege_zaehlen(dazu: int) -> void:
+	# Im All zaehlt nichts mehr: Der Forscher und die Fliegen sind dann schon an die Untertasse uebergeben.
+	if im_all:
+		return
 	flugkraft += dazu
 	anzeige_schreiben()
 	aufstehen_abbrechen()
@@ -221,7 +226,14 @@ func fliege_zaehlen(dazu: int) -> void:
 	steigen.tween_callback(entsperren)
 	kamera_fahren(zoom_luft, versatz_luft, steigdauer)
 	if flugkraft >= ziel:
-		$Bedienung/Sieg.visible = true
+		im_all = true
+		# Oben angekommen, beginnt das Ende mit der Untertasse (ende.gd). Eine Schrift "Im All!" gibt es nicht mehr.
+		steigen.tween_callback($Kanone/Ende.starten)
+		# Keine neuen Fliegen mehr, die freien fliegen davon, jede von der Kanone weg.
+		$Erzeuger.set_process(false)
+		$Bedienung/Hinweis.visible = false
+		for fliege in $Erzeuger.get_children():
+			fliege.flucht = $Kanone.position.direction_to(fliege.position)
 		$Ton/Sieg.play()
 		$Musik.ende_spielen()
 		$Kanone.set_process(false)
@@ -231,6 +243,8 @@ func fliege_zaehlen(dazu: int) -> void:
 
 
 func fliege_verlieren(weg: int) -> void:
+	if im_all:
+		return
 	flugkraft -= weg
 	anzeige_schreiben()
 	if steigen != null:
