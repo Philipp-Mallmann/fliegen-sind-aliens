@@ -9473,3 +9473,22 @@ Pappe und naechste Pappe teilen sich in `spiel.tscn` ein Material mit dem Shader
 Angeschaut: Schnellcheck PASS (`hindernis.gd`, `hintergrund.gd`), Verify PASS. Probe ohne Fenster mit einem Stein, 5 Sekunden Warnung. Bei Flugkraft 20: Schild an erst 0,95 Sekunden vor dem Fall, dann immer schneller. Bei Flugkraft 60: an bei 3,0 und 1,8 Sekunden vorher (langsam), danach ab 0,95 schnell. Am Boden: erste Pappe Saettigung 1,0 und Aufhellen 0, die naechste 0,7. Nicht angeschaut: die blaue Pappe mit den blauen Fliegen im Bild.
 
 **Fragen.** 1. Warum braucht die naechste Pappe ein eigenes Material? 2. Was waere, wenn `vorwarn_ab` 0 ist? 3. Warum faengt das Vorwarnen mit "an" an?
+## Schnelle Fliege 5 wert, Arten kommen abwechselnd nach (`skripte/erzeuger.gd`, `szenen/fliege_schnell.tscn`, 29.11.2026)
+
+Dein Wunsch: Die schnelle Fliege ist einen Punkt mehr wert. Und in der ersten Zone sind mal drei schnelle auf einmal da, mal keine. Hoechstens so viele wie bisher, aber immer welche.
+
+**`fliege_schnell.tscn`.** `flugkraft` von 4 auf 5.
+
+**Was gemessen wurde.** Eine Probe ohne Fenster, 5 Minuten in der ersten Zone, alle halbe Sekunde gezaehlt, welche Fliegen im Bild sind (hoechstens 720 Pixel neben der Kanone, nicht auf der Flucht).
+- Kanone steht still, vorher: nach einer Weile waren fast immer alle vier Fliegen schnelle (449 von 600 Proben). Die normale wippt und flieht oefter aus dem Bild, die schnelle bleibt. Ersetzt wurde per Muenzwurf, so wurden es mit der Zeit immer mehr schnelle.
+- Kanone faehrt schnell hin und her, vorher: 23 Prozent der Zeit keine schnelle, 23 Prozent drei oder mehr. Insgesamt bis zu 11 Fliegen im Bild statt 4.
+
+**`seltenste_art` (neu).** Statt `pick_random` kommt die Art nach, von der gerade am wenigsten freie Fliegen in der Naehe sind. Die Liste wird vorher gemischt (`shuffle`), damit bei Gleichstand der Zufall entscheidet und nicht immer die erste Art. In der ersten Zone sind es so zwei normale und zwei schnelle.
+
+**`aufraeumen`, neu `abseits`.** Ist eine Fliege weiter als `naehe` (1000 Pixel) von der Kanone weg, zaehlt sie nicht mehr mit, und es kommt eine neue. Bisher lebte die alte aber weiter und kam zurueck ins Bild, wenn die Kanone zurueckfuhr. Jetzt wird sie dann geloescht. Man sieht das nicht: Der Bildrand liegt 720 neben der Kanone. Ausgenommen sind der Schwarm am Boden (`schwarm`) und der Boss (`flieht` ist bei ihm false).
+
+**Nachher gemessen.** Kanone steht: immer 2 schnelle, insgesamt 4 (522 Proben) oder 3 (78, eine kommt gerade herein). Kanone faehrt schnell hin und her: nie mehr als 4 im Bild, keine schnelle nur noch 5 Prozent der Zeit (vorher 23), dann ist gerade eine auf dem Weg herein.
+
+Angeschaut: Schnellcheck PASS, Verify PASS, die Zahlen oben. Nicht angeschaut: wie es sich spielt.
+
+**Fragen.** 1. Warum wurden es mit dem Muenzwurf mit der Zeit immer mehr schnelle Fliegen? 2. Warum wird die Liste vor dem Zaehlen gemischt? 3. Warum darf der Boss nicht `abseits` geloescht werden?

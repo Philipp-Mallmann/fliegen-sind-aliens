@@ -90,7 +90,7 @@ func _process(_delta: float) -> void:
 		fremde_fliehen_lassen(zone)
 		letzte_zone = zone
 	if freie_in_der_naehe() < zone.mindestens:
-		hereinfliegen(zone.fliegen.pick_random())
+		hereinfliegen(seltenste_art(zone))
 
 
 # Wird beim ersten Treffer aufgerufen (start_totale.gd): Der Schwarm flieht von der Kanone weg, jede Fliege in ihre eigene Richtung.
@@ -143,6 +143,26 @@ func fremde_fliehen_lassen(zone: Node) -> void:
 				fliege.flucht = Vector2.RIGHT
 
 
+# Die Art aus der Zone, von der gerade am wenigsten freie Fliegen in der Naehe sind. So kommen die Arten abwechselnd
+# nach, statt ausgewuerfelt zu werden (Philipp, 29.11.: mal drei schnelle auf einmal, mal keine).
+# Vorher gemischt (shuffled): Sind zwei Arten gleich selten, entscheidet der Zufall, nicht die Reihenfolge in der Liste.
+func seltenste_art(zone: Node) -> PackedScene:
+	var arten: Array[PackedScene] = zone.fliegen.duplicate()
+	arten.shuffle()
+	var beste: PackedScene = arten[0]
+	var wenigste: int = 1000
+	for szene in arten:
+		var anzahl: int = 0
+		for fliege in get_children():
+			var seitlich: float = absf(fliege.position.x - kanone.position.x)
+			if fliege.scene_file_path == szene.resource_path and fliege.flucht == Vector2.ZERO and seitlich <= naehe:
+				anzahl += 1
+		if anzahl < wenigste:
+			wenigste = anzahl
+			beste = szene
+	return beste
+
+
 func freie_in_der_naehe() -> int:
 	var anzahl: int = 0
 	for fliege in get_children():
@@ -159,5 +179,10 @@ func aufraeumen() -> void:
 		var zu_tief: bool = fliege.position.y > kanone.position.y + loeschen_unten and fliege.flucht == Vector2.ZERO and not schwarm
 		var zu_hoch: bool = fliege.position.y < kanone.position.y - loeschen_oben
 		var zu_weit: bool = absf(fliege.position.x - kanone.position.x) > loeschen_seitlich
-		if zu_tief or zu_hoch or zu_weit:
+		# Abseits: Die Kanone ist so weit weggefahren, dass die Fliege nicht mehr mitzaehlt (naehe) und nicht im Bild ist.
+		# Dann wird sie geloescht. Sonst kaeme sie spaeter zurueck, wenn die Kanone zurueckfaehrt, und es waeren mehr Fliegen
+		# im Bild als mindestens (gemessen 29.11.: bis zu 11 statt 4). Nicht fuer den Schwarm am Boden und nicht fuer den
+		# Boss (flieht ist false), der bleibt, bis man ihn faengt.
+		var abseits: bool = not schwarm and fliege.flieht and fliege.flucht == Vector2.ZERO and absf(fliege.position.x - kanone.position.x) > naehe
+		if zu_tief or zu_hoch or zu_weit or abseits:
 			fliege.queue_free()
