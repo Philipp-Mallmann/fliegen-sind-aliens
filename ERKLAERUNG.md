@@ -9140,3 +9140,15 @@ Nach der Sitzzeit (`ablauf.tween_callback(vom_arm)`, direkt nach `tween_interval
 `szenen/spiel.tscn`, Knoten `Erzeuger`: In `schwarm_szenen` (die Arten, aus denen der Schwarm in der Totale gebaut wird) fehlte die Heuschrecke. Sie steht jetzt als sechste Art in der Liste (`ExtResource("40_heuschrecke")`).
 
 Angeschaut: Verify PASS. Probe: Schwarm in der Totale gezaehlt: normale 5, schnelle 3, scheue 5, Koeder 3, Teleport 5, Heuschrecke 4.
+
+### Nachtrag: Titel ueber dem Kopf, gruener Filter, schnelle Fliege groesser (28.11.2026)
+
+**Titel.** Neuer `CanvasLayer` `Titel` in `szenen/spiel.tscn` mit einem `Label` `Schrift`: "Flies are aliens" in Freckle Face, fett (`FontVariation` mit `variation_embolden = 1.0`, die Schrift selbst hat keinen fetten Schnitt), 130 gross, weiss mit schwarzer Kontur, ueber dem Kopf der Figur.
+- `shader/regenbogen.gdshader` (neu): faerbt die helle Fuellung (`COLOR.r > 0.5`, die Kontur ist schwarz und bleibt) mit vier Farben aus der Einstellungsfliege (Violett, Lavendel, Gruen, Mintgruen). `farbe_bei(t)` mischt sie weich ineinander (`fract(t) * 4.0` sagt, zwischen welchen zweien man ist). `t` ist `x / breite - TIME * tempo`: Die Farben liegen nebeneinander ueber die Buchstaben und wandern mit der Zeit.
+- `skripte/titel.gd` (neu): Beim ersten Klick oder Tippen (`_input`) blendet der Titel in 0,4 Sekunden aus und loescht sich, spaetestens wenn die Figur nicht mehr `aktiv` ist (das Spiel hat begonnen).
+
+**Gruener Filter.** Neuer `CanvasLayer` `Filter` (Ebene 120, ueber allem) mit einer Flaeche ueber den ganzen Bildschirm und `shader/gruenfilter.gdshader` (neu). `hint_screen_texture` gibt dem Shader das fertige Bild darunter; jede Farbe wird mit `folie` (0,8 / 1 / 0,75) malgenommen, also Rot und Blau etwas schwaecher, und mit `staerke` (0,3) mit dem Original gemischt.
+
+**Schnelle Fliege.** `szenen/fliege_schnell.tscn`: Groesse 1,25 statt 1,12; ihr Warnumriss ist fuer die neue Groesse neu gerechnet.
+
+Angeschaut: Schnellcheck PASS (`titel.gd`), Verify PASS. Probe: Totale mit Titel und Filter in 0 / 0,3 / 0,6 / 0,9; der Titel wechselt die Farben ueber die Buchstaben.

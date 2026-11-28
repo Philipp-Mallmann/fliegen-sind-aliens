@@ -122,6 +122,9 @@
 [ext_resource type="Texture2D" uid="uid://1vlwr37wby86" path="res://assets/forscher/stehen/warten-kopf-1.png" id="wa_kopf1"]
 [ext_resource type="Texture2D" uid="uid://dd76awy0adhhy" path="res://assets/forscher/stehen/warten-kopf-2.png" id="wa_kopf2"]
 [ext_resource type="PackedScene" path="res://szenen/zahl.tscn" id="zahl_szene"]
+[ext_resource type="Shader" path="res://shader/gruenfilter.gdshader" id="gruen_shader"]
+[ext_resource type="Shader" path="res://shader/regenbogen.gdshader" id="regenbogen_shader"]
+[ext_resource type="Script" path="res://skripte/titel.gd" id="titel_skript"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
 animations = [{
@@ -290,6 +293,16 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0)
 gradient = SubResource("Gradient_unsichtbar")
 width = 200
 height = 200
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gruen"]
+shader = ExtResource("gruen_shader")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_regenbogen"]
+shader = ExtResource("regenbogen_shader")
+
+[sub_resource type="FontVariation" id="FontVariation_fett"]
+base_font = ExtResource("schrift_freckle")
+variation_embolden = 1.0
 
 [node name="Spiel" type="Node2D" unique_id=218368046]
 script = ExtResource("5_spiel")
@@ -911,3 +924,32 @@ auslassen = [NodePath("../Kanone/Arm/FeuerLinks"), NodePath("../Kanone/Arm/Feuer
 script = ExtResource("papier_skript")
 material = ExtResource("papier_wolken")
 bereiche = [NodePath("../Wolken")]
+
+[node name="Titel" type="CanvasLayer" parent="." node_paths=PackedStringArray("figur")]
+script = ExtResource("titel_skript")
+figur = NodePath("../Kanone/Figur")
+
+[node name="Schrift" type="Label" parent="Titel"]
+material = SubResource("ShaderMaterial_regenbogen")
+offset_left = 160.0
+offset_top = 80.0
+offset_right = 1360.0
+offset_bottom = 280.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 18
+theme_override_fonts/font = SubResource("FontVariation_fett")
+theme_override_font_sizes/font_size = 130
+text = "Flies are aliens"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Filter" type="CanvasLayer" parent="."]
+layer = 120
+
+[node name="Folie" type="ColorRect" parent="Filter"]
+material = SubResource("ShaderMaterial_gruen")
+offset_right = 1440.0
+offset_bottom = 1080.0
+mouse_filter = 2

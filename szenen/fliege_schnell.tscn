@@ -85,7 +85,7 @@ _data = {
 
 [node name="Fliege" type="Node2D" unique_id=1064667169 groups=["fliegen"]]
 z_index = 1
-scale = Vector2(1.1177502, 1.1122876)
+scale = Vector2(1.25, 1.244)
 script = ExtResource("1_fliege")
 tempo_langsam = 400.0
 tempo_schnell = 720.0
