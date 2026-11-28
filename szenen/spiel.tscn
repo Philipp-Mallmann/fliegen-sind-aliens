@@ -97,7 +97,6 @@
 [ext_resource type="Material" path="res://szenen/papierrand.tres" id="papier_material"]
 [ext_resource type="Material" path="res://szenen/papierrand_wolken.tres" id="papier_wolken"]
 [ext_resource type="Shader" path="res://shader/bildrand.gdshader" id="bildrand_shader"]
-[ext_resource type="Script" path="res://skripte/bildrand.gd" id="bildrand_skript"]
 [ext_resource type="Texture2D" path="res://assets/papier/papier_korn.png" id="papier_korn"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_feuer"]
@@ -710,10 +709,7 @@ texture = ExtResource("43_kanone")
 [node name="Spitze" type="Marker2D" parent="Kanone/Figur/Schulter/Armbild/Bild" unique_id=1917775842]
 position = Vector2(1.5, -648)
 
-[node name="Bildrand" type="CanvasLayer" parent="." node_paths=PackedStringArray("wiese", "flaeche")]
-script = ExtResource("bildrand_skript")
-wiese = NodePath("../Boden/Wiese")
-flaeche = NodePath("Flaeche")
+[node name="Bildrand" type="CanvasLayer" parent="."]
 
 [node name="Flaeche" type="ColorRect" parent="Bildrand"]
 material = SubResource("ShaderMaterial_bildrand")
