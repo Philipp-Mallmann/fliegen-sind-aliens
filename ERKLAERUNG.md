@@ -8498,3 +8498,5 @@ Bisher sprang die Teleport-Fliege nur, wenn die Kanone seitlich unter ihr war (`
 Ausserdem: Philipp hat im Editor die normale Fliege (Groesse 0,57 auf 0,77) und die schnelle Fliege groesser gemacht (`fliege_normal.tscn`, `fliege_schnell.tscn`).
 
 Angeschaut: Schnellcheck PASS, Verify PASS. Probe: Teleport-Fliege weit weg von der Kanone, eine Nadel fliegt schraeg auf sie zu: Ab 320 Pixel Abstand ist `nadel_kommt()` wahr, sie glitcht und `entkommt` ist wahr, die Nadel fliegt durch.
+
+Weil die normale und die schnelle Fliege groesser sind, waere ihr Warnumriss mitgewachsen (er ist ein Kind der Fliege). Die Bilder `umriss/gefahr-normal-*` und `gefahr-schnell-*` (mit `gefahr-rand-*`) sind darum fuer die neue Groesse neu gerechnet, damit die Striche wieder 3 bis 8 Bildschirm-Pixel breit sind wie bei den anderen.
