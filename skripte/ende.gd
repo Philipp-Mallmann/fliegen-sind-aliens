@@ -224,13 +224,15 @@ func zelle_zeigen() -> void:
 
 
 # Der Glueckwunsch: Konfetti springt aus dem Text, Philipps Stimme sagt "Congratulations", der Text blendet ein,
-# steht glueck_dauer Sekunden und blendet wieder aus. Der Text, das Konfetti und der Ton liegen im Knoten Glueckwunsch
-# (eine eigene Bildebene, CanvasLayer): So stehen sie fest auf dem Bildschirm, egal wohin die Kanone faehrt.
+# steht glueck_dauer Sekunden und blendet wieder aus. Text und Ton liegen im Knoten Glueckwunsch (eine eigene
+# Bildebene, CanvasLayer): So steht der Text fest auf dem Bildschirm, ueber allem. Das Konfetti (Sterne) liegt dagegen
+# in der Spielwelt, unter Untertasse und Forscher, und bleibt danach als Sterne stehen.
 # modulate.a ist die Deckkraft: 0 unsichtbar, 1 ganz zu sehen.
 func glueckwunsch() -> void:
 	var text: Label = $Glueckwunsch/Text
 	text.modulate.a = 0.0
-	$Glueckwunsch/Konfetti.restart()
+	# Das Konfetti springt aus dem Text und bleibt als Sterne im All stehen (sterne.gd).
+	$Sterne.losschiessen()
 	$Glueckwunsch/Ton.play()
 	var blende: Tween = create_tween()
 	blende.tween_property(text, "modulate:a", 1.0, glueck_blende)

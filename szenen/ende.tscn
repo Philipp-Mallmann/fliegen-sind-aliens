@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bkr6latbcx37"]
 
 [ext_resource type="Script" uid="uid://c1ard2b5pd7sm" path="res://skripte/ende.gd" id="1_ende"]
+[ext_resource type="Script" path="res://skripte/sterne.gd" id="sterne_skript"]
 [ext_resource type="AudioStream" uid="uid://dm5xvd1y3lca5" path="res://assets/audio/sfx/congratulations.wav" id="glueck_ton"]
 [ext_resource type="Texture2D" uid="uid://c51o71jujaewe" path="res://assets/forscher/haengen/haengen-kopf-ende.png" id="kopf_ende"]
 [ext_resource type="PackedScene" path="res://szenen/planet_laura_1.tscn" id="planet_1"]
@@ -236,6 +237,13 @@ bilder = Array[Texture2D]([ExtResource("u1"), ExtResource("u2"), ExtResource("u3
 orte = Array[Vector2]([Vector2(713, 591), Vector2(711, 527), Vector2(720.5, 483.5), Vector2(697, 485.5)])
 kopf_ende = ExtResource("kopf_ende")
 
+[node name="Sterne" type="Node2D" parent="." node_paths=PackedStringArray("planeten", "text")]
+z_index = -1
+script = ExtResource("sterne_skript")
+farben = SubResource("Gradient_konfetti")
+planeten = [NodePath("../Planeten/PlanetLaura1"), NodePath("../Planeten/PlanetLaura2")]
+text = NodePath("../Glueckwunsch/Text")
+
 [node name="Planeten" type="Node2D" parent="." unique_id=1134702620]
 z_index = -1
 
@@ -261,26 +269,6 @@ texture = ExtResource("u1")
 
 [node name="Glueckwunsch" type="CanvasLayer" parent="." unique_id=1559721420]
 layer = 4
-
-[node name="Konfetti" type="CPUParticles2D" parent="Glueckwunsch" unique_id=586699345]
-position = Vector2(720, 270)
-emitting = false
-amount = 70
-lifetime = 3.6
-one_shot = true
-explosiveness = 0.95
-emission_shape = 3
-emission_rect_extents = Vector2(380, 40)
-direction = Vector2(0, -1)
-spread = 80.0
-gravity = Vector2(0, 420)
-initial_velocity_min = 260.0
-initial_velocity_max = 560.0
-angular_velocity_min = -320.0
-angular_velocity_max = 320.0
-scale_amount_min = 9.0
-scale_amount_max = 18.0
-color_initial_ramp = SubResource("Gradient_konfetti")
 
 [node name="Text" type="Label" parent="Glueckwunsch" unique_id=446190785]
 modulate = Color(1, 1, 1, 0)

@@ -10696,3 +10696,22 @@ Ausserdem nimmt jeder Absturz jetzt den Fall-Ton nach seiner Dauer: Dauert er la
 - `musik.gd`: `flucht_spielen()` startet die Spielmusik von vorn auf `laut_db`; `langsam_aus(dauer)` blendet sie ueber den Lautstaerke-Faktor aus und haelt sie an.
 - `spiel.gd`, `aus_der_zelle()`: Fall-Ton auf `flucht_fall_db` (0, also 8 dB unter dem normalen). Ein eigener Tween wartet, bis die Kanone bei `flucht_musik_aus` Flugkraft ist (20, Anfang der gelben Pappe; Fallzeit minus 20 mal 300 durch 2400 = 2,5 s), und blendet die Musik dann in diesen 2,5 s aus. `await $Erzaehler.flucht()` wartet, bis der Satz gesagt ist, dann `flucht_spielen()`.
 Angeschaut: Schnellcheck PASS (spiel, ende, musik), Verify PASS. Fensterlauf mit Protokoll alle 0,25 s: Schwenk startet 3,8 s nach dem Standbild, Tempo steigt von 0 auf 2236 Pixel pro Sekunde, danach faellt die Kanone mit 2400; Satz ab Fallbeginn, Musik ab 2 s danach mit -12 dB, Ausblenden ab Hoehe -6080 bis zum Aufprall. Abgehoert habe ich nichts.
+
+## Das Konfetti am Ende wird zu Sternen (`skripte/sterne.gd`, `skripte/ende.gd`, `szenen/ende.tscn`, 29.11.2026)
+
+Dein Wunsch: Beim Glueckwunsch schiesst das Konfetti los wie bisher, aber jedes Stueck bleibt danach irgendwo im All stehen, wie ein Stern. Verteilt ueber die ganze Flaeche, nur nicht auf den Planeten, dem Einstellungs-Symbol und den Schriften. Unter der Untertasse und dem Forscher.
+
+**Warum ein eigenes Skript statt der Partikel.** Das alte Konfetti war ein `CPUParticles2D`: Godot rechnet die Bahnen selbst, man kann nicht sagen "lande genau hier". Darum ist der Knoten `Konfetti` weg, und `sterne.gd` rechnet die Bahnen selbst. Die Stuecke sind keine eigenen Knoten: `_draw()` malt alle als kleine gedrehte Quadrate, und `queue_redraw()` in `_process` sorgt dafuer, dass das jedes Bild neu passiert. Stehen alle, haelt `set_process(false)` das an; das letzte Bild bleibt stehen.
+
+**Wo sie hinfliegen (`plaetze_suchen`).** Es wuerfelt einen Platz im Bild (mit `rand` 30 Pixel Abstand zum Rand). Liegt er in einer verbotenen Flaeche oder naeher als `abstand` (55 Pixel) an einem schon gefundenen Platz, wird er verworfen und neu gewuerfelt. So verteilen sich die Sterne gleichmaessig. Verboten sind (`verbotene_flaechen`):
+- jeder Planet: das ganze Bild seiner Animation (darin bewegt er sich), mal seiner Groesse, um 20 Pixel vergroessert (`grow`);
+- die Schrift "Congratulations, you made it!": `get_multiline_string_size` misst, wie gross der Text mit beiden Zeilen wirklich geschrieben ist; das Rechteck steht mittig im Feld des Textes;
+- feste Rechtecke in `frei_rechtecke`: das Einstellungs-Symbol oben rechts und die Zeile des Erzaehlers unten.
+
+**Wie sie fliegen (`ort`).** Eine Wurfbahn mit Schwerkraft: Ort = Start + Tempo * t + Schwerkraft / 2 * t * t. Das Tempo am Start ist zurueckgerechnet, damit das Stueck nach seiner Flugdauer (1,4 bis 2,4 s) genau am Ziel ist: Tempo = (Ziel - Start - Schwerkraft / 2 * Dauer * Dauer) / Dauer. Damit es nicht hart aufschlaegt, laeuft die Zeit ungleich: `anteil = 1 - (1 - u) * (1 - u)` mit `u` = vergangene Zeit / Dauer. Am Anfang laeuft sie doppelt so schnell (der Knall), am Ende immer langsamer, das Stueck kommt am Ziel weich zur Ruhe. Die Drehung haengt am selben Anteil: Sie wird langsamer und steht, wenn das Stueck steht. Start, Groesse (9 bis 18 Pixel), Drehung (bis 320 Grad pro Sekunde), Schwerkraft (420) und die sechs Farben sind dieselben wie beim alten Konfetti.
+
+**In der Szene (`ende.tscn`).** Neuer Knoten `Sterne` mit `z_index = -1`, vor `Planeten` in der Liste: Die Planeten liegen ueber den Sternen, Untertasse (z 10) und Forscher auch. Er liegt in der Spielwelt, nicht im `Glueckwunsch` (CanvasLayer 4, ueber allem): Dort laege er ueber der Untertasse. `glueckwunsch()` in `ende.gd` ruft `$Sterne.losschiessen()` statt `$Glueckwunsch/Konfetti.restart()`. Wenn er aus der Zelle zurueckfaellt, wird das ganze Ende unsichtbar (`spiel.gd`, `aus_der_zelle`), die Sterne mit.
+
+Angeschaut: Schnellcheck PASS (`sterne.gd`, `ende.gd`), Verify PASS. In einer Aufnahme: Die Stuecke springen aus dem Text, fliegen auseinander und bleiben verteilt stehen; Planeten, Einstellungs-Symbol und Schrift bleiben frei; die Untertasse fliegt ueber den Sternen herein.
+
+**Fragen.** 1. Warum landet jedes Stueck genau an seinem Platz, obwohl es auf einer Wurfbahn mit Schwerkraft fliegt? 2. Wozu dient `anteil = 1 - (1 - u) * (1 - u)`? 3. Warum liegt der Knoten `Sterne` nicht im `Glueckwunsch` wie das alte Konfetti?
