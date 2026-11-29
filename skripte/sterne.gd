@@ -2,9 +2,10 @@ extends Node2D
 
 # Das Konfetti beim Glueckwunsch, das zu Sternen wird (Philipp, 29.11.). Es springt wie Konfetti aus dem Text, aber
 # jedes Stueck fliegt auf einer Wurfbahn, die genau an einem vorher ausgesuchten Platz endet. Dort bleibt es stehen,
-# wie ein Stern am Himmel. Die Plaetze liegen ueberall im Bild, auch hinter Planeten, Untertasse und Forscher, nur nicht
-# auf dem Einstellungs-Symbol und den Schriften. Dieser Knoten sitzt in ende.tscn mit z_index -1 und vor den Planeten:
-# Planeten, Untertasse und Forscher liegen darueber und verdecken die Sterne hinter sich (Philipp, 29.11.).
+# wie ein Stern am Himmel. Die Plaetze liegen ueberall im Bild, auch hinter Planeten, Untertasse, Forscher und Schrift,
+# nur nicht auf dem Einstellungs-Symbol. Dieser Knoten sitzt in ende.tscn mit z_index -1 und vor den Planeten:
+# Planeten, Untertasse und Forscher liegen darueber und verdecken die Sterne hinter sich (Philipp, 29.11.), die Schriften
+# liegen auf eigenen Bildebenen (CanvasLayer) sowieso darueber.
 # Alle Orte sind Bildschirm-Pixel (0 bis 1440, 0 bis 1080), wie in ende.gd.
 # Die Stuecke sind keine eigenen Knoten: _draw malt sie alle, jedes Bild neu (queue_redraw in _process).
 
@@ -26,10 +27,8 @@ extends Node2D
 # So weit bleiben die Plaetze voneinander und vom Bildrand weg, in Pixeln.
 @export var abstand: float = 55.0
 @export var rand: float = 30.0
-# Wo kein Stern stehen darf: feste Rechtecke (Einstellungs-Symbol oben rechts, die Zeile des Erzaehlers unten)
-# und die Schrift des Glueckwunschs.
-@export var frei_rechtecke: Array[Rect2] = [Rect2(1286, 0, 154, 142), Rect2(70, 930, 1300, 110)]
-@export var text: Label
+# Wo kein Stern stehen darf: das Einstellungs-Symbol oben rechts.
+@export var frei_rechtecke: Array[Rect2] = [Rect2(1286, 0, 154, 142)]
 
 # Je Stueck: Start, Ziel, Flugdauer, Groesse, Farbe, Drehung am Start und Drehgeschwindigkeit.
 var starts: Array[Vector2] = []
@@ -77,14 +76,13 @@ func losschiessen() -> void:
 # Zufaellige Plaetze im Bild, die nicht verboten sind und nicht zu nah an einem anderen Platz liegen.
 # Ein Platz, der nicht passt, wird verworfen und neu gewuerfelt, hoechstens versuche Mal insgesamt.
 func plaetze_suchen() -> Array[Vector2]:
-	var verboten: Array[Rect2] = verbotene_flaechen()
 	var gefunden: Array[Vector2] = []
 	var versuche: int = anzahl * 60
 	while gefunden.size() < anzahl and versuche > 0:
 		versuche -= 1
 		var platz: Vector2 = Vector2(randf_range(rand, 1440.0 - rand), randf_range(rand, 1080.0 - rand))
 		var frei: bool = true
-		for flaeche in verboten:
+		for flaeche in frei_rechtecke:
 			if flaeche.has_point(platz):
 				frei = false
 		for anderer in gefunden:
@@ -93,18 +91,6 @@ func plaetze_suchen() -> Array[Vector2]:
 		if frei:
 			gefunden.append(platz)
 	return gefunden
-
-
-# Die Rechtecke, in denen kein Stern stehen darf. grow vergroessert ein Rechteck nach allen Seiten.
-func verbotene_flaechen() -> Array[Rect2]:
-	var flaechen: Array[Rect2] = frei_rechtecke.duplicate()
-	if text != null:
-		# Wie gross der Text wirklich geschrieben ist (beide Zeilen), mittig in seinem Feld.
-		var schrift: Font = text.get_theme_font("font")
-		var groesse: Vector2 = schrift.get_multiline_string_size(text.text, HORIZONTAL_ALIGNMENT_CENTER, -1, text.get_theme_font_size("font_size"))
-		var mitte: Vector2 = text.position + text.size / 2.0
-		flaechen.append(Rect2(mitte - groesse / 2.0, groesse).grow(30.0))
-	return flaechen
 
 
 # Wo ein Stueck zur Zeit t ist. Die Wurfbahn: Ort = Start + Tempo * t + Schwerkraft / 2 * t * t.

@@ -237,11 +237,10 @@ bilder = Array[Texture2D]([ExtResource("u1"), ExtResource("u2"), ExtResource("u3
 orte = Array[Vector2]([Vector2(713, 591), Vector2(711, 527), Vector2(720.5, 483.5), Vector2(697, 485.5)])
 kopf_ende = ExtResource("kopf_ende")
 
-[node name="Sterne" type="Node2D" parent="." node_paths=PackedStringArray("text")]
+[node name="Sterne" type="Node2D" parent="."]
 z_index = -1
 script = ExtResource("sterne_skript")
 farben = SubResource("Gradient_konfetti")
-text = NodePath("../Glueckwunsch/Text")
 
 [node name="Planeten" type="Node2D" parent="." unique_id=1134702620]
 z_index = -1

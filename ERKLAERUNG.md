@@ -10717,3 +10717,5 @@ Angeschaut: Schnellcheck PASS (`sterne.gd`, `ende.gd`), Verify PASS. In einer Au
 **Fragen.** 1. Warum landet jedes Stueck genau an seinem Platz, obwohl es auf einer Wurfbahn mit Schwerkraft fliegt? 2. Wozu dient `anteil = 1 - (1 - u) * (1 - u)`? 3. Warum liegt der Knoten `Sterne` nicht im `Glueckwunsch` wie das alte Konfetti?
 
 **Nachtrag (29.11.2026):** Die Planeten sind nicht mehr ausgespart (Philipp: "Hinter dem Forscher, dem Spaceship und den Planeten sollen aber trotzdem welche hinfallen"). Die Liste `planeten` und ihr Teil in `verbotene_flaechen` sind weg. Dass die Sterne hinter Planeten, Untertasse und Forscher liegen, macht allein die Reihenfolge der Ebenen: `Sterne` hat `z_index -1` und steht vor `Planeten`, die Untertasse hat `z_index` 10.
+
+**Nachtrag 2 (29.11.2026):** Auch die Schriften sind nicht mehr ausgespart (Philipp: "Hinter dem Schriftzug sind aber noch keine Sterne"). Weg sind `text`, die Zeile des Erzaehlers in `frei_rechtecke` und `verbotene_flaechen`. `frei_rechtecke` enthaelt nur noch das Einstellungs-Symbol, `plaetze_suchen` prueft direkt dagegen. Die Schriften liegen auf eigenen Bildebenen (CanvasLayer 4) ueber den Sternen.
