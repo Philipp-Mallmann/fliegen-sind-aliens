@@ -10631,3 +10631,16 @@ Philipp: Dreht man das Mausrad ausserhalb der Regler, zaehlt jede Raste als Klic
 Angeschaut: Probelauf: 10 Rasten im Hauptmenue: Titel bleibt (Deckkraft 1). Rad auf "Settings" und auf einem Regler-Brett: kein Klopfen, Wand bleibt offen. Rad auf dem Dank-Brett: Steffen -> Amke -> Loki, hoch -> Amke, jedes Mal mit Ansage; auf "Thanks to" kein Konfetti. Linksklick auf ">" und "Settings" wie vorher (Klopfen, schliessen). Gehoert: nein.
 
 **Fragen.** 1. Warum hat das Rad ueberhaupt als Klick gezaehlt? 2. Warum ist `ist_klick` `static`?
+
+
+## Der fliegende Nagel liegt unter der Kanone (29.11.2026)
+
+Philipp: Ein Nagel liegt noch ueber der Kanone, "vielleicht gibt es jetzt 2 Naegel"; es soll nur einen geben, hinter der Kanone, und nichts Falsches entfernen.
+
+**Befund.** Es gibt pro Schuss genau eine Nadel mit genau einem sichtbaren Nagelbild (gemessen: `Nagel` sichtbar, `NagelHalb` nicht). Aber `Nagel` und `NagelHalb` hatten in `szenen/nadel.tscn` beide `z_index = 3`. Das ist hoeher als die Kanone (`Kanone/Arm`, `z_index = 1`): Der Nagel lag ueber der Kanone, sein Draht (seit dem letzten Umbau) darunter. So sah es nach zwei Teilen aus.
+
+**Warum 3.** Der halbe Nagel (`NagelHalb`) soll ueber der Fliege liegen, in der er steckt (Fliegen haben 1). Der ganze Nagel (`Nagel`) ist nur zu sehen, solange er fliegt: Trifft er, tauscht `halb_zeigen` ihn gegen `NagelHalb`.
+
+**Aenderung.** `szenen/nadel.tscn`: Bei `Nagel` ist die Zeile `z_index = 3` weg (also 0). Er folgt damit der Reihenfolge im Baum und liegt wie sein Draht unter der Kanone (die Nadel steht in der Liste vor ihr, `move_child` in `kanone.gd` und `start_totale.gd`). `NagelHalb` behaelt 3. Nichts geloescht.
+
+Angeschaut: Bild in der Totale, Nagel halb aus der Muendung geschoben: Die Spitze schaut oben heraus, die untere Haelfte ist von Kanone und Papierrand verdeckt. `Nagel` z_index 0, `NagelHalb` 3.

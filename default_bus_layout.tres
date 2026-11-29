@@ -1,5 +1,7 @@
 [gd_resource type="AudioBusLayout" format=3 uid="uid://cxw0d3hb577nc"]
 
+[sub_resource type="AudioEffectLimiter" id="Begrenzer"]
+
 [sub_resource type="AudioEffectLowPassFilter" id="Daempfer"]
 cutoff_hz = 600.0
 
@@ -10,13 +12,10 @@ volume_db = 4.0
 band_db/32_hz = 6.0
 band_db/100_hz = 6.0
 
-[sub_resource type="AudioEffectLimiter" id="Begrenzer"]
-
 [sub_resource type="AudioEffectLowPassFilter" id="GanzDumpf"]
 cutoff_hz = 300.0
 
 [resource]
-bus/0/volume_db = 0.0
 bus/0/effect/0/effect = SubResource("Begrenzer")
 bus/0/effect/0/enabled = true
 bus/1/name = &"Musik"
