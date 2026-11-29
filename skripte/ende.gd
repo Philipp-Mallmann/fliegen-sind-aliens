@@ -85,16 +85,17 @@ extends Node2D
 
 @export_group("Zelle")
 # Lichtsprung: wie lange das Licht waechst, bis alles weiss ist, und wie gross der Lichtpunkt am Ende ist
-# (256 Pixel Bild mal 30, das deckt den Bildschirm von jedem Punkt aus). 1,6 statt 0,7 s (Philipp, 30.11.: "halb so
-# schnell, oder vielleicht noch mehr").
-@export var sprung_dauer: float = 1.6
+# (256 Pixel Bild mal 30, das deckt den Bildschirm von jedem Punkt aus).
+@export var sprung_dauer: float = 0.7
 @export var licht_groesse: float = 30.0
 # Wie lange das Weiss braucht, um ueber dem Film der Zelle auszublenden.
 @export var zelle_blende: float = 0.35
 # Rueckweg: wie lange das Bild der Zelle noch steht, nachdem der Erzaehler fertig ist, wie lange der Schwenk nach unten
 # ins Weisse dauert (4,05 s: so endet er genau mit der Fallgeschwindigkeit, siehe zurueck) und wie lange danach das
 # Weiss ausblendet.
-@export var zelle_stehen: float = 1.5
+@export var zelle_stehen: float = 1.0
+# Wie lange nach dem Ton der Zellentuer gewartet wird, bis der zweite Schlusssatz kommt.
+@export var satz_pause: float = 0.5
 @export var schwenk_dauer: float = 4.05
 @export var weiss_blende: float = 1.5
 # Bei welchem Bild des Films "zuschlagen" der Ton der Zellentuer startet (Knoten Zelle/TonTuer, Philipps Aufnahme).
@@ -161,23 +162,37 @@ func starten() -> void:
 	$Untertasse.offset = Vector2.ZERO
 	bild_setzen(3)
 	await zittern()
-	# Ohne await: Der Erzaehler faengt an, waehrend sie wegfliegt, und erzaehlt durch Lichtsprung und Zelle weiter.
+	# Ohne await: Der Erzaehler faengt mit dem ersten Schlusssatz an, waehrend sie wegfliegt.
 	if erzaehler != null:
-		erzaehler.ende()
+		erzaehler.ende_satz(0)
 	var weg: Tween = create_tween()
 	# EASE_IN: erst langsam, dann immer schneller in die Ferne. Sprite2D ist mittig, also schrumpft sie zu ihrer eigenen Mitte.
 	weg.tween_property($Untertasse, "scale", Vector2.ZERO, weg_dauer).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await weg.finished
 	$Untertasse.visible = false
+	# Der Moment im All wird ausgekostet (Philipp, 30.11.): Das Licht kommt erst, wenn der erste Satz ganz gesagt und
+	# ausgeblendet ist. erzaehler_fertig wartet Bild fuer Bild darauf.
+	await erzaehler_fertig()
 	await lichtsprung()
 	await zelle_zeigen()
-	# Kein Klick (Philipp, 29.11.: "dass das dann automatisch kommt"): Das Bild steht, bis der Erzaehler seinen Schluss
-	# fertig erzaehlt hat (erzaehlt ist dann false), dann noch zelle_stehen Sekunden, und es geht zurueck.
-	# process_frame wartet ein Bild; die Schleife prueft also in jedem Bild nach.
-	while erzaehler != null and erzaehler.erzaehlt:
+	# Der zweite Satz ("space prison for eternity") wartet, bis die Tuer zugeknallt ist und ihr Ton vorbei ist,
+	# dann noch satz_pause Sekunden.
+	while $Zelle/TonTuer.playing:
 		await get_tree().process_frame
+	await get_tree().create_timer(satz_pause).timeout
+	if erzaehler != null:
+		await erzaehler.ende_satz(1)
+	# Kein Klick (Philipp, 29.11.: "dass das dann automatisch kommt"): nach dem Satz noch zelle_stehen Sekunden,
+	# dann schwenkt die Kamera nach unten.
 	await get_tree().create_timer(zelle_stehen).timeout
 	zurueck()
+
+
+# Wartet, bis der Erzaehler nichts mehr erzaehlt (erzaehlt ist dann false). process_frame wartet ein Bild; die
+# Schleife prueft also in jedem Bild nach. Sind die Einstellungen offen, wartet sie mit, bis er zu Ende geredet hat.
+func erzaehler_fertig() -> void:
+	while erzaehler != null and erzaehler.erzaehlt:
+		await get_tree().process_frame
 
 
 # Aus der Zelle zurueck: Die Kamera schwenkt nach unten. Dafuer faehrt der Knoten Schwenk drei Bildhoehen nach oben.

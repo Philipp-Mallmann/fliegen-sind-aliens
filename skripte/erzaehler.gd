@@ -51,6 +51,8 @@ var saetze_jetzt: Array[String] = []
 var woerter_jetzt: Array[AudioStream] = []
 var satz_nr: int = 0
 var schluessel_nr: int = 0
+# Nach welchem Satz das laufende Erzaehlen aufhoert (-1: nach dem letzten; ende_satz erzaehlt nur einen).
+var bis_jetzt: int = -1
 # true heisst: Die Einstellungen sind offen, er wartet darauf, weiterzureden (anhalten, weiterreden).
 var angehalten: bool = false
 
@@ -91,12 +93,15 @@ func beginnen(saetze: Array[String], woerter: Array[AudioStream]) -> void:
 
 # Zeigt die Saetze nacheinander und spricht ihre Schluesselwoerter.
 # ab_satz und ab_schluessel: wo er anfaengt (beim Weiterreden nach den Einstellungen nicht am Anfang).
-func erzaehlen(saetze: Array[String], woerter: Array[AudioStream], meiner: int, ab_satz: int = 0, ab_schluessel: int = 0) -> void:
+# bis_satz: nach welchem Satz er aufhoert (-1 heisst: nach dem letzten). Steht in bis_jetzt, damit weiterreden es weiss.
+func erzaehlen(saetze: Array[String], woerter: Array[AudioStream], meiner: int, ab_satz: int = 0, ab_schluessel: int = 0, bis_satz: int = -1) -> void:
 	# Welches gesprochene Wort als naechstes dran ist: alle Woerter der Saetze davor, dazu ab_schluessel.
 	var wort: int = ab_schluessel
 	for frueher in ab_satz:
 		wort += saetze[frueher].count("{")
-	for nummer in range(ab_satz, saetze.size()):
+	var letzter: int = saetze.size() - 1 if bis_satz < 0 else bis_satz
+	bis_jetzt = bis_satz
+	for nummer in range(ab_satz, letzter + 1):
 		var satz: String = saetze[nummer]
 		satz_nr = nummer
 		$Satz.text = farbig(satz)
@@ -164,16 +169,17 @@ func ausklingen() -> void:
 	leiser.tween_callback($Stimme.stop)
 
 
-# Der Schluss, wenn die Untertasse wegfliegt (ende.gd, Philipp 29.11.), mit der Stimme wieder in normaler Lautstaerke.
-# Er erzaehlt weiter, waehrend Lichtsprung und Zelle laufen.
-func ende() -> void:
+# Ein Satz des Schlusses, mit der Stimme wieder in normaler Lautstaerke. ende.gd ruft die Saetze einzeln
+# (Philipp, 30.11.): Satz 0, wenn die Untertasse wegfliegt; Satz 1 erst, wenn die Zellentuer zu ist. await wartet,
+# bis der Satz gesagt und ausgeblendet ist.
+func ende_satz(nummer: int) -> void:
 	ausklingen()
 	lauf += 1
 	var meiner: int = lauf
 	layer = ende_ebene
 	$Stimme.volume_db = stimme_db
 	beginnen(saetze_ende, woerter_ende)
-	await erzaehlen(saetze_ende, woerter_ende, meiner)
+	await erzaehlen(saetze_ende, woerter_ende, meiner, nummer, 0, nummer)
 	if noch_dran(meiner):
 		erzaehlt = false
 
@@ -213,11 +219,14 @@ func weiterreden() -> void:
 	var meiner: int = lauf
 	var ab_satz: int = satz_nr
 	var ab_schluessel: int = schluessel_nr
+	var bis: int = bis_jetzt
 	if ab_schluessel >= saetze_jetzt[ab_satz].count("{"):
 		ab_satz += 1
 		ab_schluessel = 0
-	if ab_satz < saetze_jetzt.size():
-		await erzaehlen(saetze_jetzt, woerter_jetzt, meiner, ab_satz, ab_schluessel)
+	# Er redet nur bis zu dem Satz weiter, bis zu dem er erzaehlen sollte (bei ende_satz: nur dieser eine).
+	var letzter: int = saetze_jetzt.size() - 1 if bis < 0 else bis
+	if ab_satz <= letzter:
+		await erzaehlen(saetze_jetzt, woerter_jetzt, meiner, ab_satz, ab_schluessel, bis)
 	if noch_dran(meiner):
 		erzaehlt = false
 		vorgeschichte = false
