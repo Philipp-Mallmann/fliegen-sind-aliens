@@ -26,6 +26,12 @@ tools/spec-vorschlag/
 # Nicht im Spiel benutzt (Originale, Vorstufen, Referenzen): bleiben lokal, gehoeren nicht ins Repo.
 # Philipp 27.11.2026: "Nichts, was nicht auch tatsaechlich im Game drin sein muss, soll gepusht sein."
 assets/kanone/referenz/
+# Logo-Toene aus einer Ton-Sammlung: im Spiel ja, im oeffentlichen Repo nein (Lizenz erlaubt die Weitergabe der Datei
+# wohl nicht, Philipp 29.11.). Beim sauberen Build in den Zweitordner kopieren, sonst fehlen sie im Spiel.
+assets/intro/logo-glas-klick.wav
+assets/intro/logo-glas-klick.wav.import
+assets/intro/logo-aus-band-stopp.wav
+assets/intro/logo-aus-band-stopp.wav.import
 assets/forscher/aufstehen/aufprall-hoehenmesser.png
 assets/forscher/aufstehen/aufprall-hoehenmesser.png.import
 assets/forscher/aufstehen/kniend-hoehenmesser.png
