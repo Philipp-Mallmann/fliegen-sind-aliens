@@ -64,8 +64,8 @@ extends Node2D
 # Wie lange das Ein- und Ausblenden dauert und wie lange der Text dazwischen ganz zu sehen ist, in Sekunden.
 @export var glueck_blende: float = 0.25
 # true: Die Endmusik springt schon vor der Schrift in ihren Uebergang ins Leise, false: erst wenn die Untertasse
-# auftaucht (zwei Fassungen zum Vergleichen, Philipp 30.11.).
-@export var uebergang_vor_schrift: bool = false
+# auftaucht. Philipp hat am 30.11. aus zwei Fassungen "vor der Schrift" gewaehlt.
+@export var uebergang_vor_schrift: bool = true
 @export var glueck_dauer: float = 1.6
 
 @export_group("Abflug")
