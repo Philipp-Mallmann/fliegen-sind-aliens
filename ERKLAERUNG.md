@@ -9793,3 +9793,91 @@ In `spiel.gd` hat sich nur der Kommentar beim Aufruf von `abbrechen` geaendert.
 **So wurde es angeschaut.** Schnellcheck PASS (`hindernis.gd`, `spiel.gd`), Verify PASS. Probe: ein Stein warnt, einer faellt schon, dann Absturz um 4 Flugkraft. Vorher: 2,51 Sekunden gelegen. Nachher: beide Steine abgebrochen, 0,00 Sekunden gelegen, er steht sofort auf. Nicht angeschaut: wie das Ausblenden des fallenden Steins aussieht.
 
 **Frage.** Warum darf ein warnender Stein beim Ausblenden stehen bleiben, ein fallender aber nicht?
+
+### Nachtrag: Die Tasten auf dem Steuerungs-Brett lassen sich mit der Maus druecken (`steuerung.gd`, `kanone.gd`, 29.11.2026)
+
+Dein Wunsch: Am Laptop soll man die zwei Tasten auf dem Brett mit der Maus druecken koennen. Dann faehrt man, als waere die Taste gedrueckt, die Taste wird eingedrueckt, und das Brett bleibt stehen, auch das "Shoot"-Brett. Weg geht es erst, wenn man die echten Tasten benutzt. So kann man nur mit der Maus spielen.
+
+**`skripte/steuerung.gd`**
+
+```gdscript
+var maus_links: bool = false
+var maus_rechts: bool = false
+```
+Haelt die Maus gerade die linke oder die rechte Taste gedrueckt?
+
+```gdscript
+	if tasten_klicken(ereignis):
+		return
+```
+Ganz am Anfang von `_input`. Hat der Klick eine Taste getroffen, ist er erledigt: Der Rest von `_input` sieht ihn nicht. Darum zaehlt er auch nicht als Schuss fuer das "Shoot"-Brett, das bleibt also stehen.
+
+```gdscript
+func tasten_klicken(ereignis: InputEvent) -> bool:
+	if not ereignis is InputEventMouseButton or ereignis.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	if not ereignis.pressed:
+		if maus_links:
+			Input.action_release("links")
+			maus_links = false
+		if maus_rechts:
+			Input.action_release("rechts")
+			maus_rechts = false
+		return false
+	if tasten_stufe != 1:
+		return false
+	if $Bretter/Tasten/Links.get_global_rect().has_point(ereignis.position):
+		maus_links = true
+		Input.action_press("links")
+	elif $Bretter/Tasten/Rechts.get_global_rect().has_point(ereignis.position):
+		maus_rechts = true
+		Input.action_press("rechts")
+	else:
+		return false
+	return true
+```
+Nur die linke Maustaste zaehlt. Loslassen: Was die Maus gedrueckt hielt, wird wieder losgelassen. Druecken, waehrend das Tasten-Brett drin ist (`tasten_stufe` 1): Liegt der Zeiger auf der linken Taste, sagt `Input.action_press("links")` Godot, die Aktion "links" sei gedrueckt, genau wie bei A oder der Pfeiltaste. Die Kanone liest `Input.get_axis("links", "rechts")` und faehrt. Das Eindruecken der Taste kommt von allein, weil `_process` dieselbe Aktion abfragt. `true` zurueck heisst: Der Klick hat eine Taste getroffen.
+
+```gdscript
+	if links and not maus_links:
+		links_gedrueckt = true
+	if rechts and not maus_rechts:
+		rechts_gedrueckt = true
+```
+Geaendert in `_process`: Fuer das Wegfahren des Bretts zaehlt nur die echte Tastatur, nicht die Maus auf dem Brett.
+
+```gdscript
+func maus_auf_tasten() -> bool:
+	return maus_links or maus_rechts
+```
+Die Kanone fragt das, bevor sie schiesst (unten).
+
+```gdscript
+func _exit_tree() -> void:
+	if maus_links:
+		Input.action_release("links")
+	if maus_rechts:
+		Input.action_release("rechts")
+```
+Verschwindet die Steuerung, waehrend die Maus eine Taste haelt (Neustart, Ende), bliebe die Aktion sonst fuer immer gedrueckt.
+
+**`skripte/kanone.gd`**
+
+Die linke Maustaste ist auch die Aktion "schiessen". Ohne Aenderung waere jeder Klick auf eine Taste zugleich ein Schuss. Die Aktion in `tasten_klicken` wieder loszulassen hilft nicht: In Godot 4 bleibt `is_action_just_pressed` in diesem Bild trotzdem true (gemessen, die Nadel flog trotzdem). Darum fragt die Kanone:
+
+```gdscript
+	if maus_auf_tasten():
+		return
+```
+In `schiessen`, vor dem Schuss.
+
+```gdscript
+func maus_auf_tasten() -> bool:
+	var steuerung: Node = get_tree().get_first_node_in_group("steuerung")
+	return steuerung != null and steuerung.maus_auf_tasten()
+```
+`get_first_node_in_group("steuerung")` holt die Steuerung (sie steht in dieser Gruppe, siehe ihr `_ready`). Wenn beide Bretter weg sind, loescht sie sich, dann ist das Ergebnis `null` und die Kanone schiesst normal.
+
+**So wurde es angeschaut.** Schnellcheck PASS fuer `steuerung.gd` und `kanone.gd`, Verify PASS. Probe im Fenster mit Mausklicks auf die Tasten, sobald das Brett drin steht: 1 Sekunde auf der linken Taste: Kanone 432 Pixel nach links, Taste eingedrueckt, keine Nadel. 1 Sekunde rechts: 360 nach rechts. 3 Sekunden danach stehen beide Bretter noch, keine Aktion haengt fest. Danach A und D auf der Tastatur: das Tasten-Brett faehrt hinaus. Vorher, nur mit dem Loslassen der Aktion, flog bei jedem Klick eine Nadel.
+
+**Fragen.** 1. Warum zaehlt ein Mausklick auf die Taste nicht fuer das Wegfahren des Bretts? 2. Warum reicht `Input.action_release("schiessen")` nicht? 3. Wozu dient `_exit_tree` hier?

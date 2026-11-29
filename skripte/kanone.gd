@@ -66,11 +66,20 @@ func draht_zeigen() -> void:
 		$Arm/Drahtrolle.play()
 
 
+# true heisst: Die Maus drueckt gerade eine Taste auf dem Steuerungs-Brett. Fragt die Steuerung, falls es sie noch gibt.
+func maus_auf_tasten() -> bool:
+	var steuerung: Node = get_tree().get_first_node_in_group("steuerung")
+	return steuerung != null and steuerung.maus_auf_tasten()
+
+
 func schiessen(delta: float) -> void:
 	nachladen_noch -= delta
 	if nachladen_noch > 0.0:
 		return
 	if gesperrt:
+		return
+	# Ein Mausklick auf die Tasten des Steuerungs-Bretts faehrt, er schiesst nicht (steuerung.gd).
+	if maus_auf_tasten():
 		return
 	if Input.is_action_just_pressed("schiessen"):
 		var nadel: Node2D = nadel_szene.instantiate()

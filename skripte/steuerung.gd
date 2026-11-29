@@ -9,6 +9,9 @@ extends CanvasLayer
 # - Benutzt man ein Brett, geht es warten Sekunden spaeter: die Tasten nach links und rechts, "Shoot" nach einem Schuss.
 # Drueckt man eine Taste oder die Maus, wird das Bild davon eingedrueckt.
 # Kommt der erste Klick von einem Finger (Handy), erscheinen sie nie: Dort ist der Joystick immer zu sehen.
+# Die zwei Tasten lassen sich auch mit der Maus druecken (Philipp 29.11.): Solange man draufklickt, faehrt man,
+# als waere die Taste gedrueckt. So kann man nur mit der Maus spielen. Das zaehlt nicht als Benutzen,
+# das Brett bleibt also. Der Klick auf eine Taste ist auch kein Schuss.
 
 # Die Figur in der Totale. Ist sie nicht mehr aktiv, hat sie schon getroffen.
 @export var figur: Node2D
@@ -34,6 +37,9 @@ var maus_stufe: int = 0
 # Was man schon gedrueckt hat, waehrend das Tasten-Brett drin stand.
 var links_gedrueckt: bool = false
 var rechts_gedrueckt: bool = false
+# true heisst: Die Maus haelt diese Taste gerade gedrueckt.
+var maus_links: bool = false
+var maus_rechts: bool = false
 # Wo die Tasten und die Maus normal stehen. Gedrueckt rutschen sie von hier aus nach unten.
 var ruhe_links: Vector2 = Vector2.ZERO
 var ruhe_rechts: Vector2 = Vector2.ZERO
@@ -52,6 +58,9 @@ func _ready() -> void:
 
 
 func _input(ereignis: InputEvent) -> void:
+	# Zuerst die Tasten auf dem Brett. Ein Klick darauf ist erledigt und zaehlt fuer nichts anderes.
+	if tasten_klicken(ereignis):
+		return
 	# Ein neuer Klick, waehrend "Shoot" ganz drin steht, ist ein Schuss: Das Brett geht warten Sekunden spaeter.
 	if ereignis is InputEventMouseButton and ereignis.pressed and maus_stufe == 1 and $Bretter/Schiessen.position.x == 0.0:
 		maus_stufe = 2
@@ -67,6 +76,38 @@ func _input(ereignis: InputEvent) -> void:
 		erster_klick = true
 		computer = true
 		shoot_nach_titel()
+
+
+# Mausklick auf eine der zwei Tasten: Godot bekommt die Aktion "links" oder "rechts" gedrueckt, bis die Maus losgelassen wird.
+# Gibt true zurueck, wenn der Klick eine Taste getroffen hat.
+func tasten_klicken(ereignis: InputEvent) -> bool:
+	if not ereignis is InputEventMouseButton or ereignis.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	if not ereignis.pressed:
+		# Losgelassen: was die Maus gedrueckt hielt, wieder loslassen.
+		if maus_links:
+			Input.action_release("links")
+			maus_links = false
+		if maus_rechts:
+			Input.action_release("rechts")
+			maus_rechts = false
+		return false
+	if tasten_stufe != 1:
+		return false
+	if $Bretter/Tasten/Links.get_global_rect().has_point(ereignis.position):
+		maus_links = true
+		Input.action_press("links")
+	elif $Bretter/Tasten/Rechts.get_global_rect().has_point(ereignis.position):
+		maus_rechts = true
+		Input.action_press("rechts")
+	else:
+		return false
+	return true
+
+
+# Von kanone.gd gefragt: Haelt die Maus gerade eine der zwei Tasten? Dann ist der Klick kein Schuss.
+func maus_auf_tasten() -> bool:
+	return maus_links or maus_rechts
 
 
 # Wartet, bis der Titel weg ist. Hat die Figur bis dahin nicht getroffen, kommt "Shoot" herein.
@@ -101,9 +142,10 @@ func _process(_delta: float) -> void:
 	# Die Tasten zaehlen erst, wenn ihr Brett ganz drin steht.
 	if tasten_stufe != 1 or $Bretter/Tasten.position.x != 0.0:
 		return
-	if links:
+	# Nur die echten Tasten zaehlen, nicht die Maus auf dem Brett.
+	if links and not maus_links:
 		links_gedrueckt = true
-	if rechts:
+	if rechts and not maus_rechts:
 		rechts_gedrueckt = true
 	if links_gedrueckt and rechts_gedrueckt:
 		tasten_stufe = 2
@@ -147,3 +189,11 @@ func wegfahren() -> void:
 		hinaus($Bretter/Schiessen, 0.0)
 	tasten_stufe = 2
 	maus_stufe = 2
+
+
+# Verschwindet die Steuerung, waehrend die Maus eine Taste haelt, bliebe die Aktion sonst fuer immer gedrueckt.
+func _exit_tree() -> void:
+	if maus_links:
+		Input.action_release("links")
+	if maus_rechts:
+		Input.action_release("rechts")
