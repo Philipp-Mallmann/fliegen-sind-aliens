@@ -31,6 +31,17 @@ extends Node2D
 @export var koerper_anteil: float = 0.3
 # Beim Absturz bis zum Boden: so viele Bildschirm-Pixel unter seinem Landeplatz beginnt er, also unter dem Bildrand.
 @export var fall_von_unten: float = 500.0
+# Der Fall-Ton (Mischas "Fall FX"): wie laut, und wie lange er ein- und ausblendet, in Sekunden (Philipp 29.11.:
+# "nicht so hart anfangen und hart enden ... so ein Fade"). Er laeuft, solange man faellt.
+@export var fall_db: float = 8.0
+@export var fall_ein: float = 0.4
+@export var fall_aus: float = 0.5
+# Die Grillen (aus "Hol mir den Mond auf die Erde"), solange er nach dem Absturz am Boden liegt.
+@export var grillen_db: float = 0.0
+# Er liegt nur, bis kein Stein mehr zu sehen ist, und das Aufstehen dauert 0,67 s: Darum kommen die Grillen schnell
+# und gehen in der Zeit des Aufstehens.
+@export var grillen_ein: float = 1.0
+@export var grillen_aus: float = 0.6
 # Wie gross der haengende Forscher im Flug ist. In der Totale ist er 0.935 gross. Im Flug ist auf seinen Arm herangezoomt:
 # Bei 1.9 sieht man nur Hand, Unterarm und ein Stueck Aermel, der Kopf liegt knapp unter dem unteren Bildrand.
 @export var hand_groesse: float = 1.9
@@ -67,6 +78,9 @@ var koerper_unten: float = 0.0
 # Wie gross der Forscher (Knoten Aufstehen) auf der Wiese ist. Wird in _ready gemerkt; beim Fallen wird er daran
 # gemessen (koerper_folgen).
 var koerper_groesse: Vector2 = Vector2.ONE
+# Die Blenden der Toene Fall und Grillen, je Ton eine (der Ton ist der Schluessel). So bricht eine neue Blende die
+# alte desselben Tons ab, statt dass zwei gegeneinander arbeiten.
+var ton_blenden: Dictionary = {}
 # Die Fahrt des fallenden Forschers ins Bild und wieder hinaus. null heisst: Es gab noch keine.
 var koerperfahrt: Tween = null
 # true heisst: Die Kanone des Spiels ist von unten ins Bild gekommen. Vorher ist sie unsichtbar.
@@ -246,9 +260,8 @@ func fliege_zaehlen(dazu: int) -> void:
 	if flugkraft >= ziel:
 		im_all = true
 		# Oben angekommen, beginnt das Ende mit der Untertasse (ende.gd). Eine Schrift "Im All!" gibt es nicht mehr.
+		# Den Schluss erzaehlt der Erzaehler erst, wenn die Untertasse wegfliegt: Das ruft ende.gd.
 		steigen.tween_callback($Kanone/Ende.starten)
-		# Mit dem Ende im All spricht der Erzaehler den Schluss.
-		steigen.tween_callback($Erzaehler.ende)
 		# Keine neuen Fliegen mehr, die freien fliegen davon, jede von der Kanone weg.
 		$Erzeuger.set_process(false)
 		get_tree().call_group("steuerung", "wegfahren")
@@ -285,6 +298,7 @@ func fliege_verlieren(weg: int) -> void:
 	$Kanone.gesperrt = true
 	$Kanone.steigt = false
 	$Ton/Absturz.play()
+	ton_ein($Ton/Fall, fall_db, fall_ein)
 	steigen = create_tween()
 	steigen.tween_property($Kanone, "position:y", neue_hoehe, strecke / falltempo)
 	wackeln(wackeln_fall, strecke / falltempo)
@@ -303,6 +317,8 @@ func fliege_verlieren(weg: int) -> void:
 	else:
 		# Entsperrt wird hier nicht: Das macht die Kanone, wenn sie wieder oben steht (zwischenfall_ende).
 		zwischenfall(strecke / falltempo)
+		# Ist die Kanone unten angekommen, faellt man nicht mehr: Der Fall-Ton blendet aus. Bis zum Boden macht das aufstehen.
+		steigen.tween_callback(ton_aus.bind($Ton/Fall, fall_aus))
 
 
 # Ein Absturz, der nicht bis zum Boden geht: Der fallende Forscher kommt von unten ins Bild
@@ -436,12 +452,42 @@ func aufstehen() -> void:
 	$Ton/Aufstehen.play()
 	# Der Aufprall auf die Wiese: Philipps Aufprall (tiefer, dumpfer, laenger) zusammen mit dem Gras-Rascheln (29.11.).
 	$Ton/Aufprall.play()
+	# Er faellt nicht mehr, er liegt: Fall-Ton aus, die Grillen kommen langsam (Philipp 29.11.).
+	ton_aus($Ton/Fall, fall_aus)
+	ton_ein($Ton/Grillen, grillen_db, grillen_ein)
 	wackeln(wackeln_aufprall, aufprall_dauer)
 	await ausspielen()
 	# Hat er waehrenddessen noch eine Fliege gefangen, ist er nicht mehr am Boden (aufstehen_abbrechen).
 	if not liegt:
 		return
+	ton_aus($Ton/Grillen, grillen_aus)
 	$Kanone/Aufstehen.play("aufstehen")
+
+
+# Blendet einen Ton weich ein: von still (volume_linear 0) auf ziel_db in dauer Sekunden. Laeuft er schon (zum Beispiel
+# mitten im Ausblenden), geht er an derselben Stelle weiter, sonst beginnt er von vorn. db_to_linear rechnet Dezibel in
+# den Faktor um, den volume_linear erwartet. Ueber den Faktor geblendet klingt es gleichmaessig (wie in musik.gd).
+func ton_ein(ton: AudioStreamPlayer, ziel_db: float, dauer: float) -> void:
+	if ton_blenden.has(ton):
+		ton_blenden[ton].kill()
+	if not ton.playing:
+		ton.volume_linear = 0.0
+		ton.play()
+	var blende: Tween = create_tween()
+	blende.tween_property(ton, "volume_linear", db_to_linear(ziel_db), dauer)
+	ton_blenden[ton] = blende
+
+
+# Blendet einen Ton in dauer Sekunden aus und haelt ihn dann an. Laeuft er gar nicht, passiert nichts.
+func ton_aus(ton: AudioStreamPlayer, dauer: float) -> void:
+	if not ton.playing:
+		return
+	if ton_blenden.has(ton):
+		ton_blenden[ton].kill()
+	var blende: Tween = create_tween()
+	blende.tween_property(ton, "volume_linear", 0.0, dauer)
+	blende.tween_callback(ton.stop)
+	ton_blenden[ton] = blende
 
 
 # Wartet Bild fuer Bild, bis von keinem Stein mehr etwas zu sehen ist. Jeder Stein ist in der Gruppe "hindernisse"
@@ -466,6 +512,9 @@ func aufstehen_abbrechen() -> void:
 		$Hindernisse.set_process(true)
 		# Die Musik war am Ausblenden oder schon still: Sie kommt an derselben Stelle wieder hoch.
 		$Musik.weiter()
+	# Er faellt nicht mehr und liegt nicht mehr: Fall-Ton und Grillen blenden aus (laufen sie nicht, passiert nichts).
+	ton_aus($Ton/Fall, fall_aus)
+	ton_aus($Ton/Grillen, grillen_aus)
 	koerper_zuruecksetzen()
 	kanone_halten()
 	# Faengt man waehrend eines Absturzes, ist die Hand vielleicht gerade draussen: Sie kommt sofort zurueck.

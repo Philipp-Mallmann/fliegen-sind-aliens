@@ -10503,3 +10503,36 @@ Angeschaut: Schnellcheck PASS (`spiel.gd`), Verify PASS. Gemessen nachher bei 8 
 
 **Nachtrag Aufprall: Stufe 1, lauter (29.11.2026).** Philipp waehlt Stufe 1 (16 Halbtoene tiefer, Hoehen ab 500 Hz weg, ohne erzeugten Schlag, Gras 14 dB darunter; 0,94 s) und "deutlich lauter". `Ton/Aufprall` jetzt +8 dB (ueber 0: lauter als die Datei; der Limiter auf Master haelt die Summe unter 0 dB). Gehoert: nein (UNGEPRUEFT).
 
+
+
+## Mischas neue Musik, Fall-Ton und Grillen (29.11.2026)
+
+Mischa hat alle Stuecke einzeln geschickt, so benannt, wie sie eingesetzt werden (Alexandria, Eingang): "Menu LOOP", "Anfang+Main", "Main Loop", "Ende" und "Fall FX". Philipp: Uebergaenge weich, direkt im Anschluss weiter, und die bisherigen Regeln bleiben (Menue-Klang im Einstellungs-Menue, im Hauptbildschirm leise wegen des Erzaehlers). Dazu Grillen, wenn er am Boden liegt.
+
+**Gemessen vor dem Einbau** (Python, aus den WAV-Dateien): Alle Stuecke haben dasselbe Takt-Raster von 1,6 Sekunden (Menue 8 Takte, Anfang+Main 80, Main Loop 105, Ende 34). "Anfang+Main" und "Main Loop" beginnen gleich; "Anfang+Main" endet voll auf Takt 80, dahinter passt "Main Loop". Spiel- und Endmusik sind so laut wie die alte Musik (im Mittel -17,3/-18,0 und -20,4 gegen -17,9 und -20,8 dB), "Menu LOOP" ist 5,6 dB leiser. "Fall FX" hat nur 10,9 Sekunden Ton, der Rest der 168 Sekunden ist Stille.
+
+**Dateien.**
+- `assets/audio/musik/musik_schleife.ogg`: "Anfang+Main" und direkt dahinter "Main Loop" in einer Datei (296 s). Im Import `loop=true` und `loop_offset=128`: Am Ende springt sie auf Sekunde 128 zurueck, an den Anfang von "Main Loop". Der Anfang laeuft also nur einmal, danach immer wieder "Main Loop", ohne Luecke.
+- `assets/audio/musik/musik_menue.ogg`: "Menu LOOP", Schleife.
+- `assets/audio/musik/musik_ende.ogg`: "Ende", keine Schleife.
+- `assets/audio/sfx/fall.ogg`: "Fall FX", auf seine 11 Sekunden gekuerzt.
+- `assets/audio/sfx/grillen.ogg`: `grillen_dauer.ogg` aus "Hol mir den Mond auf die Erde" (der durchgehende Grillenteppich), Schleife.
+
+**`szenen/spiel.tscn`.** Neu: `Musik/Menue` (Kanal Musik), `Ton/Fall` und `Ton/Grillen` (Kanal Effekte, am Anfang -60 dB). Weil alle Musik ueber den Kanal Musik laeuft, gelten Regler, Daempfer im Einstellungs-Menue und Limiter fuer alle drei Stuecke.
+
+**`skripte/musik.gd`.**
+- `menue_db` (-24,4) ersetzt `leise_db`: Vorher lief in der Totale die Spielmusik auf -30 dB. "Menu LOOP" ist 5,6 dB leiser, also klingt es mit -24,4 gleich laut wie vorher. `leise()` gab es nur dafuer; sie ist weg.
+- `starten()` spielt jetzt das Menue.
+- `laut()` (beim Losgehen): Wie weit der laufende Takt schon ist, sagt `fmod(stelle, takt)`, der Rest bis zum naechsten Takt ist `takt` minus das. So lange wird gewartet (`create_timer`), dann startet die Schleife laut, und das Menue verklingt in 0,4 s (`wechsel_blende`) und haelt an.
+- `ausblenden`, `weiter`, `ende_spielen` bleiben, wie sie waren.
+
+**`skripte/spiel.gd`.**
+- Neue Einstellungen `fall_db` (+8, die Datei ist sehr leise), `fall_ein` 0,4 s, `fall_aus` 0,5 s, `grillen_db` 0, `grillen_ein` 1 s, `grillen_aus` 0,6 s (das Aufstehen dauert 0,67 s).
+- Neu `ton_ein(ton, ziel_db, dauer)` und `ton_aus(ton, dauer)`: Sie blenden ueber `volume_linear` (den Lautstaerke-Faktor, 0 still, 1 voll; `db_to_linear` rechnet Dezibel in den Faktor um). `ton_aus` haelt den Ton am Ende an. In `ton_blenden` (ein Dictionary, Schluessel ist der Ton) steht die laufende Blende je Ton; eine neue bricht die alte ab (`kill`), sonst arbeiteten zwei gegeneinander.
+- `fliege_verlieren`: Mit dem Absturz-Knall blendet der Fall-Ton ein. Beim Absturz, der nicht bis zum Boden geht, blendet er aus, sobald die Kanone unten ist (`tween_callback` am Ende der Fallfahrt; `bind` haengt Ton und Dauer an).
+- `aufstehen()` (der Aufprall): Fall-Ton aus, Grillen ein. Steht er auf, blenden die Grillen aus.
+- `aufstehen_abbrechen()` (er faengt eine Fliege): Fall-Ton und Grillen aus.
+
+Angeschaut: Schnellcheck PASS (`spiel.gd`, `musik.gd`), Verify PASS. Probe mit Protokoll, was wann laeuft: In der Totale das Menue mit -24 dB; Losgehen bei Menue-Sekunde 0,71, der Wechsel kam genau bei 1,60 (dem Taktschlag), das Menue klang in 0,4 s aus. Absturz: Fall-Ton von -20 auf +8 dB, nach dem Aufprall aus; die Musik klingt kurz vor dem Aufprall aus. Die Grillen waren in der Probe nicht zu hoeren: Ohne Stein im Bild stand er sofort wieder auf (das ist richtig so). Hoerbar abgehoert habe ich nichts (UNGEPRUEFT): Lautstaerken bitte am Ohr.
+
+**Fragen.** 1. Warum springt die Schleife auf Sekunde 128 zurueck und nicht auf 0? 2. Was passiert in `laut()`, wenn man genau auf einem Taktschlag losgeht?

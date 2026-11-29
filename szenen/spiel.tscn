@@ -31,6 +31,9 @@
 [ext_resource type="Script" uid="uid://djhalp2nqr2j6" path="res://skripte/musik.gd" id="30_musik"]
 [ext_resource type="AudioStream" uid="uid://du424xq2l182p" path="res://assets/audio/musik/musik_schleife.ogg" id="31_schleife"]
 [ext_resource type="AudioStream" uid="uid://dqny740xkicao" path="res://assets/audio/musik/musik_ende.ogg" id="32_ende"]
+[ext_resource type="AudioStream" path="res://assets/audio/musik/musik_menue.ogg" id="musik_menue"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fall.ogg" id="fall_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/grillen.ogg" id="grillen_ton"]
 [ext_resource type="Texture2D" uid="uid://bpkstdm7xn4af" path="res://assets/hintergrund/wiese.png" id="37_wiese"]
 [ext_resource type="Script" uid="uid://8b4vnukwtk4a" path="res://skripte/hintergrund.gd" id="38_hintergrund"]
 [ext_resource type="PackedScene" uid="uid://ejx1qsnv5lx8" path="res://szenen/fliege_heuschrecke.tscn" id="40_heuschrecke"]
@@ -930,6 +933,16 @@ bus = &"Effekte"
 volume_db = -6.0
 bus = &"Effekte"
 
+[node name="Fall" type="AudioStreamPlayer" parent="Ton"]
+stream = ExtResource("fall_ton")
+volume_db = -60.0
+bus = &"Effekte"
+
+[node name="Grillen" type="AudioStreamPlayer" parent="Ton"]
+stream = ExtResource("grillen_ton")
+volume_db = -60.0
+bus = &"Effekte"
+
 [node name="Zonen" type="Node" parent="." unique_id=1899758533 node_paths=PackedStringArray("kanone")]
 script = ExtResource("22_zonen")
 kanone = NodePath("../Kanone")
@@ -1272,6 +1285,10 @@ vertical_alignment = 1
 [node name="Musik" type="Node" parent="." unique_id=1619185734]
 process_mode = 3
 script = ExtResource("30_musik")
+
+[node name="Menue" type="AudioStreamPlayer" parent="Musik"]
+stream = ExtResource("musik_menue")
+bus = &"Musik"
 
 [node name="Schleife" type="AudioStreamPlayer" parent="Musik" unique_id=1194137325]
 stream = ExtResource("31_schleife")
