@@ -102,6 +102,13 @@ func zeigen() -> void:
 	if $Pfeil.visible:
 		$Pfeil.position = Vector2(rechts_ende + pfeil_platz / 2.0, mitte.y - 18.0) - $Pfeil.pivot_offset
 		rechts_ende += pfeil_platz
+	# Name und Pfeil stehen in der Gruppe "verlinkt", solange es einen Link gibt: Dann bekommen sie beim Drueberfahren
+	# einen blauen Rand statt einem weissen (einstellungen.gd, umrisse_zeigen).
+	for schrift in [$Name, $Pfeil]:
+		if $Pfeil.visible:
+			schrift.add_to_group("verlinkt")
+		else:
+			schrift.remove_from_group("verlinkt")
 	# Die Maus zeigt ueber einem verlinkten Namen eine Hand, wie bei Links im Browser.
 	if $Pfeil.visible:
 		$Name.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

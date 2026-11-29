@@ -9657,3 +9657,15 @@ Dein Wunsch: Den Pfeil hinter verlinkten Namen als eigenes Zeichen bauen, mit Fr
 Angeschaut: Verify PASS. Im Fenster: "Loki" mit dem neuen Pfeil dahinter, gleiche Strichstaerke wie der Name. Nicht angeschaut: der Web-Build.
 
 **Fragen.** 1. Warum darf die neue Datei nicht "Freckle Face" heissen? 2. Warum ist der Pfeil nicht mehr gedreht?
+
+## Blauer Rand bei verlinkten Namen (`skripte/einstellungen.gd`, `skripte/dank.gd`, 29.11.2026)
+
+Dein Wunsch: Faehrt man mit der Maus ueber einen Namen mit Link, bekommt er einen blauen Rand statt des weissen.
+
+**`dank.gd`, `zeigen`.** Hat die Person einen Link, kommen `Name` und `Pfeil` in die Gruppe "verlinkt" (`add_to_group`), sonst werden sie herausgenommen (`remove_from_group`). Eine Gruppe ist ein Etikett, das andere Skripte abfragen koennen.
+
+**`einstellungen.gd`, `umrisse_zeigen`.** Hier bekommt jede Schrift ihren Rand, wenn die Maus darueber ist. Neu `link_farbe` (Blau, 0,25 / 0,55 / 1,0). Fuer eine Schrift in der Gruppe "verlinkt" gilt diese Farbe, und als Flaeche zaehlt nicht ihr ganzes Feld, sondern `name_flaeche()` aus `dank.gd`: genau die Flaeche, auf der ein Klick den Link oeffnet. So leuchten Name und Pfeil immer zusammen auf und nur dort, wo ein Klick auch etwas tut. Alle anderen Schriften bekommen weiter Weiss.
+
+Angeschaut: Schnellcheck PASS (`einstellungen.gd`, `dank.gd`), Verify PASS. Im Fenster, Maus auf der Mitte der Klickflaeche, zehn Bilder spaeter aufgenommen: Loki, Alina und Mattis mit blauem Rand um Name und Pfeil, Steffen weiss. Eine Aufnahme schon zwei Bilder nach Beginn zeigte den Pfeil manchmal noch ohne Rand: Godot baut den Rand fuer eine Schrift in einer neuen Groesse erst beim ersten Gebrauch. Beim echten Drueberfahren faellt das nicht auf.
+
+**Fragen.** 1. Wozu die Gruppe "verlinkt", statt in `einstellungen.gd` die Links abzufragen? 2. Warum leuchtet ein verlinkter Name nicht ueber seinem ganzen Feld?
