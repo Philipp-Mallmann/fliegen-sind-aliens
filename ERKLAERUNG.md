@@ -9670,3 +9670,4 @@ Angeschaut: Schnellcheck PASS (`einstellungen.gd`, `dank.gd`), Verify PASS. Im F
 
 **Fragen.** 1. Wozu die Gruppe "verlinkt", statt in `einstellungen.gd` die Links abzufragen? 2. Warum leuchtet ein verlinkter Name nicht ueber seinem ganzen Feld?
 **Nachtrag: klassisches Link-Blau.** `link_farbe` ist jetzt `Color("#0000ee")`, das Blau, das Browser fuer Links nehmen (vorher ein helleres Himmelblau). `Color` versteht auch eine Farbe als Text im Format #RRGGBB: 00 Rot, 00 Gruen, EE (238 von 255) Blau. Im Fenster angesehen: Loki mit dunkelblauem Rand um Name und Pfeil.
+**Nachtrag Dank (29.11.2026):** Bei Mattis steht "(pictures)" statt "(photographer)". Er ist kein Fotograf, hat aber die Bilder fuers Spiel gemacht. Nur der Text in `namen` (`spiel.tscn`, Knoten `Liste`) ist geaendert.
