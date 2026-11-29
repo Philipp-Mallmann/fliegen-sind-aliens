@@ -85,8 +85,9 @@ extends Node2D
 
 @export_group("Zelle")
 # Lichtsprung: wie lange das Licht waechst, bis alles weiss ist, und wie gross der Lichtpunkt am Ende ist
-# (256 Pixel Bild mal 30, das deckt den Bildschirm von jedem Punkt aus).
-@export var sprung_dauer: float = 0.7
+# (256 Pixel Bild mal 30, das deckt den Bildschirm von jedem Punkt aus). 1,6 statt 0,7 s (Philipp, 30.11.: "halb so
+# schnell, oder vielleicht noch mehr").
+@export var sprung_dauer: float = 1.6
 @export var licht_groesse: float = 30.0
 # Wie lange das Weiss braucht, um ueber dem Film der Zelle auszublenden.
 @export var zelle_blende: float = 0.35
