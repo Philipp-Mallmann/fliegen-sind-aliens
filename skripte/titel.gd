@@ -21,10 +21,16 @@ var geht: bool = false
 
 
 func _ready() -> void:
-	# Erscheinen: von ganz zerfallen (1) zu ganz da (0).
+	erscheinen()
+	glanz_laufen()
+
+
+# Erscheinen: von ganz zerfallen (1) zu ganz da (0). Laeuft beim Start, und am PC beim ersten Start noch einmal,
+# wenn die Einleitung mit dem Logo vorbei ist (intro.gd): Bis dahin lag der schwarze Grund darueber.
+func erscheinen() -> void:
+	glitchen(1.0)
 	var auftauchen: Tween = create_tween()
 	auftauchen.tween_method(glitchen, 1.0, 0.0, glitch_dauer)
-	glanz_laufen()
 
 
 # Immer wieder: Glanz ueber die Schrift, dann ueber das Symbol, dann Pause. await wartet, bis eine Fahrt fertig ist.
