@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/stech-vorn-2.png-32c49ec6e5883e5cf24398029cc6
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

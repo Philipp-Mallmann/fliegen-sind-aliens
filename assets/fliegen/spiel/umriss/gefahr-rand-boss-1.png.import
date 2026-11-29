@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/gefahr-rand-boss-1.png-b72040c585cf8e57935228
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

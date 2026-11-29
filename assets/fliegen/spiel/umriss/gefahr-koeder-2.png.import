@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/gefahr-koeder-2.png-db1a0f6dde0c2a3e2bd526a4f
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

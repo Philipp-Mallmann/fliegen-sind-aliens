@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/gefahr-rand-teleport-1.png-f019ac7b326a7659c5
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

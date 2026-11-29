@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/guertel.png-d548eb509d30c499a56fa2a98ea9c773.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

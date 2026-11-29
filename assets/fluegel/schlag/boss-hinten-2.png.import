@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/boss-hinten-2.png-0ade4f6325874e6fb3595a51cb5
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

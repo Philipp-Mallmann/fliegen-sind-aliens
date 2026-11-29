@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/stech-hinten-2.png-ed922db788dd8b094d47cf583f
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

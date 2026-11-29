@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/gefahr-heuschrecke-1.png-a62754f9efbd26867d11
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

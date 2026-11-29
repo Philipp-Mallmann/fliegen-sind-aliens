@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/gefahr-normal-1.png-cd343d79fc3cd0d710cec5965
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

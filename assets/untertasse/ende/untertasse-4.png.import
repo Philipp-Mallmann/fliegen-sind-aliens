@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/untertasse-4.png-aec8128ee67cc7c308f83f72a242
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

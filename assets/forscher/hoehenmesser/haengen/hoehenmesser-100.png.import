@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/hoehenmesser-100.png-70bc8f4c143e4ea6f36e75ec
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

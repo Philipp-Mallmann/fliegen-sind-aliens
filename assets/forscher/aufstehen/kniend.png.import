@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/kniend.png-3d632b7aefbe79269217df64cdb7f677.c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

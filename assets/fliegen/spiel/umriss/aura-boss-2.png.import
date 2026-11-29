@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/aura-boss-2.png-ea183615da3b222ea03588618be9d
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

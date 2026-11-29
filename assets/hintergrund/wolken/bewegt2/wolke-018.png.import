@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/wolke-018.png-1a92244d99104dbf15ba7356dcec5c1
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

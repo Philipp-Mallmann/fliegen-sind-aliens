@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/teleport-ring-1-1.png-df0d17f0ac915cae055f4fa
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

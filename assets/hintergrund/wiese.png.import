@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/wiese.png-c7458d846599f54d7a112ae6f149b193.ct
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

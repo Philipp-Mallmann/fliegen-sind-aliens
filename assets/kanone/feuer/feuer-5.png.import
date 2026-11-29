@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/feuer-5.png-a84a21f15aba41720387357eb9d5534f.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

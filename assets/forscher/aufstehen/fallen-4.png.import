@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/fallen-4.png-4aa8ed0b79b29e421dd19f3fb2fd5204
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

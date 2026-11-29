@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/schnell-hinten-2.png-dd98fb29f0f7a89677095e7e
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/haengen-daumen.png-8f34730af01c802a8a64632f98
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

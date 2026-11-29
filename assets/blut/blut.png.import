@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/blut.png-b08b77faa04ecc4c548efe1874be978c.cte
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/planet-021.png-32e9e695e075a88ca1a193425fbf62
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

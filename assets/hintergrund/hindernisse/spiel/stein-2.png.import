@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/stein-2.png-d35aa1eb0d345da5fbad23d75ca481ad.
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/riffel-2-gelb.png-d5fd466e196bc134b0b2027efa1
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

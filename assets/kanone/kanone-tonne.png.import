@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/kanone-tonne.png-d675894d5ee97481fcf286a488e6
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

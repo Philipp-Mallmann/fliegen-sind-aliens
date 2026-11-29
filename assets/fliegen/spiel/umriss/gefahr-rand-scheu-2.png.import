@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/gefahr-rand-scheu-2.png-5072fe1b2427e2baef187
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

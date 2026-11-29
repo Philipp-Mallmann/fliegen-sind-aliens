@@ -10574,3 +10574,17 @@ Angeschaut: Schnellcheck PASS (`ende.gd`, `erzaehler.gd`, `spiel.gd`), Verify PA
 Angeschaut: Probelauf in der Totale: Schuss, Rolle dreht, Surren laeuft an (Tonhoehe 0,56, dann 0,85), nach dem Treffer aus. Bild: altes und neues Menue-Bild in gleicher Haltung verglichen, Lage und Groesse passen. Gehoert: nein (UNGEPRUEFT).
 
 **Nachtrag Erzaehler: "research" (29.11.2026).** Philipp: Nach "researcher" soll die Stimme auch "research" sagen. `assets/audio/stimme/michael_research.wav` (aus "He loved his research on flies.", an der leisesten Stelle vor und nach dem Wort geschnitten). `spiel.tscn`, Knoten `Erzaehler`: Satz 2 ist jetzt "In his {research}, he thought {flies} were {strange}.", in `woerter_anfang` steht `michael_research` an zweiter Stelle. Am Code nichts geaendert. Probelauf: researcher 0,88 s, research 2,68 s, flies 3,14 s, strange 3,61 s, therefore had to be aliens 5,33 s. Gehoert: nein (UNGEPRUEFT).
+
+## Kleinerer Web-Build: Bilder verlustbehaftet, nur Benutztes exportieren (`*.import`, `export_presets.cfg`, 29.11.2026)
+
+Dein Wunsch: Das Spiel soll unter 100 MB bleiben, auch wenn noch viele Toene dazukommen. Bilder duerfen kleiner werden, aber Groesse, Skalierung und Drehung im Spiel muessen genau gleich bleiben.
+
+**Gemessen (Stand 495aa08).** Der Build hatte 110,7 MB. Davon ist `index.wasm` (die Engine selbst) fest 37,7 MB, der Rest ist `index.pck` mit den Spieldaten, 72,7 MB.
+
+**Die Bilder.** Jede Bilddatei hat eine `.import`-Datei: Darin steht, wie Godot sie fuer das Spiel aufbereitet. `compress/mode=0` heisst verlustfrei (jeder Bildpunkt bleibt exakt), `compress/mode=1` heisst verlustbehaftet (WebP mit `lossy_quality=0.85`, wie ein gutes JPG; die Zelle war schon so). 1240 Bilder standen auf 0, jetzt auf 1. Die Bilddateien selbst bleiben unveraendert, auch ihre Pixelgroesse: Darum bleiben Skalierung, Drehung und Lage im Spiel genau gleich. Die Spieldaten werden dadurch von 71,4 auf 33,5 MB kleiner.
+
+**Nur Benutztes.** In `export_presets.cfg` stand `export_filter="all_resources"`: alles im Ordner. Jetzt `export_filter="scenes"` mit `export_files` = `res://szenen/spiel.tscn`: die Hauptszene und alles, was sie braucht. `include_filter="default_bus_layout.tres"` nimmt die Lautstaerke-Kanaele dazu, die Godot ohne Verweis aus einer Szene laedt. Das spart nur 1,3 MB, weil Godot die meisten unbenutzten Originale ohnehin weglaesst. Vorher geprueft: Kein Skript baut einen Pfad zur Laufzeit zusammen, nur `load("res://skripte/intro.gd")`, und das Skript gehoert zur Szene.
+
+Angeschaut: Standbilder von Start, Dank-Brett und Ende, verlustfrei gegen verlustbehaftet nebeneinander. Mittlere Abweichung 2 bis 5 von 255 je Farbkanal, mit blossem Auge kein Unterschied. Verify PASS.
+
+**Fragen.** 1. Warum bleiben Skalierung und Drehung gleich, obwohl die Bilder anders gespeichert werden? 2. Warum bringt das Weglassen unbenutzter Dateien so wenig? 3. Was wuerde passieren, wenn ein Skript einen Pfad wie "res://bild-" + str(n) + ".png" zusammenbaut?

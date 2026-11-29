@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/drahtrolle-05.png-935cfdd7c67612429e076b04e3a
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

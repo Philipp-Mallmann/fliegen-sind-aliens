@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/warten-koerper-1.png-30b9cf22767d93d3fe77ab68
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

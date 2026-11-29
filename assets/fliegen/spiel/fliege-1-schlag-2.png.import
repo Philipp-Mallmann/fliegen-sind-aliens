@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/fliege-1-schlag-2.png-a891c06f8aa95e4234b7287
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

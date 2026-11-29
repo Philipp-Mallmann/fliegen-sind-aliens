@@ -15,7 +15,7 @@ dest_files=["res://.godot/imported/normal-hinten-2.png-8bb29e8f787a7c5a2350146f1
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
