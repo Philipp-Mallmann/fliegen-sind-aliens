@@ -91,6 +91,9 @@ var kanone_vorher: float = 0.0
 var unterkante: PackedVector2Array = []
 # true heisst: Der Stein faellt nicht mehr, er blendet aus (abbrechen).
 var abgebrochen: bool = false
+# true nur, waehrend dieser Stein gerade Fliegen aus dem Faecher nimmt. Fuehrt das zum Absturz auf den Boden,
+# wird abbrechen genau in diesem Moment gerufen: Dieser Stein blendet dann nicht aus, er faellt sichtbar zu Ende.
+var ausloesend: bool = false
 # true heisst: Im letzten Bild hat das Schild geblinkt. Daran sieht warnen, wann das Blinken anfaengt.
 var blinkte: bool = false
 
@@ -126,6 +129,9 @@ func _process(delta: float) -> void:
 # Ein Stein, der schon faellt, blendet genauso aus und faellt dabei weiter (Philipp, 29.11.): Sonst lag der Forscher
 # nach einem kurzen Absturz bis zu 2,5 Sekunden am Boden und wartete, bis der Stein im Gras war.
 func abbrechen(dauer: float) -> void:
+	# Der Stein, der den Absturz ausgeloest hat, faellt bis zum Boden und bleibt zu sehen (Philipp, 29.11.).
+	if ausloesend:
+		return
 	abgebrochen = true
 	$TonWarnung.stop()
 	# modulate gilt fuer den Knoten und alles darunter: Schatten, Schild und den wartenden Stein ueber dem Bild.
@@ -305,7 +311,11 @@ func zermatschen(fliege: Node2D) -> void:
 		if not nadel.haengt:
 			return
 		nadel.haengt = false
+		# faecher.entfernen meldet den Verlust sofort an spiel.gd. Kommt es dadurch zum Absturz auf den Boden,
+		# ruft spiel.gd noch waehrend dieser Zeile abbrechen auf; dann ist ausloesend true.
+		ausloesend = true
 		faecher.entfernen(nadel)
+		ausloesend = false
 		# Zeigt "-N" an der Stelle: Man sieht, dass der Stein die Fliegen trifft und das Hoehe kostet.
 		get_tree().call_group("punktanzeige", "verloren", fliege.global_position, nadel.flugkraft())
 		opfer.append_array(nadel.aufgespiesste)

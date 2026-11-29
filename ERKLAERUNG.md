@@ -9947,3 +9947,37 @@ Zusammen: Er beginnt mit genau dem Tempo, das er hatte (kein Stocken), und steht
 **So wurde es angeschaut.** Schnellcheck PASS fuer `start_totale.gd` und `spiel.gd`, Verify PASS. Probe mit 60 Bildern pro Sekunde, ein echter Treffer auf eine normale Fliege, Tempo alle 0,1 Sekunden: 0 bis 0,3 s 440 Pixel pro Sekunde (Abheben, wie bisher), 0,3 bis 2,1 s gleichmaessig 45, ab 2,2 s mit dem Zoom 103, 226, 324 ... bis 468 und weich zurueck, bei 3,4 s steht er bei -600 und die Kamera bei Zoom 1,00. Kein Bild mit Tempo 0 vor dem Ziel. Danach bleibt er dort. Der Sprung von 440 auf 45 nach dem Abheben ist geblieben, wie er war.
 
 **Fragen.** 1. Warum steigt er mit einem Tempo und nicht mehr mit einer Hoehe? 2. Was machen die beiden Teile `mitnehmen` und `hin`? 3. Warum gilt das nur fuer den ersten Fang?
+
+
+### Nachtrag: Der ausloesende Stein faellt zu Ende, im Absturz kommen keine neuen Steine (29.11.2026)
+
+Dein Hinweis: Der Stein, der die letzten Fliegen zerdrueckt hat, soll sichtbar bis zum Boden fallen. Alle anderen sollen weg sein, auch solche, die erst waehrend des Absturzes entstehen. Gemessen vorher: Waehrend eines Absturzes entstanden weiter neue Steine (der Erzeuger lief bis zum Aufprall), und keiner davon blendete aus.
+
+**`skripte/spiel.gd`.** Beim Absturz auf den Boden (`fliege_verlieren`, Zweig `flugkraft <= 0`) neu: `$Hindernisse.set_process(false)`. Der Erzeuger steht still, es kommen keine Steine mehr. Bisher passierte das erst beim Aufprall.
+
+In `aufstehen_abbrechen` heisst die Bedingung jetzt `if liegt or faellt:`. Faengt man waehrend des Absturzes noch eine Fliege, laeuft der Erzeuger wieder an. Vorher pruefte sie nur `liegt`, also erst nach dem Aufprall.
+
+**`skripte/hindernis.gd`.**
+
+```gdscript
+var ausloesend: bool = false
+```
+In `zermatschen`:
+
+```gdscript
+		ausloesend = true
+		faecher.entfernen(nadel)
+		ausloesend = false
+```
+`faecher.entfernen` sendet das Signal `verloren`, und `spiel.gd` rechnet sofort, noch innerhalb dieser Zeile: Faellt die Flugkraft auf 0, ruft es `abbrechen` bei allen Steinen auf. In genau diesem Moment ist `ausloesend` nur bei dem Stein true, der gerade trifft.
+
+```gdscript
+func abbrechen(dauer: float) -> void:
+	if ausloesend:
+		return
+```
+Dieser Stein wird also nicht abgebrochen: Er faellt weiter, bleibt sichtbar, und der liegende Forscher wartet, bis er im Gras ist. Alle anderen blenden aus wie vorher.
+
+**So wurde es angeschaut.** Schnellcheck PASS (`hindernis.gd`, `spiel.gd`), Verify PASS. Probe 1, Erzeuger alle 0,3 bis 0,4 Sekunden: vorher 11 neue Steine im Fall, keiner blendete aus; nachher 0. Probe 2, drei Steine (ausloesend, ein anderer fallender, ein warnender): Nur der ausloesende blieb (Deckkraft 1), die beiden anderen blendeten aus; Aufprall nach 0,48 Sekunden, Aufstehen nach 2,99, als der Stein im Gras war. Probe 3: Im Absturz steht der Erzeuger, nach einem Fang im Fallen laeuft er wieder. Nicht angeschaut: in Bewegung. Probe 2 ruft die Zeilen aus `zermatschen` nach, nicht einen echten Treffer.
+
+**Frage.** Warum reicht es, `ausloesend` nur fuer die Dauer einer einzigen Zeile auf true zu setzen?

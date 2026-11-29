@@ -280,7 +280,10 @@ func fliege_verlieren(weg: int) -> void:
 	if flugkraft <= 0:
 		steigen.tween_callback(aufstehen)
 		fallen(strecke / falltempo)
-		# Alle Steine blenden waehrend des Absturzes aus: die warnenden fallen nicht mehr, die fallenden fallen weiter (hindernis.gd, abbrechen).
+		# Waehrend des Absturzes kommen keine neuen Steine mehr (vorher entstanden im Fallen neue, die nicht ausblendeten).
+		$Hindernisse.set_process(false)
+		# Alle Steine blenden waehrend des Absturzes aus, ausser dem, der gerade die letzten Fliegen getroffen hat:
+		# Der faellt sichtbar bis zum Boden (hindernis.gd, abbrechen und ausloesend).
 		# call_group ruft die Funktion bei jedem Knoten der Gruppe auf.
 		get_tree().call_group("hindernisse", "abbrechen", strecke / falltempo)
 		kamera_fahren(zoom_totale, versatz_totale, strecke / falltempo)
@@ -434,8 +437,8 @@ func stein_zu_sehen() -> bool:
 
 
 func aufstehen_abbrechen() -> void:
-	# Lag er schon am Boden, kommen ab jetzt wieder Steine.
-	if liegt:
+	# Lag er schon am Boden oder stuerzte er gerade dorthin, kommen ab jetzt wieder Steine.
+	if liegt or faellt:
 		liegt = false
 		$Hindernisse.set_process(true)
 	koerper_zuruecksetzen()
