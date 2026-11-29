@@ -9881,3 +9881,69 @@ func maus_auf_tasten() -> bool:
 **So wurde es angeschaut.** Schnellcheck PASS fuer `steuerung.gd` und `kanone.gd`, Verify PASS. Probe im Fenster mit Mausklicks auf die Tasten, sobald das Brett drin steht: 1 Sekunde auf der linken Taste: Kanone 432 Pixel nach links, Taste eingedrueckt, keine Nadel. 1 Sekunde rechts: 360 nach rechts. 3 Sekunden danach stehen beide Bretter noch, keine Aktion haengt fest. Danach A und D auf der Tastatur: das Tasten-Brett faehrt hinaus. Vorher, nur mit dem Loslassen der Aktion, flog bei jedem Klick eine Nadel.
 
 **Fragen.** 1. Warum zaehlt ein Mausklick auf die Taste nicht fuer das Wegfahren des Bretts? 2. Warum reicht `Input.action_release("schiessen")` nicht? 3. Wozu dient `_exit_tree` hier?
+
+### Nachtrag: Der erste Fang steigt ohne Stocken bis ans Ende des Zooms (`start_totale.gd`, `spiel.gd`, 29.11.2026)
+
+Dein Hinweis: Nach dem ersten Treffer in der Totale stockt der Aufstieg kurz. Er soll durchgehend hochgehen, bis herangezoomt ist, und dann an der Stelle bleiben.
+
+Gemessen vorher (aus dem Code): 0,3 Sekunden Abheben (132 Pixel), dann 0,85 Sekunden gar nichts (Arm schwenkt, Draht in die Hand), dann 1 Sekunde weich hoch und weich wieder zum Stehen (80 Pixel), dann beim Zoom wieder weich los. Zweimal stand er also, einmal lange, einmal kurz.
+
+**`skripte/start_totale.gd`**
+
+```gdscript
+@export var schwebe_tempo: float = 45.0
+var schwebt: bool = false
+```
+Statt `schwebe_hoehe` (80 Pixel in einer Sekunde) jetzt ein Tempo: Nach dem Abheben steigt er gleichmaessig mit 45 Pixeln pro Sekunde. `schwebt` sagt, ob das gerade passiert.
+
+```gdscript
+	if schwebt:
+		kanone.position.y -= schwebe_tempo * delta
+```
+In `_process`: Jedes Bild ein Stueck hoeher. `delta` sind die Sekunden seit dem letzten Bild, Tempo mal Zeit ist der Weg.
+
+```gdscript
+	ablauf.parallel().tween_callback(schweben_an).set_delay(einstieg_dauer)
+```
+Neu in `anhaengen`, gleich nach dem Abheben: Wenn die 0,3 Sekunden um sind, ruft der Ablauf `schweben_an`, das `schwebt` auf true setzt. `parallel()` heisst: Das laeuft neben dem Armschwenk her, nicht danach.
+
+```gdscript
+	ablauf.tween_interval(schwebe_dauer)
+```
+Statt der weichen Fahrt um 80 Pixel wartet der Ablauf nur noch `schwebe_dauer`. Hoch geht es ja schon von allein.
+
+**`skripte/spiel.gd`**
+
+```gdscript
+	steig_tempo = 0.0
+	if $Kanone/Figur.schwebt:
+		steig_tempo = -$Kanone/Figur.schwebe_tempo
+	$Kanone/Figur.schwebt = false
+```
+Neu in `losgehen` (Beginn des Zooms): Merkt sich, wie schnell er gerade steigt (nach oben ist negativ), und schaltet das gleichmaessige Steigen aus. Ab hier fuehrt `spiel.gd`.
+
+```gdscript
+	if not kanone_da:
+		steig_anfang = $Kanone.position.y
+		steig_ziel = -flugkraft * hoehe_je_flugkraft
+		steigen.tween_method(erstes_steigen, 0.0, 1.0, steigdauer)
+	else:
+		steigen.tween_property(...)  # wie bisher
+```
+In `fliege_zaehlen`: Nur beim ersten Fang (die Kanone des Spiels ist noch nicht da) steigt er mit `erstes_steigen`. Alle spaeteren Faenge steigen wie bisher.
+
+```gdscript
+func erstes_steigen(anteil: float) -> void:
+	var a: float = anteil
+	var mitnehmen: float = steig_tempo * steigdauer * (a - 2.0 * a * a + a * a * a)
+	var hin: float = (steig_ziel - steig_anfang) * (3.0 * a * a - 2.0 * a * a * a)
+	$Kanone.position.y = steig_anfang + mitnehmen + hin
+```
+`anteil` laeuft in `steigdauer` Sekunden von 0 bis 1. Zwei Kurven werden zusammengezaehlt:
+- `hin`: `3a² - 2a³` geht von 0 nach 1, weich los und weich an. Mal die Strecke ergibt die Fahrt vom Anfang zum Ziel.
+- `mitnehmen`: `a - 2a² + a³` ist am Anfang und am Ende 0, steigt am Anfang aber genau so steil wie `a`. Mal Tempo mal Dauer heisst: Am Anfang faehrt er mit dem alten Tempo weiter, am Ende ist dieser Teil wieder weg.
+Zusammen: Er beginnt mit genau dem Tempo, das er hatte (kein Stocken), und steht am Ende still am Ziel. Diese Art Kurve heisst Hermite-Kurve.
+
+**So wurde es angeschaut.** Schnellcheck PASS fuer `start_totale.gd` und `spiel.gd`, Verify PASS. Probe mit 60 Bildern pro Sekunde, ein echter Treffer auf eine normale Fliege, Tempo alle 0,1 Sekunden: 0 bis 0,3 s 440 Pixel pro Sekunde (Abheben, wie bisher), 0,3 bis 2,1 s gleichmaessig 45, ab 2,2 s mit dem Zoom 103, 226, 324 ... bis 468 und weich zurueck, bei 3,4 s steht er bei -600 und die Kamera bei Zoom 1,00. Kein Bild mit Tempo 0 vor dem Ziel. Danach bleibt er dort. Der Sprung von 440 auf 45 nach dem Abheben ist geblieben, wie er war.
+
+**Fragen.** 1. Warum steigt er mit einem Tempo und nicht mehr mit einer Hoehe? 2. Was machen die beiden Teile `mitnehmen` und `hin`? 3. Warum gilt das nur fuer den ersten Fang?

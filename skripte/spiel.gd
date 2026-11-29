@@ -84,6 +84,11 @@ var faellt: bool = false
 var fall_einflug: float = 0.0
 # true heisst: Er ist abgestuerzt und liegt am Boden, bis alle Steine durch sind (aufstehen).
 var liegt: bool = false
+# Fuer das erste Steigen aus der Totale (erstes_steigen): wo es anfaengt, wohin es geht,
+# und wie schnell die Kanone am Anfang schon steigt (in Pixeln pro Sekunde, nach oben ist negativ).
+var steig_anfang: float = 0.0
+var steig_ziel: float = 0.0
+var steig_tempo: float = 0.0
 
 
 func _ready() -> void:
@@ -152,6 +157,11 @@ func losgehen(nadel: Node2D = null) -> void:
 	$Kanone/RechteHand.visible = true
 	$Musik.laut()
 	$Kanone/Figur.wegschwenken(steigdauer)
+	# Der Forscher schwebt nicht mehr von selbst weiter: Ab jetzt steigt er mit fliege_zaehlen (erstes_steigen), im selben Tempo weiter.
+	steig_tempo = 0.0
+	if $Kanone/Figur.schwebt:
+		steig_tempo = -$Kanone/Figur.schwebe_tempo
+	$Kanone/Figur.schwebt = false
 	# Die Wolken unten blenden ein, waehrend die Kamera hochfaehrt. Die Linie bleibt dabei, wo sie gerade ist.
 	wolken_linie_steht = true
 	var wolken: Tween = create_tween()
@@ -214,8 +224,14 @@ func fliege_zaehlen(dazu: int) -> void:
 	if steigen != null:
 		steigen.kill()
 	steigen = create_tween()
-	# Weich los und weich an: erst langsam, in der Mitte am schnellsten, am Ende wieder langsam (EASE_IN_OUT).
-	steigen.tween_property($Kanone, "position:y", -flugkraft * hoehe_je_flugkraft, steigdauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if not kanone_da:
+		# Der erste Fang aus der Totale: Der Forscher steigt schon. Er macht ohne Stocken weiter und kommt weich oben an.
+		steig_anfang = $Kanone.position.y
+		steig_ziel = -flugkraft * hoehe_je_flugkraft
+		steigen.tween_method(erstes_steigen, 0.0, 1.0, steigdauer)
+	else:
+		# Weich los und weich an: erst langsam, in der Mitte am schnellsten, am Ende wieder langsam (EASE_IN_OUT).
+		steigen.tween_property($Kanone, "position:y", -flugkraft * hoehe_je_flugkraft, steigdauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	steigen.tween_callback(entsperren)
 	kamera_fahren(zoom_luft, versatz_luft, steigdauer)
 	if flugkraft >= ziel:
@@ -233,6 +249,17 @@ func fliege_zaehlen(dazu: int) -> void:
 		$Hindernisse.set_process(false)
 		for hindernis in $Hindernisse.get_children():
 			hindernis.queue_free()
+
+
+# Das erste Steigen, anteil laeuft in steigdauer Sekunden von 0 bis 1. Zwei Teile werden zusammengezaehlt:
+# mitnehmen: faehrt mit dem Tempo weiter, das der Forscher schon hat, und bremst bis zum Ende auf 0 ab (am Ende wieder 0 Pixel).
+# hin: faehrt weich vom Anfang zum Ziel, am Anfang und am Ende mit Tempo 0.
+# Zusammen: Am Anfang genau das alte Tempo, kein Stocken; am Ende steht er still am Ziel.
+func erstes_steigen(anteil: float) -> void:
+	var a: float = anteil
+	var mitnehmen: float = steig_tempo * steigdauer * (a - 2.0 * a * a + a * a * a)
+	var hin: float = (steig_ziel - steig_anfang) * (3.0 * a * a - 2.0 * a * a * a)
+	$Kanone.position.y = steig_anfang + mitnehmen + hin
 
 
 func fliege_verlieren(weg: int) -> void:

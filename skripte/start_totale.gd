@@ -38,10 +38,11 @@ signal spielstart(nadel: Node2D)
 @export var rueck_winkel: float = 35.0
 # Wie weit der Kanonenarm beim Heranfahren nach links unten wegschwenkt, in Grad.
 @export var wegschwenk_winkel: float = 160.0
-# Bevor die Kamera heranfaehrt, haengt der Forscher noch so lange in der Totale und schwebt dabei langsam hoeher,
-# in Sekunden und in Pixeln. Erst danach geht es in den Zoom.
+# Bevor die Kamera heranfaehrt, haengt der Forscher noch so lange in der Totale, in Sekunden. Erst danach geht es in den Zoom.
 @export var schwebe_dauer: float = 1.0
-@export var schwebe_hoehe: float = 80.0
+# Nach dem Abheben steigt er gleichmaessig weiter, ohne anzuhalten, in Pixeln pro Sekunde (Philipp 29.11.: "durchgehend hochgehen").
+# Mit diesem Tempo macht spiel.gd beim Heranzoomen weiter (erstes_steigen).
+@export var schwebe_tempo: float = 45.0
 
 # true heisst: Man steuert die Figur. false ab dem ersten Treffer.
 var aktiv: bool = true
@@ -62,6 +63,8 @@ var start_lage: Transform2D = Transform2D.IDENTITY
 # true heisst: Der Draht wird noch von der Kanone gehalten, und ihr Schwung drueckt ihn gerade zur Hand hinueber.
 var am_lauf: bool = false
 # Der Ablauf nach dem ersten Treffer. null heisst: Es gab noch keinen.
+# true heisst: Der Forscher steigt gerade gleichmaessig mit schwebe_tempo. Von abheben bis zum Heranzoomen (spiel.gd schaltet aus).
+var schwebt: bool = false
 var ablauf: Tween = null
 
 
@@ -83,6 +86,8 @@ func _process(delta: float) -> void:
 	# _process-Funktionen weiterstellen: Dann waere der Arm schon weiter als der Draht, und man saehe eine Luecke.
 	if ablauf != null and ablauf.is_valid():
 		ablauf.custom_step(delta)
+	if schwebt:
+		kanone.position.y -= schwebe_tempo * delta
 	# Haengt der Forscher, sitzt die Figur (mit dem Kanonenarm) immer gleich zu ihm und pendelt so mit.
 	if folgt:
 		global_transform = haenger.get_node("Inhalt").global_transform * relativ
@@ -177,14 +182,20 @@ func anhaengen() -> void:
 	ablauf.pause()
 	ablauf.tween_property($Schulter, "rotation", ziel_winkel, schwenk_dauer)
 	ablauf.parallel().tween_property(kanone, "position:y", -abheben, einstieg_dauer)
+	# Ist er abgehoben, steigt er gleichmaessig weiter (_process).
+	ablauf.parallel().tween_callback(schweben_an).set_delay(einstieg_dauer)
 	ablauf.parallel().tween_property(erste_nadel, "rotation", 0.0, einstieg_dauer)
 	ablauf.parallel().tween_property(erste_nadel, "schwung", 1.0, schwenk_dauer * 0.7).set_delay(schwenk_dauer * 0.3)
 	ablauf.tween_callback(in_der_hand)
 	ablauf.tween_property($Schulter, "rotation", ziel_winkel - deg_to_rad(rueck_winkel), halte_dauer)
 	ablauf.tween_callback(loslassen)
-	# Er haengt noch ein wenig und schwebt dabei langsam weiter hoch, weich los und weich an (EASE_IN_OUT).
-	ablauf.tween_property(kanone, "position:y", -abheben - schwebe_hoehe, schwebe_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Er haengt noch ein wenig und steigt dabei weiter (schwebt).
+	ablauf.tween_interval(schwebe_dauer)
 	ablauf.tween_callback(sequenz_fertig)
+
+
+func schweben_an() -> void:
+	schwebt = true
 
 
 # Der Draht liegt in der Hand: Ab jetzt ist die Hand der Drehpunkt. Er haengt weiter am Lauf der Kanone.
