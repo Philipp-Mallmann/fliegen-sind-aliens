@@ -9997,3 +9997,4 @@ Dein Wunsch nach den Graustufen-Bildern: Die weissen Stellen der schnellen Flieg
 Angeschaut: Schnellcheck PASS (`hintergrund.gd`), Verify PASS. Im Fenster: Pappe 0 mit schneller Fliege, Pappe 4 mit Koeder-Fliegen, beide auch in Graustufen. Die schnelle Fliege sticht auf Blau hell heraus. Die Koeder-Fliegen sind auf Gruen in Graustufen immer noch blass: Ihre Fluegel sind fast so hell wie die Pappe.
 
 **Fragen.** 1. Warum bleibt die blaue Tinte der Fliege beim Aufhellen gleich? 2. Warum braucht `blass_setzen` die Nummer der Pappe und nicht einfach "die gerade gezeigte"?
+**Nachtrag: gruene Pappe noch dunkler (29.11.2026).** `helligkeiten[4]` ist jetzt 0,65 statt 0,8. Mit 0,8 lag die Pappe in Graustufen bei 124 und die Koeder-Fliegen waren immer noch blass.

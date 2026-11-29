@@ -28,9 +28,9 @@ var nummer: int = 0
 @export var blass_saettigung: float = 0.7
 @export var blass_aufhellen: float = 0.08
 # Wie hell jede Pappe am Ende ist, in derselben Reihenfolge wie bilder. 1 heisst unveraendert. Die gruene Pappe (Nummer 4)
-# ist 20 Prozent dunkler (Philipp, 29.11.): In Graustufen gemessen war sie fast so hell wie die Koeder-Fliegen davor
-# (Median 153). Fehlt ein Eintrag, gilt 1.
-@export var helligkeiten: Array[float] = [1.0, 1.0, 1.0, 1.0, 0.8, 1.0, 1.0, 1.0]
+# ist 35 Prozent dunkler (Philipp, 29.11.): In Graustufen gemessen war sie fast so hell wie die Koeder-Fliegen davor
+# (Median 153; mit 0,8 noch 124, das reichte nicht). Fehlt ein Eintrag, gilt 1.
+@export var helligkeiten: Array[float] = [1.0, 1.0, 1.0, 1.0, 0.65, 1.0, 1.0, 1.0]
 
 
 func _ready() -> void:
