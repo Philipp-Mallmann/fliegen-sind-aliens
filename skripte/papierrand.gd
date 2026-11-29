@@ -10,15 +10,26 @@ extends Node
 # Diese Knoten (und alles unter ihnen) bekommen keinen Rand, zum Beispiel das Feuer der Triebwerke.
 @export var auslassen: Array[Node] = []
 # Der Rand um die Holzbretter in den Menues: wie breit er im Mittel ist, wie grob er reisst und wie weit die Flaeche
-# nach aussen waechst (alles in Bildschirm-Pixeln). Breiter und groeber als bei Figuren, damit er wie gerissenes Papier aussieht.
-@export var brett_breite: float = 9.0
-@export var brett_zacken: float = 22.0
+# nach aussen waechst. Breite und Zacken in Spiel-Pixeln (wie im Shader, seit 29.11.; vorher 9 und 22 Bildschirm-Pixel,
+# mal 1,2 sind es im Startfenster 1200 x 900 dieselben). Breiter und groeber als bei Figuren, damit er wie gerissenes Papier aussieht.
+@export var brett_breite: float = 10.8
+@export var brett_zacken: float = 26.4
 @export var brett_aussen: float = 18.0
 
 
 func _ready() -> void:
 	for bereich in bereiche:
 		einrahmen(bereich)
+	# Der Shader rechnet den Rand in Spiel-Pixeln und muss dafuer wissen, wie gross das Spielbild gerade gezeigt wird.
+	# size_changed meldet sich, wenn das Fenster groesser oder kleiner wird.
+	fenster_massstab_setzen()
+	get_viewport().size_changed.connect(fenster_massstab_setzen)
+
+
+# get_final_transform ist die Umrechnung vom Spielbild (1440 x 1080) auf das Fenster. Ihre Groesse ist die Vergroesserung:
+# 0,833 im Startfenster 1200 x 900, 0,5 bei 720 x 540. Der Wert gilt fuer alle Shader (global_shader_parameter_set).
+func fenster_massstab_setzen() -> void:
+	RenderingServer.global_shader_parameter_set("fenster_massstab", get_viewport().get_final_transform().get_scale().x)
 
 
 # Geht durch einen Knoten und alle seine Kinder. Jedes Bild ohne eigenes Material bekommt den Papierrand

@@ -9736,3 +9736,22 @@ Dein Wunsch: Das Wort "Shoot" auf der Schuss-Taste ist doppelt so gross und ein 
 Angeschaut: Verify PASS, Standbild im Fenster mit sichtbarer Taste. Nicht angeschaut: am Handy.
 
 **Fragen.** 1. Warum steht bei `offset_left` jetzt -100? 2. Was passiert mit dem Wort, wenn `pivot_offset` fehlt?
+
+
+## Papierrand in Spiel-Pixeln, am Ende schrumpft er mit (`shader/papierrand.gdshader`, `skripte/papierrand.gd`, `skripte/ende.gd`, `project.godot`, 29.11.2026)
+
+Dein Wunsch: Der weisse Rand soll im Verhaeltnis zu den anderen Bildern immer gleich dick sein, egal wie gross das Fenster ist (auch bei 150 Prozent oder in einem kleinen Rahmen). Und am Ende, wo der Forscher klein wird, soll der Rand mitschrumpfen.
+
+**Was vorher war.** Der Rand war in echten Bildschirm-Pixeln gerechnet (4,5). Probe: dasselbe Startbild im Fenster 1440 x 1080 und 720 x 540, gleich gross nebeneinander: Im kleinen Fenster war der Rand im Verhaeltnis zur Figur doppelt so dick.
+
+**`project.godot` - neu `[shader_globals]` mit `fenster_massstab`.** Ein globaler Shader-Wert gilt fuer alle Shader gleichzeitig, man muss ihn nicht in jedes Material schreiben.
+
+**`papierrand.gd`.** `fenster_massstab_setzen()`: `get_viewport().get_final_transform()` ist die Umrechnung vom Spielbild (1440 x 1080) aufs Fenster, ihre Groesse ist die Vergroesserung (0,833 im Startfenster 1200 x 900, 0,5 bei 720 x 540). `RenderingServer.global_shader_parameter_set` gibt sie an alle Shader. Das passiert in `_ready` und jedes Mal, wenn sich das Fenster aendert (`size_changed`). `brett_breite` und `brett_zacken` (die Bretter) sind jetzt 10,8 und 26,4 statt 9 und 22.
+
+**`papierrand.gdshader`.** `global uniform float fenster_massstab;` holt den Wert. `gezeigt` (wie viele Bildschirm-Pixel ein Bildpunkt der Textur gross ist) wird durch `fenster_massstab` geteilt: Dann sind es Spiel-Pixel, und `breite_px` und `zacken_px` gelten in der Groesse des Spielbilds. Damit es im Startfenster so aussieht wie vorher, ist `breite_px` jetzt 5,4 (4,5 / 0,833) und `zacken_px` 12 (10 / 0,833). Alles andere mal 1,2 aus demselben Grund.
+
+**`ende.gd`.** `rand_kopie(knoten)`: Alle Bilder in der kleinen Gruppe (Forscher, Kanonenarm), die den Papierrand haben, bekommen eine gemeinsame Kopie des Materials. Die Werte vom Anfang (5,4 und 12) merkt sie sich mit `set_meta`. `rand_setzen(anteil, rand)` setzt Breite und Zacken auf diesen Anteil. In `forscher_klein` laeuft das parallel zum Schrumpfen, mit derselben Kurve, von 1 bis zum Massstab der Gruppe (0,145). Das Original-Material (zum Beispiel am Einstellungs-Symbol) bleibt unveraendert.
+
+Angeschaut: Schnellcheck PASS (`papierrand.gd`, `ende.gd`), Verify PASS. Fenster 1440 x 1080 und 720 x 540 nebeneinander: Rand im Verhaeltnis zur Figur gleich dick. Endszene ohne Fenster gemessen: Randbreite 5,4 / 3,5 / 0,78 bei Gruppengroesse 1 / 0,65 / 0,145; das Einstellungs-Symbol behaelt 5,4. Im Fenster: der kleine Forscher mit duennem Rand. Nicht angeschaut: im Browser und am Handy. **Annahme:** "wie jetzt auf meinem Bildschirm" ist das Startfenster 1200 x 900. Spielst du meist in einer anderen Groesse, waere eine andere Zahl richtig.
+
+**Fragen.** 1. Warum ist der Rand im kleinen Fenster vorher dicker gewesen? 2. Warum bekommt die Gruppe am Ende eine Kopie des Materials und nicht das Original geaendert?

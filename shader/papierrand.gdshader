@@ -2,10 +2,16 @@
 // So sind alle Dinge markiert, die zu dir gehoeren (Figur, Kanone, Hand). Vorbild: Pineapple und Mond.
 shader_type canvas_item;
 
-// Wie breit der Rand ist, in Bildschirm-Pixeln. Ueberall gleich breit, egal wie gross das Bild ist.
-uniform float breite_px = 4.5;
-// Wie grob der Rand zackt, in Bildschirm-Pixeln. Gross heisst: wenige, breite Ausrisse.
-uniform float zacken_px = 10.0;
+// Wie breit der Rand ist, in Spiel-Pixeln (das Spielbild ist 1440 x 1080). Ueberall gleich breit, egal wie gross das Bild ist.
+// Spiel-Pixel heisst: Wird das Fenster groesser oder kleiner, waechst und schrumpft der Rand mit, wie alle anderen Bilder
+// (Philipp, 29.11.). Bis dahin waren es echte Bildschirm-Pixel (4,5): In einem kleinen Fenster wirkte der Rand dicker.
+// 5,4 ist dieselbe Breite wie vorher im Startfenster (1200 x 900, also 1200 / 1440 = 0,833): 4,5 / 0,833 = 5,4.
+uniform float breite_px = 5.4;
+// Wie grob der Rand zackt, in Spiel-Pixeln. Gross heisst: wenige, breite Ausrisse. (Vorher 10 Bildschirm-Pixel.)
+uniform float zacken_px = 12.0;
+// Wie stark das Spielbild gerade auf dem Bildschirm vergroessert ist (0,5 heisst: halb so gross). Gilt fuer alle Shader
+// gleichzeitig (global, in project.godot unter shader_globals). Setzt papierrand.gd, auch wenn sich das Fenster aendert.
+global uniform float fenster_massstab;
 // Die Papierfarbe und ein etwas dunklerer Ton fuer die Fasern.
 uniform vec4 papier : source_color = vec4(0.96, 0.93, 0.86, 1.0);
 uniform vec4 papier_schatten : source_color = vec4(0.84, 0.79, 0.70, 1.0);
@@ -89,6 +95,9 @@ void fragment() {
 	// length statt nur x: Ein gedrehtes Bild (die Maus auf dem Brett liegt um 90 Grad gedreht) aendert sich von einem
 	// Bildpunkt zum naechsten in y statt in x. Die Laenge der Aenderung ist in jeder Drehung gleich.
 	float gezeigt = massstab * length(dFdx(lokal)) / max(length(dFdx(UV / px)), 0.0001);
+	// massstab misst in Bildschirm-Pixeln. Geteilt durch fenster_massstab sind es Spiel-Pixel: So rechnen breite_px und zacken_px
+	// in der Groesse des Spielbilds, nicht in der des Fensters. max verhindert eine Teilung durch 0, bevor der Wert gesetzt ist.
+	gezeigt = gezeigt / max(fenster_massstab, 0.0001);
 	// Breite und Zacken in Bildpunkten der Textur.
 	float zacken = max(zacken_px / gezeigt, 1.0);
 	float breite = breite_px / gezeigt * (0.55 + 0.9 * rauschen(UV / px / zacken));

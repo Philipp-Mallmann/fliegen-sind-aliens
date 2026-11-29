@@ -158,14 +158,47 @@ func forscher_klein() -> void:
 	# Er schaut jetzt anders: der Kopf bekommt das Bild fuer das Ende.
 	if kopf_ende != null:
 		haenger.get_node("Inhalt/Kopf").texture = kopf_ende
+	# Der weisse Papierrand ist sonst ueberall gleich breit, egal wie gross ein Bild ist. Hier soll er mit dem Forscher
+	# mitschrumpfen (Philipp, 29.11.). Darum bekommen die Bilder in der Gruppe eine eigene Kopie des Rand-Materials,
+	# deren Breite im selben Takt kleiner wird wie die Gruppe. Das Original (auch fuer das Einstellungs-Symbol) bleibt.
+	var rand: ShaderMaterial = rand_kopie(abflug)
 	var hin: Tween = create_tween()
 	hin.set_parallel(true)
 	hin.tween_property(abflug, "position", Vector2(orte[2].x + untertasse_versatz.x, haenger_y), klein_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	hin.tween_property(abflug, "scale", Vector2.ONE * klein(), klein_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if rand != null:
+		hin.tween_method(rand_setzen.bind(rand), 1.0, klein(), klein_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	hin.tween_property(haenger.get_node("Inhalt"), "scale", Vector2.ONE * koerper_groesse, klein_dauer)
 	await hin.finished
 	# Er ist angekommen und baumelt: ein kleiner Schubs fuer das Pendel (haengen.gd), wie am Anfang beim Anhaengen.
 	haenger.anstossen()
+
+
+# Gibt allen Bildern in knoten (und darunter), die den Papierrand haben, eine gemeinsame Kopie dieses Materials.
+# Gibt die Kopie zurueck, oder null, wenn kein Bild einen Rand hat.
+func rand_kopie(knoten: Node) -> ShaderMaterial:
+	var original: ShaderMaterial = null
+	var kopie: ShaderMaterial = null
+	for teil in knoten.find_children("*", "CanvasItem", true, false):
+		var m: Material = teil.material
+		if m is ShaderMaterial and m.shader != null and m.shader.resource_path.ends_with("papierrand.gdshader"):
+			if kopie == null:
+				original = m
+				kopie = m.duplicate()
+			if m == original:
+				teil.material = kopie
+	if kopie != null:
+		# Was im Material nicht eigens eingetragen ist, gilt mit dem Wert aus dem Shader (5,4 und 12).
+		kopie.set_meta("breite", kopie.get_shader_parameter("breite_px") if kopie.get_shader_parameter("breite_px") != null else 5.4)
+		kopie.set_meta("zacken", kopie.get_shader_parameter("zacken_px") if kopie.get_shader_parameter("zacken_px") != null else 12.0)
+	return kopie
+
+
+# Setzt Breite und Zacken des Rands auf anteil (1 = wie sonst, 0,145 = so klein wie der Forscher am Ende).
+# Die Werte vom Anfang stehen als meta am Material (rand_kopie).
+func rand_setzen(anteil: float, rand: ShaderMaterial) -> void:
+	rand.set_shader_parameter("breite_px", rand.get_meta("breite") * anteil)
+	rand.set_shader_parameter("zacken_px", rand.get_meta("zacken") * anteil)
 
 
 # Der Massstab, mit dem Forscher und Fliegen am Ende so breit sind wie breite_anteil der Untertasse (Bild 3).
