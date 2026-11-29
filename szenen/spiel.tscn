@@ -121,6 +121,7 @@
 [ext_resource type="Script" path="res://skripte/wolken.gd" id="wolken_skript"]
 [ext_resource type="Shader" path="res://shader/glanzstreifen.gdshader" id="glanz_shader"]
 [ext_resource type="Shader" path="res://shader/glitch_gruppe.gdshader" id="glitch_gruppe_shader"]
+[ext_resource type="PackedScene" path="res://szenen/intro.tscn" id="intro_szene"]
 [ext_resource type="Script" uid="uid://cvku0lkffoxw1" path="res://skripte/warten.gd" id="warten_skript"]
 [ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-1-hoehenmesser.png" id="wa_koerper1"]
 [ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-2-hoehenmesser.png" id="wa_koerper2"]
@@ -1215,3 +1216,5 @@ mouse_filter = 2
 [node name="Ende" parent="Kanone" node_paths=PackedStringArray("kanone") instance=ExtResource("ende_szene")]
 position = Vector2(-720, -1060)
 kanone = NodePath("..")
+
+[node name="Intro" parent="." instance=ExtResource("intro_szene")]

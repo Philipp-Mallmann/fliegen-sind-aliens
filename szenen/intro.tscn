@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skripte/intro.gd" id="1_intro"]
+[ext_resource type="Shader" path="res://shader/glitch_gruppe.gdshader" id="2_glitch"]
+[ext_resource type="Texture2D" path="res://assets/intro/logo-igel-gelb-flach.png" id="3_logo"]
+[ext_resource type="AudioStream" path="res://assets/intro/logo-glas-klick.wav" id="4_an"]
+[ext_resource type="AudioStream" path="res://assets/intro/logo-aus-band-stopp.wav" id="5_aus"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_logo"]
+shader = ExtResource("2_glitch")
+
+[node name="Intro" type="CanvasLayer"]
+process_mode = 3
+layer = 130
+script = ExtResource("1_intro")
+
+[node name="Grund" type="ColorRect" parent="."]
+offset_right = 1440.0
+offset_bottom = 1080.0
+color = Color(0.0549, 0.0471, 0.0314, 1)
+
+[node name="Logo" type="CanvasGroup" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_logo")
+fit_margin = 130.0
+
+[node name="Bild" type="TextureRect" parent="Logo"]
+offset_left = 470.0
+offset_top = 290.0
+offset_right = 970.0
+offset_bottom = 790.0
+mouse_filter = 2
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TonAn" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_an")
+bus = &"Effekte"
+
+[node name="TonAus" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_aus")
+bus = &"Effekte"

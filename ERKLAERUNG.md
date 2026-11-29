@@ -9675,3 +9675,30 @@ Angeschaut: Schnellcheck PASS (`einstellungen.gd`, `dank.gd`), Verify PASS. Im F
 - `dank.gd`: `link_farbe` (#0000EE) und `schrift_farbe` (das bisherige Dunkelbraun 0,14 / 0,11 / 0,09) sind neu. In `zeigen` bekommen Name und Pfeil mit Link `font_color` = `link_farbe`, ohne Link `schrift_farbe`. Weil der Name von Person zu Person wechselt, muss die Farbe jedes Mal neu gesetzt werden.
 - `einstellungen.gd`: `link_farbe` ist dort weg, der Rand ist fuer alle Schriften wieder weiss. Geblieben ist, dass ein verlinkter Name nur ueber seiner Klickflaeche leuchtet.
 - Im Fenster angesehen: Loki blau ohne Maus, blau mit weissem Rand mit Maus, Steffen dunkel.
+
+## Einleitung beim ersten Start: Titel und Logo auf Schwarz (`szenen/intro.tscn`, `skripte/intro.gd`, 29.11.2026)
+
+Dein Wunsch: Beim ersten Start erscheint auf schwarzem Grund "Flies are aliens", steht etwa 2 Sekunden und verschwindet von selbst, ohne Klick. Direkt danach genauso dein Logo, der flache gelb-orange Igel, mit den Logo-Toenen aus den letzten Pineapple-Reels. Dann ist man im Hauptbildschirm. Am PC und am Handy gleich. Nach einem Absturz kommt der Titel wieder wie bisher im Hauptbildschirm, die Einleitung nicht.
+
+**Die Dateien (`assets/intro/`).** Kopien, die Originale bleiben, wo sie sind:
+- `logo-igel-gelb-flach.png`: das Logo "igel-gelb-flach", das die Pineapple-Reels am Ende zeigen (aus `markenimage/firmenlogo`, 800 x 800, mit eigenem fast schwarzem Grund).
+- `logo-glas-klick.wav` (beim Erscheinen) und `logo-aus-band-stopp.wav` (beim Verschwinden): die Toene, die in allen Pineapple-Reels eingestellt sind, beide ab dem Beginn des Effekts.
+
+**`szenen/intro.tscn`.**
+- `Intro` (CanvasLayer, `layer = 130`): ueber allem, auch ueber dem gruenen Filter (120), damit das Logo seine echten Farben hat. `process_mode = 3` ("Always"): Er laeuft weiter, waehrend das Spiel angehalten ist.
+- `Grund` (ColorRect, ganzer Bildschirm): genau die Farbe vom Grund des Logos (14, 12, 8). So sieht man keine Kante um das Logo-Bild.
+- `Logo` (CanvasGroup mit dem Glitch-Material, wie der Titel) mit dem Bild darin, 500 x 500 in der Mitte.
+- `TonAn`, `TonAus` (AudioStreamPlayer, Bus "Effekte").
+
+**`skripte/intro.gd`.**
+- `static var schon_gezeigt`: Eine gewoehnliche Variable gehoert einem Knoten und ist nach dem Neuladen der Szene wieder am Anfang. Eine `static` Variable gehoert dem Skript selbst und bleibt, solange das Spiel laeuft. Beim zweiten Mal loescht sich die Einleitung darum sofort (`queue_free`).
+- `_ready`: Der Schriftzug wird kopiert (`duplicate` der Gruppe aus `Titel`, mit Rand und Regenbogen-Schrift) und in die Mitte des Bildes gesetzt (seine Mitte liegt sonst bei 210, jetzt bei 540). Das Material der Kopie wird mit kopiert, sonst wuerde der Glitch auch das Original veraendern. Der Titel im Hauptbildschirm wird geloescht, er war ja gerade zu sehen. `get_tree().paused = true` haelt das Spiel an, damit niemand dahinter schon schiesst.
+- `ablauf()`: erst `zeigen` mit dem Schriftzug, dann mit dem Logo und den Toenen, dann Spiel weiter und Einleitung weg.
+- `zeigen(teil, an, aus)`: Ton an, in 0,4 Sekunden von ganz zerfallen zu ganz da, `stehen` (2) Sekunden warten, Ton aus, in 0,4 Sekunden zerfallen, unsichtbar.
+- `glitchen(staerke, teil)`: wie in `titel.gd`. Die Staerke steht vorn, weil `tween_method` die Zahl als erstes uebergibt und `bind` den Teil hinten anhaengt.
+
+**`spiel.tscn`.** Neuer letzter Knoten `Intro` (die Szene oben). Er steht hinter `Titel`, also ist der Titel schon bereit, wenn die Einleitung ihn kopiert.
+
+Angeschaut: Schnellcheck PASS, Verify PASS. Im Fenster, Bilder bei 0,2 bis 6 Sekunden: Schriftzug glitcht herein, steht, glitcht hinaus; Logo genauso; ab 6 Sekunden Hauptbildschirm ohne Titel, Spiel laeuft (nicht mehr angehalten). Zweite Szene wie nach einem Absturz: keine Einleitung, Titel da. Nicht gemessen: ob die Toene zu hoeren sind. **Bekannte Grenze:** Im Browser darf ein Spiel erst Ton abspielen, wenn man einmal geklickt oder getippt hat. Beim allerersten Start ohne Klick bleibt das Logo darum vermutlich stumm.
+
+**Fragen.** 1. Warum braucht `schon_gezeigt` das Wort `static`? 2. Warum wird das Material der Schriftzug-Kopie kopiert? 3. Warum muss das Spiel waehrend der Einleitung angehalten sein?
