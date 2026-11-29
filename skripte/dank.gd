@@ -60,9 +60,19 @@ func _input(ereignis: InputEvent) -> void:
 		blaettern(-1)
 	elif $Weiter.get_global_rect().has_point(ereignis.position):
 		blaettern(1)
+	elif $Danke.get_global_rect().has_point(ereignis.position):
+		konfetti()
 	elif adresse() != "" and name_flaeche().has_point(ereignis.position):
 		# Oeffnet den Link im Browser. Im Web-Build ist das ein neuer Tab.
 		OS.shell_open(adresse())
+
+
+# Ein Klick auf "Thanks to" laesst Konfetti aus dem Wort springen, mit Knall (Philipp, 29.11.: wie beim Wort-Spiel im
+# Hauptmenue von Pineapple Boss Fight, dieselben Werte und derselbe Ton). Konfetti ist ein CPUParticles2D in spiel.tscn,
+# one_shot heisst: einmal alle Schnipsel auf einmal, dann ist Schluss. restart startet ihn neu, auch mitten im Flug.
+func konfetti() -> void:
+	$Konfetti.restart()
+	$KonfettiTon.play()
 
 
 # Der Link der gerade gezeigten Person, oder "" wenn sie keinen hat (oder die Liste kuerzer ist als die Namen).
@@ -82,8 +92,9 @@ func name_flaeche() -> Rect2:
 
 # Wie breit der Name gerade geschrieben ist, in Pixeln.
 func name_breite() -> float:
-	var schrift: Font = $Name.get_theme_font("font")
-	return schrift.get_string_size(namen[nummer], HORIZONTAL_ALIGNMENT_LEFT, -1, $Name.get_theme_font_size("font_size")).x
+	# Name ist ein RichTextLabel (wegen der Welle, mit_welle); dort heissen Schrift und Groesse normal_font und normal_font_size.
+	var schrift: Font = $Name.get_theme_font("normal_font")
+	return schrift.get_string_size(namen[nummer], HORIZONTAL_ALIGNMENT_LEFT, -1, $Name.get_theme_font_size("normal_font_size")).x
 
 
 # Einen Namen weiter (1) oder zurueck (-1). posmod rechnet im Kreis: nach dem letzten kommt 0, vor 0 der letzte.
@@ -94,7 +105,7 @@ func blaettern(schritt: int) -> void:
 
 # Schreibt den Namen hin und stellt die beiden Figuren links und rechts daneben.
 func zeigen() -> void:
-	$Name.text = namen[nummer]
+	$Name.text = mit_welle(namen[nummer])
 	# Wie breit der Name gerade geschrieben ist. Danach richtet sich, wo die Figuren stehen.
 	var breite: float = name_breite()
 	var mitte: Vector2 = $Name.position + $Name.size / 2.0
@@ -108,13 +119,15 @@ func zeigen() -> void:
 		rechts_ende += pfeil_platz
 	# Name und Pfeil stehen in der Gruppe "verlinkt", solange es einen Link gibt: Dann leuchtet ihr weisser Rand beim
 	# Drueberfahren genau ueber der Klickflaeche (einstellungen.gd, umrisse_zeigen). Geschrieben sind sie dann in Link-Blau.
+	# Beim Namen (RichTextLabel) heisst die Schriftfarbe default_color, beim Pfeil (Label) font_color.
+	var farbe: Color = link_farbe if $Pfeil.visible else schrift_farbe
+	$Name.add_theme_color_override("default_color", farbe)
+	$Pfeil.add_theme_color_override("font_color", farbe)
 	for schrift in [$Name, $Pfeil]:
 		if $Pfeil.visible:
 			schrift.add_to_group("verlinkt")
-			schrift.add_theme_color_override("font_color", link_farbe)
 		else:
 			schrift.remove_from_group("verlinkt")
-			schrift.add_theme_color_override("font_color", schrift_farbe)
 	# Die Maus zeigt ueber einem verlinkten Namen eine Hand, wie bei Links im Browser.
 	if $Pfeil.visible:
 		$Name.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -124,6 +137,17 @@ func zeigen() -> void:
 		$Name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	figur_setzen($Links, links[nummer], mitte.x - breite / 2.0 - abstand, mitte.y, 1.0)
 	figur_setzen($Rechts, rechts[nummer], rechts_ende + abstand, mitte.y, -1.0)
+
+
+# Steht hinter dem Namen etwas in Klammern, wie "Mattis (pictures)", bekommt die Klammer die Welle (skripte/welle_effekt.gd):
+# Alle zwei Sekunden geht jeder Buchstabe einmal hoch und runter, einer nach dem anderen (Philipp, 29.11.).
+# [welle] ... [/welle] ist dafuer der Befehl im Text eines RichTextLabels. find gibt -1, wenn keine Klammer da ist.
+func mit_welle(text: String) -> String:
+	var klammer: int = text.find("(")
+	if klammer < 0:
+		return text
+	# left(n) sind die ersten n Zeichen, substr(n) alles ab Zeichen n.
+	return text.left(klammer) + "[welle]" + text.substr(klammer) + "[/welle]"
 
 
 # Raeumt den Platz platz leer und stellt dort die Figur hin (eine Szene oder ein Bild).

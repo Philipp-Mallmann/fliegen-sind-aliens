@@ -132,8 +132,10 @@ func _input(ereignis: InputEvent) -> void:
 
 # Jede Schrift auf der Wand, im Schild oben und am Knopf oben rechts bekommt einen weissen Rand, solange die Maus
 # darueber steht. So sieht man, was man anklicken kann. find_children sucht alle Labels unter diesem Knoten.
+# Dazu kommen die RichTextLabels (der Name beim Dank ist eins, wegen der Welle); Rand und Randfarbe heissen dort genauso.
 func umrisse_zeigen(stelle: Vector2) -> void:
-	for schrift in find_children("*", "Label", true, false):
+	var schriften: Array[Node] = find_children("*", "Label", true, false) + find_children("*", "RichTextLabel", true, false)
+	for schrift in schriften:
 		var dicke: int = 0
 		if schrift.is_in_group("immer_umrandet"):
 			dicke = umriss_immer

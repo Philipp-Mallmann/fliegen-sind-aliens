@@ -32,6 +32,9 @@ assets/intro/logo-glas-klick.wav
 assets/intro/logo-glas-klick.wav.import
 assets/intro/logo-aus-band-stopp.wav
 assets/intro/logo-aus-band-stopp.wav.import
+# Konfetti-Knall beim "Thanks to", aus Pineapple Boss Fight, dort aus derselben Ton-Sammlung gemischt (29.11.): genauso.
+assets/audio/sfx/konfetti.wav
+assets/audio/sfx/konfetti.wav.import
 assets/forscher/aufstehen/aufprall-hoehenmesser.png
 assets/forscher/stehen/stehen-koerper-1-hoehenmesser.png
 assets/forscher/stehen/stehen-koerper-1-hoehenmesser.png.import

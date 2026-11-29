@@ -10020,3 +10020,34 @@ Angeschaut: Schnellcheck PASS (`hintergrund.gd`), Verify PASS. Im Fenster: Start
 **Nachtrag Thanks to (29.11.2026):** Ivan ist jetzt auch verlinkt: `adressen` an fuenfter Stelle (wie Ivan in `namen`) ist `https://www.instagram.com/koviclife`, ohne den Anhang `?bqrl=...`.
 
 **Nachtrag Thanks to (29.11.2026):** Ivan wollte lieber auf YouTube verlinkt sein: Seine Adresse ist jetzt `https://youtube.com/@koviclife` statt Instagram, ohne den Anhang `?si=...`.
+
+
+## Thanks to: Konfetti beim Klick, Welle durch "(pictures)" und "(music)" (29.11.2026)
+
+Philipp: Ein Klick auf "Thanks to" soll Konfetti wie beim Wort-Spiel in Pineapple Boss Fight machen, mit dessen Ton. Und bei Mattis und Mischa soll alle 2 Sekunden eine Welle durch das Wort in Klammern laufen, Buchstabe fuer Buchstabe hoch und runter.
+
+**Neue Datei `skripte/welle_effekt.gd`.** Ein `RichTextEffect`: ein eigener Befehl fuer den Text eines RichTextLabels, hier `[welle]...[/welle]`.
+- `bbcode = "welle"` ist der Name des Befehls. `@tool`, damit der Effekt auch im Editor laeuft.
+- `_process_custom_fx` ruft Godot in jedem Bild fuer jeden Buchstaben im Befehl auf. `zeichen.elapsed_time` sind die Sekunden, seit der Text steht; `fmod(..., ABSTAND)` macht daraus eine Runde von 2 Sekunden.
+- `relative_index` ist die Nummer des Buchstabens (0, 1, 2 ...). Jeder Buchstabe ist `VERSATZ` (0,06 s) spaeter dran als der vorige, darum laeuft es wie eine Welle von links nach rechts.
+- `anteil` geht in `DAUER` (0,3 s) von 0 bis 1. Solange er dazwischen liegt, ist der Buchstabe um `sin(anteil * PI) * HOEHE` nach oben verschoben: am Anfang 0, in der Mitte 10 Pixel, am Ende wieder 0. Sonst steht er still (`offset = Vector2.ZERO`). `return true` heisst: Buchstabe zeigen.
+
+**`szenen/spiel.tscn` (unter `Einstellungen/Wand/Dank/Liste`).**
+- `Name` ist jetzt ein `RichTextLabel` statt `Label`, weil nur das Effekte kann. Schrift, Groesse und Farbe heissen dort `normal_font`, `normal_font_size`, `default_color`. `bbcode_enabled` schaltet die Befehle in eckigen Klammern ein, `custom_effects` haengt den Welleneffekt an (Unterressource `RichTextEffect_welle`). `scroll_active = false` und `autowrap_mode = 0`: keine Bildlaufleiste, kein Umbruch. `mouse_filter = 2` wie vorher.
+- Neu `Konfetti`, ein `CPUParticles2D` mitten auf "Thanks to" (460, 55), mit den Werten aus Pineapple: 44 Schnipsel, `one_shot` (einmal), `explosiveness` 0,95 (fast alle gleichzeitig), 3,6 Sekunden Leben, nach oben (`direction` 0, -1) mit 80 Grad Streuung, 260 bis 560 Pixel pro Sekunde, Schwerkraft 420 nach unten, Drehung bis 320 Grad pro Sekunde, Groesse 9 bis 18 Pixel. Die Farben kommen aus `Gradient_konfetti`: sechs satte Farben, `interpolation_mode = 1` heisst "konstant", jeder Schnipsel bekommt eine davon und keine Mischfarbe.
+- Neu `KonfettiTon`, ein `AudioStreamPlayer` mit `assets/audio/sfx/konfetti.wav` (der Konfetti-Ton aus Pineapple, `confetti_pop.wav`), -5 dB wie dort, auf dem Kanal Effekte (folgt also dem SFX-Regler).
+
+**`skripte/dank.gd`.**
+- `_input`: Neu ist der Fall "Klick auf `Danke`" (das Label "Thanks to"), der `konfetti()` ruft.
+- `konfetti()`: `$Konfetti.restart()` startet die Schnipsel neu, auch wenn noch welche fliegen; `$KonfettiTon.play()` spielt den Knall.
+- `mit_welle(text)`: sucht die erste `(`. Gibt es keine, bleibt der Name, wie er ist. Sonst kommt alles ab der Klammer zwischen `[welle]` und `[/welle]`. `left(n)` sind die ersten n Zeichen, `substr(n)` der Rest.
+- `zeigen()` schreibt den Namen jetzt mit `mit_welle`. Die Breite (`name_breite`) misst weiter den Text ohne Befehle, mit `normal_font` und `normal_font_size`.
+- Farbe: Beim Namen heisst sie `default_color`, beim Pfeil `font_color`. Darum wird sie vor der Schleife einmal ausgerechnet (`link_farbe` oder `schrift_farbe`) und beiden einzeln gesetzt. Die Schleife macht nur noch die Gruppe "verlinkt".
+
+**`skripte/einstellungen.gd`, `umrisse_zeigen`.** Der weisse Rand beim Drueberfahren suchte nur `Label`. Ein `RichTextLabel` ist kein `Label`, darum kommen jetzt beide Suchen zusammen (`+` haengt zwei Listen aneinander). Rand und Randfarbe heissen beim RichTextLabel gleich (`outline_size`, `font_outline_color`).
+
+**Ton nicht im Repo.** `konfetti.wav` (+ `.import`) steht in `.gitignore`, wie die Logo-Toene: In Pineapple aus derselben Ton-Sammlung gemischt. Beim sauberen Build wird er in den Zweitordner kopiert (WERKZEUGE.md P6).
+
+Angeschaut: Schnellcheck PASS (`dank.gd`, `einstellungen.gd`, `welle_effekt.gd`), Verify PASS. Im Fenster: Bei Mattis nach 0,15 s sind "(p" oben, nach 0,35 s "res)", nach 1 s steht alles still; weisser Rand beim Drueberfahren auch um "(pictures)"; Konfetti springt aus "Thanks to" und faellt ueber das Brett. Der Ton selbst ist nicht abgehoert (UNGEPRUEFT).
+
+**Fragen.** 1. Warum laeuft die Welle von links nach rechts und nicht alle Buchstaben gleichzeitig? 2. Warum musste `umrisse_zeigen` geaendert werden, obwohl am Rand selbst nichts neu ist?
