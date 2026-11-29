@@ -10018,3 +10018,5 @@ Angeschaut: Schnellcheck PASS (`hintergrund.gd`), Verify PASS. Im Fenster: Start
 
 **Nachtrag: Rillen ueberall 0,25 (29.11.2026).** `hintergrund.gd`, `rillen` steht jetzt fuer alle 8 Pappen auf 0,25. Philipp: "ein bisschen angenehmer fuers Auge". Auf allen gleich, weil sonst beim Ueberblenden zur naechsten Pappe deren harte Rillen zurueckkaemen (im Fenster am Uebergang von Pappe 1 zu 2 verglichen). Alle Pappen haben denselben Rillenabstand (16,11, je Bild gemessen), also passt `rillen_abstand` fuer alle. Am meisten aendert sich bei Blau, Creme und Weiss, bei den dunklen Pappen 6 bis 8 kaum etwas (dort waren die Rillen schon schwach). Gruene Pappe in Graustufen: Median 84, die Koeder-Fliegen heben sich hell davon ab.
 **Nachtrag Thanks to (29.11.2026):** Ivan ist jetzt auch verlinkt: `adressen` an fuenfter Stelle (wie Ivan in `namen`) ist `https://www.instagram.com/koviclife`, ohne den Anhang `?bqrl=...`.
+
+**Nachtrag Thanks to (29.11.2026):** Ivan wollte lieber auf YouTube verlinkt sein: Seine Adresse ist jetzt `https://youtube.com/@koviclife` statt Instagram, ohne den Anhang `?si=...`.
