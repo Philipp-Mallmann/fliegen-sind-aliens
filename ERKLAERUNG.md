@@ -9727,3 +9727,12 @@ Angeschaut: Schnellcheck PASS (`hindernis.gd`, `spiel.gd`), Verify PASS. Probe o
 
 **Fragen.** 1. Warum faellt ein Stein, der schon faellt, trotzdem zu Ende? 2. Warum wird `modulate` des ganzen Hindernisses ausgeblendet und nicht nur der Schatten?
 **Kanonenarm verschoben (Philipp im Editor, 29.11.2026).** In `spiel.tscn` steht der Drehpunkt des Kanonenarms der stehenden Figur (`Kanone/Figur/Schulter/Armbild/Drehpunkt`) jetzt bei (-21,1 / -0,4) statt bei (0 / 0), das Foto des Arms (`ForscherArm`) bei (-38,1 / 54,6) statt (-18,1 / 47,6). Um den Drehpunkt dreht sich der Arm beim Zielen (`start_totale.gd`, `_ready` setzt das Bild so, dass der Drehpunkt auf der Schulter liegt). Der Rest der Aenderung ist nur, wie der Editor die Datei speichert (Kennungen, Reihenfolge, Standardwerte), und aendert nichts.
+## Shoot-Taste am Handy: Schrift doppelt so gross und leicht schraeg (`szenen/spiel.tscn`, 29.11.2026)
+
+Dein Wunsch: Das Wort "Shoot" auf der Schuss-Taste ist doppelt so gross und ein kleines bisschen gedreht.
+
+**`Bedienung/TasteSchuss/Wort`.** `font_size` von 64 auf 128, der schwarze Rand (`outline_size`) mit von 22 auf 44, damit er im Verhaeltnis gleich dick bleibt. Das Label war 200 Pixel breit (so breit wie die Taste). Das doppelt so grosse Wort passt da nicht hinein, darum ist es jetzt 400 breit, von -100 bis 300: Die Mitte bleibt bei 100, das Wort steht also weiter mittig auf der Taste. `rotation = -0.139626` ist im Bogenmass, das sind -8 Grad: Minus heisst gegen den Uhrzeigersinn, das Wort steigt nach rechts an. `pivot_offset` (200, 100) ist die Mitte des Labels, um die gedreht wird. Die Flaeche, auf die man tippt, ist die Taste selbst und bleibt gleich.
+
+Angeschaut: Verify PASS, Standbild im Fenster mit sichtbarer Taste. Nicht angeschaut: am Handy.
+
+**Fragen.** 1. Warum steht bei `offset_left` jetzt -100? 2. Was passiert mit dem Wort, wenn `pivot_offset` fehlt?

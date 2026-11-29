@@ -835,13 +835,16 @@ action = "schiessen"
 visibility_mode = 1
 
 [node name="Wort" type="Label" parent="Bedienung/TasteSchuss" unique_id=1487322037]
-offset_right = 200.0
+offset_left = -100.0
+offset_right = 300.0
 offset_bottom = 200.0
+rotation = -0.139626
+pivot_offset = Vector2(200, 100)
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 22
+theme_override_constants/outline_size = 44
 theme_override_fonts/font = ExtResource("schrift_freckle")
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 128
 text = "Shoot"
 horizontal_alignment = 1
 vertical_alignment = 1
