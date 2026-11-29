@@ -9757,3 +9757,18 @@ Angeschaut: Schnellcheck PASS (`papierrand.gd`, `ende.gd`), Verify PASS. Fenster
 **Fragen.** 1. Warum ist der Rand im kleinen Fenster vorher dicker gewesen? 2. Warum bekommt die Gruppe am Ende eine Kopie des Materials und nicht das Original geaendert?
 **Kanone wieder auf dem Arm (29.11.2026).** Beim Verschieben im Editor war nur das Arm-Foto (`ForscherArm`) um 20 Pixel nach links und 7 nach unten gewandert, die Kanone (`Armbild/Bild`) nicht. Darum sass sie neben der Hand. Jetzt steht `Bild` bei (-43,1 / -438,4) statt (-23,1 / -445,4), also um genau dasselbe Stueck verschoben: Kanone und Arm haben wieder denselben Abstand wie vorher. Der Drehpunkt bewegt beide gemeinsam, an ihm aendert sich nichts. Im Fenster angesehen: Kanone mittig auf dem Arm.
 **Nachtrag Dank (29.11.2026):** Sophie ist verlinkt, zu ihrem Instagram (asteriart_s). Nur ihr Eintrag in `adressen` (der sechste) ist neu. Der Anhang `?jplx=...` aus dem geteilten Link ist weggelassen, wie bei den anderen.
+## Pendel des Arms in kleinen Rechenschritten (`skripte/haengen.gd`, 29.11.2026)
+
+Gemeldet: Bei jemandem am Laptop ist der Arm "total hin und her gebuggt" und hing im Bild, man konnte nicht richtig spielen.
+
+**Nachgestellt (Probe ohne Fenster, Kanone faehrt ruckartig hin und her, 2000 Bilder, groesster gezeigter Winkel):** 60 Bilder pro Sekunde 2,9 Grad; 30 Bilder 3,8 Grad; 20 Bilder: keine Zahl mehr (NaN, die Rechnung ist kaputtgegangen); 60 Bilder mit einem Ruckler von 0,15 Sekunden alle 2 Sekunden 58,8 Grad; leicht unruhige Bildzeiten (1/60 bis 1/15) 10,5 Grad. Es war also kein Handy- oder Laptop-Fehler: Ein einziger Ruckler reicht, und im Browser ruckelt es oft kurz.
+
+**Warum.** Das Pendel wurde in jedem Bild mit einem einzigen Schritt der Laenge `delta` weitergerechnet: erst das Tempo aus der Beschleunigung, dann der Winkel aus dem Tempo. Bei weichen Federn geht das gut. Die Wand (`wand`, sechsmal so stark) und die Feder der gezeigten Drehung (`weich_zeit`) sind aber steif. Ist `delta` zu gross, schiesst so eine Feder im Schritt ueber die Mitte hinaus, im naechsten noch weiter, und so fort.
+
+**Was jetzt anders ist.** `_process` misst wie bisher `tempo` und `ruck` des Drehpunkts. Dann zerlegt es das Bild in kleine Schritte von hoechstens `rechen_schritt` (1/240 Sekunde) und ruft fuer jeden `pendeln` auf: Dort steht die ganze bisherige Rechnung, nur mit der kurzen Schrittlaenge. `minf(delta, laengstes_bild)`: Ein Bild wird hoechstens 0,1 Sekunden lang gerechnet, haengt das Spiel laenger, holt das Pendel das nicht nach. Am Ende setzt `_process` einmal `rotation = anzeige`.
+
+**Nachher gemessen:** in allen sechs Faellen 4,1 bis 4,4 Grad. Auch bei glatten 60 Bildern sind es jetzt 4,1 statt 2,9 Grad: Der grosse Schritt hatte das Pendel vorher etwas zu stark gebremst. Das liegt unter `erster_winkel` (5 Grad, erster Schwung in eine neue Richtung).
+
+Angeschaut: Schnellcheck PASS, Verify PASS, die Zahlen oben. Nicht angeschaut: im Browser am Laptop.
+
+**Fragen.** 1. Warum hilft es, denselben Zeitraum in viele kleine Schritte zu teilen? 2. Was passiert ohne `laengstes_bild`, wenn das Spiel eine Sekunde haengt? 3. Warum wird `rotation` erst nach der Schleife gesetzt?

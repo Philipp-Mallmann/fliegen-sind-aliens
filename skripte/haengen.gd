@@ -18,6 +18,10 @@ extends Node2D
 @export var daempfung: float = 0.8
 # Wie stark eine Bewegung des Drehpunkts zur Seite den Koerper anstoesst.
 @export var mitnahme: float = 0.004
+# So lang ist ein Rechenschritt hoechstens, in Sekunden. Ein Bild wird in solche kleinen Schritte zerlegt (siehe _process).
+@export var rechen_schritt: float = 1.0 / 240.0
+# Laenger als das wird ein einzelnes Bild nie gerechnet, in Sekunden. Haengt das Spiel kurz, holt das Pendel nicht alles nach.
+@export var laengstes_bild: float = 0.1
 
 # Der aktuelle Winkel und wie schnell er sich gerade aendert (im Bogenmass).
 var winkel: float = 0.0
@@ -55,6 +59,20 @@ func _process(delta: float) -> void:
 	var ruck: float = (tempo - letztes_tempo) / delta
 	letzter_ort = global_position
 	letztes_tempo = tempo
+	# Das Pendel wird in kleinen Schritten gerechnet, nicht in einem grossen pro Bild. Mit einem grossen Schritt schiessen die
+	# steifen Federn (Wand, gezeigte Drehung) ueber, und jeder weitere Schritt macht es schlimmer. Gemessen 29.11.:
+	# bei 60 Bildern pro Sekunde 2,9 Grad, mit einem Ruckler von 0,15 Sekunden alle 2 Sekunden 58,8 Grad, bei 20 Bildern
+	# pro Sekunde gar keine Zahl mehr (NaN). So ein Ruckler kommt im Browser oft vor (Philipp 29.11.: Arm "total hin und her gebuggt").
+	var rest: float = minf(delta, laengstes_bild)
+	while rest > 0.0:
+		var schritt: float = minf(rest, rechen_schritt)
+		pendeln(schritt, tempo, ruck)
+		rest -= schritt
+	rotation = anzeige
+
+
+# Ein kleiner Rechenschritt des Pendels, delta Sekunden lang. tempo und ruck sind die Bewegung des Drehpunkts in diesem Bild.
+func pendeln(delta: float, tempo: float, ruck: float) -> void:
 	# Ein Pendel: Es zieht zur Mitte zurueck, klingt ab, und eine Bewegung des Drehpunkts stoesst es entgegen an.
 	# Der Koerper haengt unter dem Drehpunkt. Ein positiver Winkel dreht im Uhrzeigersinn, dabei geht das untere Ende
 	# nach links. Faehrt der Drehpunkt nach rechts an (ruck positiv), soll der Koerper nach links zurueckbleiben:
@@ -87,7 +105,6 @@ func _process(delta: float) -> void:
 	var feder: float = TAU / weich_zeit
 	anzeige_tempo += (feder * feder * (ziel - anzeige) - 2.0 * feder * anzeige_tempo) * delta
 	anzeige += anzeige_tempo * delta
-	rotation = anzeige
 	# Der erste Schwung ist vorbei, wenn der Koerper auf die andere Seite zurueckschwingt. Dann gilt wieder die normale Grenze.
 	if grenze > deg_to_rad(groesster_winkel):
 		if erste_seite == 0.0 and absf(winkel) > deg_to_rad(1.0):
