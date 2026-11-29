@@ -41,10 +41,11 @@
 [ext_resource type="Texture2D" uid="uid://b20h7pjcu3kf8" path="res://assets/kanone/kanone-hinten.png" id="44_hinten"]
 [ext_resource type="PackedScene" path="res://szenen/schild.tscn" id="44_schild"]
 [ext_resource type="Texture2D" uid="uid://xjc3c4vfsqpk" path="res://assets/kanone/kanone-tonne.png" id="45_tonne"]
-[ext_resource type="Texture2D" path="res://assets/forscher/aufstehen/aufprall.png" id="a1"]
-[ext_resource type="Texture2D" path="res://assets/forscher/aufstehen/kniend.png" id="a2"]
+[ext_resource type="Texture2D" uid="uid://dynmlffdcvspd" path="res://assets/forscher/aufstehen/aufprall.png" id="a1"]
+[ext_resource type="Texture2D" uid="uid://bbujjob3730uw" path="res://assets/forscher/aufstehen/kniend.png" id="a2"]
 [ext_resource type="PackedScene" path="res://szenen/forscher_arm.tscn" id="arm_foto"]
 [ext_resource type="Shader" uid="uid://d2wanoy102pxa" path="res://shader/bildrand.gdshader" id="bildrand_shader"]
+[ext_resource type="Shader" uid="uid://bciuuff1l4c44" path="res://shader/blass.gdshader" id="blass_shader"]
 [ext_resource type="Texture2D" uid="uid://kcreoknpmlx8" path="res://assets/kanone/drahtrolle-anim/drahtrolle-01.png" id="d1"]
 [ext_resource type="Texture2D" uid="uid://cvk6a0n448oky" path="res://assets/kanone/drahtrolle-anim/drahtrolle-02.png" id="d2"]
 [ext_resource type="Texture2D" uid="uid://c1rdl5r2aj2hl" path="res://assets/kanone/drahtrolle-anim/drahtrolle-03.png" id="d3"]
@@ -55,7 +56,9 @@
 [ext_resource type="Texture2D" uid="uid://cgcdowlwmwqe4" path="res://assets/kanone/drahtrolle-anim/drahtrolle-08.png" id="d8"]
 [ext_resource type="Texture2D" uid="uid://bt6l7ts167q2v" path="res://assets/kanone/drahtrolle-anim/drahtrolle-09.png" id="d9"]
 [ext_resource type="Texture2D" uid="uid://ba1cmdpfnt7k7" path="res://assets/kanone/drahtrolle-anim/drahtrolle-10.png" id="d10"]
+[ext_resource type="Script" uid="uid://xtht3t1ht1fe" path="res://skripte/dank.gd" id="dank_skript"]
 [ext_resource type="Texture2D" uid="uid://c8k3fcyvvofyj" path="res://assets/einstellungen/einstellungsfliege.png" id="efliege_bild"]
+[ext_resource type="PackedScene" path="res://szenen/ende.tscn" id="ende_szene"]
 [ext_resource type="Texture2D" uid="uid://2exl3nvvmx0n" path="res://assets/kanone/feuer/feuer-1.png" id="f1"]
 [ext_resource type="Texture2D" uid="uid://btdo1qthif0l5" path="res://assets/forscher/aufstehen/fallen-1.png" id="f1_fallen"]
 [ext_resource type="Texture2D" uid="uid://dsybuuxktckty" path="res://assets/kanone/feuer/feuer-2.png" id="f2"]
@@ -68,6 +71,11 @@
 [ext_resource type="Texture2D" uid="uid://bi85mk6foe2vc" path="res://assets/forscher/aufstehen/fallen-5.png" id="f5_fallen"]
 [ext_resource type="Texture2D" uid="uid://usdfafd662mr" path="res://assets/kanone/feuer/feuer-6.png" id="f6"]
 [ext_resource type="Texture2D" uid="uid://bm53xrm5mflnu" path="res://assets/forscher/aufstehen/fallen-6.png" id="f6_fallen"]
+[ext_resource type="Shader" uid="uid://n78qnslwp060" path="res://shader/farbton.gdshader" id="farbton_shader"]
+[ext_resource type="Script" uid="uid://1kaglw3ba14p" path="res://skripte/filter.gd" id="filter_skript"]
+[ext_resource type="Shader" uid="uid://5tgaafjatky" path="res://shader/glanzstreifen.gdshader" id="glanz_shader"]
+[ext_resource type="Shader" uid="uid://hi6t3g4uhkeq" path="res://shader/glitch_gruppe.gdshader" id="glitch_gruppe_shader"]
+[ext_resource type="Shader" uid="uid://dy6yl4w0ko62c" path="res://shader/gruenfilter.gdshader" id="gruen_shader"]
 [ext_resource type="Script" uid="uid://cbctq735dmpm4" path="res://skripte/haengen.gd" id="haengen_skript"]
 [ext_resource type="Texture2D" uid="uid://c2m5oeu53ljas" path="res://assets/forscher/haengen/haengen-arm-links.png" id="hg_arm-links"]
 [ext_resource type="Texture2D" uid="uid://b7itjq7iiiao4" path="res://assets/forscher/haengen/haengen-daumen.png" id="hg_daumen"]
@@ -96,6 +104,7 @@
 [ext_resource type="Texture2D" uid="uid://dlo72scvsg5tl" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-095.png" id="hm_095"]
 [ext_resource type="Texture2D" uid="uid://dpuvawygkmet" path="res://assets/forscher/hoehenmesser/haengen/hoehenmesser-100.png" id="hm_100"]
 [ext_resource type="Texture2D" uid="uid://x7dnxjnl5a48" path="res://assets/forscher/hoehenmesser/haengen/guertel.png" id="hm_guertel"]
+[ext_resource type="PackedScene" path="res://szenen/intro.tscn" id="intro_szene"]
 [ext_resource type="Texture2D" uid="uid://dvpbbqtn603vf" path="res://assets/hintergrund/riffel/riffel-1-blau.png" id="p01"]
 [ext_resource type="Texture2D" uid="uid://bdl0imbn3qaak" path="res://assets/hintergrund/riffel/riffel-2-gelb.png" id="p02"]
 [ext_resource type="Texture2D" uid="uid://d2xht8namsnb4" path="res://assets/hintergrund/riffel/riffel-3-creme.png" id="p03"]
@@ -109,36 +118,32 @@
 [ext_resource type="Script" uid="uid://deuurvos3i1qk" path="res://skripte/papierrand.gd" id="papier_skript"]
 [ext_resource type="Material" path="res://szenen/papierrand_wolken.tres" id="papier_wolken"]
 [ext_resource type="Script" uid="uid://daqucobhg7atx" path="res://skripte/punktanzeige.gd" id="punkt_skript"]
+[ext_resource type="Shader" uid="uid://dm5egk0vve2bv" path="res://shader/regenbogen.gdshader" id="regenbogen_shader"]
 [ext_resource type="FontFile" uid="uid://dxbvo6v15duvm" path="res://assets/schrift/FreckleFace-Regular.ttf" id="schrift_freckle"]
-[ext_resource type="FontFile" path="res://assets/schrift/FliegenPfeil-Regular.ttf" id="schrift_pfeil"]
+[ext_resource type="FontFile" uid="uid://hl1238xshxd7" path="res://assets/schrift/FliegenPfeil-Regular.ttf" id="schrift_pfeil"]
+[ext_resource type="Script" uid="uid://cprhaq8bvjfn0" path="res://skripte/steuerung.gd" id="steuerung_skript"]
+[ext_resource type="Texture2D" uid="uid://mjs7wiutabyj" path="res://assets/einstellungen/brett-halb.png" id="st_brett"]
 [ext_resource type="Texture2D" uid="uid://dwvanf7r6nf75" path="res://assets/forscher/stehen/stehen-koerper-1.png" id="st_koerper1"]
-[ext_resource type="Texture2D" path="res://assets/forscher/stehen/stehen-koerper-2-hoehenmesser.png" id="st_koerper2"]
+[ext_resource type="Texture2D" uid="uid://bflfytd551s4n" path="res://assets/forscher/stehen/stehen-koerper-2-hoehenmesser.png" id="st_koerper2"]
 [ext_resource type="Texture2D" uid="uid://bcw6nh30n8k82" path="res://assets/forscher/stehen/stehen-kopf-1.png" id="st_kopf1"]
 [ext_resource type="Texture2D" uid="uid://dvlg44owkko2j" path="res://assets/forscher/stehen/stehen-kopf-2.png" id="st_kopf2"]
+[ext_resource type="Texture2D" uid="uid://p02ts1ujkwe3" path="res://assets/steuerung/maus.png" id="st_maus"]
+[ext_resource type="Texture2D" uid="uid://bpb1iwhxw64co" path="res://assets/steuerung/taste.png" id="st_taste"]
+[ext_resource type="Script" uid="uid://dsxfsuqdcbos4" path="res://skripte/titel.gd" id="titel_skript"]
 [ext_resource type="PackedScene" path="res://szenen/wolke_bewegt.tscn" id="w4"]
 [ext_resource type="PackedScene" path="res://szenen/wolke_bewegt2.tscn" id="w5"]
-[ext_resource type="PackedScene" path="res://szenen/ende.tscn" id="ende_szene"]
-[ext_resource type="Script" path="res://skripte/wolken.gd" id="wolken_skript"]
-[ext_resource type="Shader" path="res://shader/glanzstreifen.gdshader" id="glanz_shader"]
-[ext_resource type="Shader" path="res://shader/glitch_gruppe.gdshader" id="glitch_gruppe_shader"]
-[ext_resource type="PackedScene" path="res://szenen/intro.tscn" id="intro_szene"]
 [ext_resource type="Script" uid="uid://cvku0lkffoxw1" path="res://skripte/warten.gd" id="warten_skript"]
-[ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-1-hoehenmesser.png" id="wa_koerper1"]
-[ext_resource type="Texture2D" path="res://assets/forscher/stehen/warten-koerper-2-hoehenmesser.png" id="wa_koerper2"]
+[ext_resource type="Texture2D" uid="uid://dwsp0bq31464h" path="res://assets/forscher/stehen/warten-koerper-1-hoehenmesser.png" id="wa_koerper1"]
+[ext_resource type="Texture2D" uid="uid://c8ov2ps8fnlxm" path="res://assets/forscher/stehen/warten-koerper-2-hoehenmesser.png" id="wa_koerper2"]
 [ext_resource type="Texture2D" uid="uid://1vlwr37wby86" path="res://assets/forscher/stehen/warten-kopf-1.png" id="wa_kopf1"]
 [ext_resource type="Texture2D" uid="uid://dd76awy0adhhy" path="res://assets/forscher/stehen/warten-kopf-2.png" id="wa_kopf2"]
+[ext_resource type="Script" uid="uid://se4v2s3g34wi" path="res://skripte/wolken.gd" id="wolken_skript"]
 [ext_resource type="PackedScene" path="res://szenen/zahl.tscn" id="zahl_szene"]
-[ext_resource type="Shader" path="res://shader/gruenfilter.gdshader" id="gruen_shader"]
-[ext_resource type="Shader" path="res://shader/regenbogen.gdshader" id="regenbogen_shader"]
-[ext_resource type="Script" path="res://skripte/titel.gd" id="titel_skript"]
-[ext_resource type="Shader" path="res://shader/farbton.gdshader" id="farbton_shader"]
-[ext_resource type="Shader" path="res://shader/blass.gdshader" id="blass_shader"]
-[ext_resource type="Script" path="res://skripte/filter.gd" id="filter_skript"]
-[ext_resource type="Script" path="res://skripte/steuerung.gd" id="steuerung_skript"]
-[ext_resource type="Texture2D" path="res://assets/steuerung/taste.png" id="st_taste"]
-[ext_resource type="Texture2D" path="res://assets/steuerung/maus.png" id="st_maus"]
-[ext_resource type="Texture2D" path="res://assets/einstellungen/brett-halb.png" id="st_brett"]
-[ext_resource type="Script" path="res://skripte/dank.gd" id="dank_skript"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blass"]
+shader = ExtResource("blass_shader")
+shader_parameter/saettigung = 0.7
+shader_parameter/aufhellen = 0.08
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_aufstehen"]
 animations = [{
@@ -176,6 +181,10 @@ animations = [{
 "name": &"fallen",
 "speed": 12.0
 }]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_feuer"]
+shader = ExtResource("farbton_shader")
+shader_parameter/drehung = 137.0
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_feuer"]
 animations = [{
@@ -300,6 +309,10 @@ shader_parameter/papier = Color(0.96, 0.93, 0.86, 1)
 shader_parameter/papier_schatten = Color(0.84, 0.79, 0.7, 1)
 shader_parameter/papier_korn = ExtResource("papier_korn")
 
+[sub_resource type="FontVariation" id="FontVariation_fett"]
+base_font = ExtResource("schrift_freckle")
+variation_embolden = 1.0
+
 [sub_resource type="Gradient" id="Gradient_unsichtbar"]
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0)
 
@@ -308,29 +321,39 @@ gradient = SubResource("Gradient_unsichtbar")
 width = 200
 height = 200
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_gruen"]
-shader = ExtResource("gruen_shader")
-shader_parameter/korn = ExtResource("papier_korn")
-shader_parameter/korn_staerke = 0.15
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glanz"]
+shader = ExtResource("glanz_shader")
+shader_parameter/glanz_ort = -10000.0
+shader_parameter/glanz_halbe_breite = 84.0
+shader_parameter/staerke = 0.55
+shader_parameter/groesse = Vector2(114, 104)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glitch_titel"]
 shader = ExtResource("glitch_gruppe_shader")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_glanz"]
-shader = ExtResource("glanz_shader")
+shader_parameter/staerke = 0.0
+shader_parameter/streifen_hoehe = 16.0
+shader_parameter/versatz = 120.0
+shader_parameter/zufall = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_regenbogen"]
 shader = ExtResource("regenbogen_shader")
+shader_parameter/farbe_1 = Color(0.42, 0.29, 0.58, 1)
+shader_parameter/farbe_2 = Color(0.62, 0.6, 0.86, 1)
+shader_parameter/farbe_3 = Color(0.47, 0.66, 0.45, 1)
+shader_parameter/farbe_4 = Color(0.78, 0.9, 0.78, 1)
+shader_parameter/silber = 0.1
+shader_parameter/breite = 700.0
+shader_parameter/tempo = 0.12
+shader_parameter/glanz_ort = -10000.0
+shader_parameter/glanz_halbe_breite = 84.0
 
-[sub_resource type="FontVariation" id="FontVariation_fett"]
-base_font = ExtResource("schrift_freckle")
-variation_embolden = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_feuer"]
-shader = ExtResource("farbton_shader")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_blass"]
-shader = ExtResource("blass_shader")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gruen"]
+shader = ExtResource("gruen_shader")
+shader_parameter/folie = Color(1, 0.92, 0.75, 1)
+shader_parameter/staerke = 0.3
+shader_parameter/korn = ExtResource("papier_korn")
+shader_parameter/korn_staerke = 0.15
+shader_parameter/korn_groesse = 600.0
 
 [node name="Spiel" type="Node2D" unique_id=218368046]
 script = ExtResource("5_spiel")
@@ -354,8 +377,8 @@ expand_mode = 1
 stretch_mode = 1
 
 [node name="Naechste" type="TextureRect" parent="Hintergrund" unique_id=1896913251]
-material = SubResource("ShaderMaterial_blass")
 modulate = Color(1, 1, 1, 0)
+material = SubResource("ShaderMaterial_blass")
 offset_right = 592.0
 offset_bottom = 2352.0
 scale = Vector2(2.4324, 1.8367)
@@ -489,8 +512,8 @@ centered = false
 z_index = 1
 
 [node name="FeuerLinks" type="AnimatedSprite2D" parent="Kanone/Arm" unique_id=1793062495]
-material = SubResource("ShaderMaterial_feuer")
 visible = false
+material = SubResource("ShaderMaterial_feuer")
 position = Vector2(-124.7, -8.9)
 rotation = -1.5707964
 scale = Vector2(0.351, 0.351)
@@ -499,8 +522,8 @@ autoplay = "default"
 flip_h = true
 
 [node name="FeuerRechts" type="AnimatedSprite2D" parent="Kanone/Arm" unique_id=1015791158]
-material = SubResource("ShaderMaterial_feuer")
 visible = false
+material = SubResource("ShaderMaterial_feuer")
 position = Vector2(123.8, -8.9)
 rotation = 1.5707964
 scale = Vector2(0.351, 0.351)
@@ -634,6 +657,7 @@ position = Vector2(-123.9, -526.6)
 [node name="Armbild" type="Node2D" parent="Kanone/Figur/Schulter" unique_id=486998110]
 
 [node name="Drehpunkt" type="Marker2D" parent="Kanone/Figur/Schulter/Armbild" unique_id=2120943947]
+position = Vector2(-21.099998, -0.4000244)
 
 [node name="Arm" type="ColorRect" parent="Kanone/Figur/Schulter/Armbild" unique_id=756651120]
 visible = false
@@ -651,7 +675,7 @@ offset_bottom = -395.0
 color = Color(0.6, 0.6, 0.6, 1)
 
 [node name="ForscherArm" parent="Kanone/Figur/Schulter/Armbild" unique_id=1769562574 instance=ExtResource("arm_foto")]
-position = Vector2(-18.099998, 47.599976)
+position = Vector2(-38.1, 54.599976)
 
 [node name="Bild" type="Sprite2D" parent="Kanone/Figur/Schulter/Armbild" unique_id=1591095807]
 position = Vector2(-23.099998, -445.40005)
@@ -661,6 +685,10 @@ texture = ExtResource("43_kanone")
 [node name="Spitze" type="Marker2D" parent="Kanone/Figur/Schulter/Armbild/Bild" unique_id=1917775842]
 position = Vector2(1.5, -648)
 
+[node name="Ende" parent="Kanone" unique_id=920750349 node_paths=PackedStringArray("kanone") instance=ExtResource("ende_szene")]
+position = Vector2(-720, -1060)
+kanone = NodePath("..")
+
 [node name="Bildrand" type="CanvasLayer" parent="." unique_id=1159730094]
 
 [node name="Flaeche" type="ColorRect" parent="Bildrand" unique_id=941941953]
@@ -669,12 +697,12 @@ offset_right = 1440.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="Steuerung" type="CanvasLayer" parent="." node_paths=PackedStringArray("figur")]
+[node name="Steuerung" type="CanvasLayer" parent="." unique_id=1170647900 node_paths=PackedStringArray("figur")]
 layer = 2
 script = ExtResource("steuerung_skript")
 figur = NodePath("../Kanone/Figur")
 
-[node name="Bretter" type="Control" parent="Steuerung"]
+[node name="Bretter" type="Control" parent="Steuerung" unique_id=560375904]
 layout_mode = 3
 anchors_preset = 0
 offset_left = -480.0
@@ -683,14 +711,16 @@ offset_right = -150.0
 offset_bottom = 720.0
 mouse_filter = 2
 
-[node name="Tasten" type="TextureRect" parent="Steuerung/Bretter"]
+[node name="Tasten" type="TextureRect" parent="Steuerung/Bretter" unique_id=609627593]
+layout_mode = 0
 offset_right = 330.0
 offset_bottom = 160.0
 mouse_filter = 2
 texture = ExtResource("st_brett")
 expand_mode = 1
 
-[node name="Links" type="TextureRect" parent="Steuerung/Bretter/Tasten"]
+[node name="Links" type="TextureRect" parent="Steuerung/Bretter/Tasten" unique_id=521447758]
+layout_mode = 0
 offset_left = 40.0
 offset_top = 25.0
 offset_right = 150.0
@@ -700,12 +730,11 @@ mouse_filter = 2
 texture = ExtResource("st_taste")
 expand_mode = 1
 
-[node name="Pfeil" type="Label" parent="Steuerung/Bretter/Tasten/Links"]
-offset_left = 0.0
+[node name="Pfeil" type="Label" parent="Steuerung/Bretter/Tasten/Links" unique_id=414470904]
+layout_mode = 0
 offset_top = -6.0
 offset_right = 110.0
 offset_bottom = 110.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
 theme_override_fonts/font = SubResource("FontVariation_fett")
 theme_override_font_sizes/font_size = 84
@@ -713,20 +742,20 @@ text = "<"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Buchstabe" type="Label" parent="Steuerung/Bretter/Tasten/Links"]
+[node name="Buchstabe" type="Label" parent="Steuerung/Bretter/Tasten/Links" unique_id=1416479891]
+layout_mode = 0
 offset_left = 12.0
 offset_top = 6.0
 offset_right = 42.0
 offset_bottom = 40.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
 theme_override_fonts/font = SubResource("FontVariation_fett")
 theme_override_font_sizes/font_size = 30
 text = "A"
-horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Rechts" type="TextureRect" parent="Steuerung/Bretter/Tasten"]
+[node name="Rechts" type="TextureRect" parent="Steuerung/Bretter/Tasten" unique_id=875856059]
+layout_mode = 0
 offset_left = 180.0
 offset_top = 25.0
 offset_right = 290.0
@@ -736,12 +765,11 @@ mouse_filter = 2
 texture = ExtResource("st_taste")
 expand_mode = 1
 
-[node name="Pfeil" type="Label" parent="Steuerung/Bretter/Tasten/Rechts"]
-offset_left = 0.0
+[node name="Pfeil" type="Label" parent="Steuerung/Bretter/Tasten/Rechts" unique_id=665179807]
+layout_mode = 0
 offset_top = -6.0
 offset_right = 110.0
 offset_bottom = 110.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
 theme_override_fonts/font = SubResource("FontVariation_fett")
 theme_override_font_sizes/font_size = 84
@@ -749,20 +777,20 @@ text = ">"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Buchstabe" type="Label" parent="Steuerung/Bretter/Tasten/Rechts"]
+[node name="Buchstabe" type="Label" parent="Steuerung/Bretter/Tasten/Rechts" unique_id=1001838107]
+layout_mode = 0
 offset_left = 12.0
 offset_top = 6.0
 offset_right = 42.0
 offset_bottom = 40.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
 theme_override_fonts/font = SubResource("FontVariation_fett")
 theme_override_font_sizes/font_size = 30
 text = "D"
-horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Schiessen" type="TextureRect" parent="Steuerung/Bretter"]
+[node name="Schiessen" type="TextureRect" parent="Steuerung/Bretter" unique_id=227992303]
+layout_mode = 0
 offset_top = 180.0
 offset_right = 330.0
 offset_bottom = 330.0
@@ -770,20 +798,19 @@ mouse_filter = 2
 texture = ExtResource("st_brett")
 expand_mode = 1
 
-[node name="Wort" type="Label" parent="Steuerung/Bretter/Schiessen"]
+[node name="Wort" type="Label" parent="Steuerung/Bretter/Schiessen" unique_id=2077285015]
+layout_mode = 0
 offset_left = 16.0
-offset_top = 0.0
 offset_right = 180.0
 offset_bottom = 150.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
 theme_override_fonts/font = SubResource("FontVariation_fett")
 theme_override_font_sizes/font_size = 58
 text = "Shoot"
-horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Maus" type="TextureRect" parent="Steuerung/Bretter/Schiessen"]
+[node name="Maus" type="TextureRect" parent="Steuerung/Bretter/Schiessen" unique_id=1147342308]
+layout_mode = 0
 offset_left = 191.0
 offset_top = -15.0
 offset_right = 299.0
@@ -924,7 +951,7 @@ offset_bottom = 171.0
 mouse_filter = 2
 color = Color(0.15, 0.15, 0.15, 0)
 
-[node name="Bild" type="TextureRect" parent="Einstellungen/Wand/Fliege"]
+[node name="Bild" type="TextureRect" parent="Einstellungen/Wand/Fliege" unique_id=858783216]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -971,7 +998,7 @@ offset_bottom = 1075.0
 schrift = ""
 groesse = 51
 
-[node name="Liste" type="Control" parent="Einstellungen/Wand/Dank" node_paths=PackedStringArray("papierrand")]
+[node name="Liste" type="Control" parent="Einstellungen/Wand/Dank" unique_id=1635060675 node_paths=PackedStringArray("papierrand")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -984,13 +1011,12 @@ namen = Array[String](["Steffen", "Amke", "Loki", "Mattis (pictures)", "Ivan", "
 links = Array[Resource]([ExtResource("w4"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("19_koeder"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu"), ExtResource("3_fliege")])
 rechts = Array[Resource]([ExtResource("w5"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("41_stechfliege"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu"), ExtResource("3_fliege")])
 schweben = Array[bool]([false, false, true, false, false, false, false, false, false, true])
-drehen = Array[bool]([false, false, false, false, false, false, false, false, false, true])
 adressen = Array[String](["", "", "https://www.instagram.com/saftbar.png", "https://youtube.com/@mattis_engel", "", "", "https://lypsi.itch.io", "https://www.instagram.com/mischa.smn", "https://www.instagram.com/linarie", ""])
+drehen = Array[bool]([false, false, false, false, false, false, false, false, false, true])
 papierrand = NodePath("../../../../Papierrand")
 
-[node name="Danke" type="Label" parent="Einstellungen/Wand/Dank/Liste"]
+[node name="Danke" type="Label" parent="Einstellungen/Wand/Dank/Liste" unique_id=299896157]
 layout_mode = 0
-offset_left = 0.0
 offset_top = 15.0
 offset_right = 920.0
 offset_bottom = 95.0
@@ -1001,7 +1027,7 @@ text = "Thanks to"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Name" type="Label" parent="Einstellungen/Wand/Dank/Liste"]
+[node name="Name" type="Label" parent="Einstellungen/Wand/Dank/Liste" unique_id=2059526020]
 layout_mode = 0
 offset_left = 130.0
 offset_top = 105.0
@@ -1014,12 +1040,12 @@ text = "Name"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Pfeil" type="Label" parent="Einstellungen/Wand/Dank/Liste"]
+[node name="Pfeil" type="Label" parent="Einstellungen/Wand/Dank/Liste" unique_id=1517406912]
 visible = false
+layout_mode = 0
 offset_right = 60.0
 offset_bottom = 60.0
 pivot_offset = Vector2(30, 30)
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.14, 0.11, 0.09, 1)
 theme_override_fonts/font = ExtResource("schrift_pfeil")
 theme_override_font_sizes/font_size = 52
@@ -1027,7 +1053,7 @@ text = "↗"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Zurueck" type="Label" parent="Einstellungen/Wand/Dank/Liste" groups=["immer_umrandet"]]
+[node name="Zurueck" type="Label" parent="Einstellungen/Wand/Dank/Liste" unique_id=1486274781 groups=["immer_umrandet"]]
 layout_mode = 0
 offset_left = 20.0
 offset_top = 110.0
@@ -1042,7 +1068,7 @@ text = "<"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Weiter" type="Label" parent="Einstellungen/Wand/Dank/Liste" groups=["immer_umrandet"]]
+[node name="Weiter" type="Label" parent="Einstellungen/Wand/Dank/Liste" unique_id=1974656960 groups=["immer_umrandet"]]
 layout_mode = 0
 offset_left = 800.0
 offset_top = 110.0
@@ -1057,9 +1083,9 @@ text = ">"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Links" type="Node2D" parent="Einstellungen/Wand/Dank/Liste"]
+[node name="Links" type="Node2D" parent="Einstellungen/Wand/Dank/Liste" unique_id=1701646379]
 
-[node name="Rechts" type="Node2D" parent="Einstellungen/Wand/Dank/Liste"]
+[node name="Rechts" type="Node2D" parent="Einstellungen/Wand/Dank/Liste" unique_id=714328365]
 
 [node name="Titel" parent="Einstellungen" unique_id=1292271785 instance=ExtResource("44_schild")]
 visible = false
@@ -1088,7 +1114,7 @@ offset_bottom = 122.0
 mouse_filter = 2
 color = Color(0.15, 0.15, 0.15, 0)
 
-[node name="Bild" type="TextureRect" parent="Einstellungen/Ecke"]
+[node name="Bild" type="TextureRect" parent="Einstellungen/Ecke" unique_id=629213133]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1100,7 +1126,7 @@ texture = ExtResource("efliege_bild")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Glanz" type="TextureRect" parent="Einstellungen/Ecke/Bild"]
+[node name="Glanz" type="TextureRect" parent="Einstellungen/Ecke/Bild" unique_id=2088394395]
 material = SubResource("ShaderMaterial_glanz")
 layout_mode = 1
 anchors_preset = 15
@@ -1161,21 +1187,20 @@ script = ExtResource("papier_skript")
 material = ExtResource("papier_wolken")
 bereiche = [NodePath("../Wolken")]
 
-[node name="Titel" type="CanvasLayer" parent="." node_paths=PackedStringArray("figur", "ecke_glanz")]
+[node name="Titel" type="CanvasLayer" parent="." unique_id=1360548973 node_paths=PackedStringArray("figur", "ecke_glanz")]
 script = ExtResource("titel_skript")
 figur = NodePath("../Kanone/Figur")
 ecke_glanz = NodePath("../Einstellungen/Ecke/Bild/Glanz")
 
-[node name="Gruppe" type="CanvasGroup" parent="Titel"]
+[node name="Gruppe" type="CanvasGroup" parent="Titel" unique_id=436046349]
 material = SubResource("ShaderMaterial_glitch_titel")
 fit_margin = 130.0
 
-[node name="Rand" type="Label" parent="Titel/Gruppe"]
+[node name="Rand" type="Label" parent="Titel/Gruppe" unique_id=1300375367]
 offset_left = 20.0
 offset_top = 95.0
 offset_right = 1420.0
 offset_bottom = 325.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.97, 0.95, 0.9, 1)
 theme_override_constants/outline_size = 96
@@ -1185,13 +1210,12 @@ text = "Flies are aliens"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Schrift" type="Label" parent="Titel/Gruppe"]
+[node name="Schrift" type="Label" parent="Titel/Gruppe" unique_id=748048685]
 material = SubResource("ShaderMaterial_regenbogen")
 offset_left = 20.0
 offset_top = 95.0
 offset_right = 1420.0
 offset_bottom = 325.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.1, 0.16, 1)
 theme_override_constants/outline_size = 10
@@ -1201,20 +1225,16 @@ text = "Flies are aliens"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Filter" type="CanvasLayer" parent="." node_paths=PackedStringArray("kanone")]
+[node name="Filter" type="CanvasLayer" parent="." unique_id=395159823 node_paths=PackedStringArray("kanone")]
 layer = 120
 script = ExtResource("filter_skript")
 kanone = NodePath("../Kanone")
 folie_oben = Color(0.8, 0.9, 1, 1)
 
-[node name="Folie" type="ColorRect" parent="Filter"]
+[node name="Folie" type="ColorRect" parent="Filter" unique_id=439462489]
 material = SubResource("ShaderMaterial_gruen")
 offset_right = 1440.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="Ende" parent="Kanone" node_paths=PackedStringArray("kanone") instance=ExtResource("ende_szene")]
-position = Vector2(-720, -1060)
-kanone = NodePath("..")
-
-[node name="Intro" parent="." instance=ExtResource("intro_szene")]
+[node name="Intro" parent="." unique_id=1692001695 instance=ExtResource("intro_szene")]
