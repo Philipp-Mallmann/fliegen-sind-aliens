@@ -678,7 +678,7 @@ color = Color(0.6, 0.6, 0.6, 1)
 position = Vector2(-38.1, 54.599976)
 
 [node name="Bild" type="Sprite2D" parent="Kanone/Figur/Schulter/Armbild" unique_id=1591095807]
-position = Vector2(-23.099998, -445.40005)
+position = Vector2(-43.1, -438.4)
 scale = Vector2(0.21, 0.21)
 texture = ExtResource("43_kanone")
 
