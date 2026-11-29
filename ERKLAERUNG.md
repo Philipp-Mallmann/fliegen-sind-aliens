@@ -10051,3 +10051,4 @@ Philipp: Ein Klick auf "Thanks to" soll Konfetti wie beim Wort-Spiel in Pineappl
 Angeschaut: Schnellcheck PASS (`dank.gd`, `einstellungen.gd`, `welle_effekt.gd`), Verify PASS. Im Fenster: Bei Mattis nach 0,15 s sind "(p" oben, nach 0,35 s "res)", nach 1 s steht alles still; weisser Rand beim Drueberfahren auch um "(pictures)"; Konfetti springt aus "Thanks to" und faellt ueber das Brett. Der Ton selbst ist nicht abgehoert (UNGEPRUEFT).
 
 **Fragen.** 1. Warum laeuft die Welle von links nach rechts und nicht alle Buchstaben gleichzeitig? 2. Warum musste `umrisse_zeigen` geaendert werden, obwohl am Rand selbst nichts neu ist?
+**Nachtrag Thanks to (29.11.2026):** Steffen ist jetzt auch verlinkt: `adressen` an erster Stelle (wie Steffen in `namen`) ist `https://www.instagram.com/fipps_the_monkey`, ohne den Anhang `?avpt=...`.
