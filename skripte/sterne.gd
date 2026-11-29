@@ -2,10 +2,10 @@ extends Node2D
 
 # Das Konfetti beim Glueckwunsch, das zu Sternen wird (Philipp, 29.11.). Es springt wie Konfetti aus dem Text, aber
 # jedes Stueck fliegt auf einer Wurfbahn, die genau an einem vorher ausgesuchten Platz endet. Dort bleibt es stehen,
-# wie ein Stern am Himmel. Die Plaetze liegen ueberall im Bild, auch hinter Planeten, Untertasse, Forscher und Schrift,
-# nur nicht auf dem Einstellungs-Symbol. Dieser Knoten sitzt in ende.tscn mit z_index -1 und vor den Planeten:
-# Planeten, Untertasse und Forscher liegen darueber und verdecken die Sterne hinter sich (Philipp, 29.11.), die Schriften
-# liegen auf eigenen Bildebenen (CanvasLayer) sowieso darueber.
+# wie ein Stern am Himmel. Die Plaetze liegen ueberall im Bild (Philipp, 29.11.). Dass sie hinter allem anderen liegen,
+# macht allein die Reihenfolge der Ebenen: Dieser Knoten sitzt in ende.tscn mit z_index -1 und vor den Planeten.
+# Planeten, Untertasse, Forscher, Fliegen und Faeden haben z_index 0 oder mehr und liegen darueber; Schriften und
+# Einstellungs-Symbol liegen auf eigenen Bildebenen (CanvasLayer) sowieso darueber.
 # Alle Orte sind Bildschirm-Pixel (0 bis 1440, 0 bis 1080), wie in ende.gd.
 # Die Stuecke sind keine eigenen Knoten: _draw malt sie alle, jedes Bild neu (queue_redraw in _process).
 
@@ -27,8 +27,6 @@ extends Node2D
 # So weit bleiben die Plaetze voneinander und vom Bildrand weg, in Pixeln.
 @export var abstand: float = 55.0
 @export var rand: float = 30.0
-# Wo kein Stern stehen darf: das Einstellungs-Symbol oben rechts.
-@export var frei_rechtecke: Array[Rect2] = [Rect2(1286, 0, 154, 142)]
 
 # Je Stueck: Start, Ziel, Flugdauer, Groesse, Farbe, Drehung am Start und Drehgeschwindigkeit.
 var starts: Array[Vector2] = []
@@ -73,7 +71,7 @@ func losschiessen() -> void:
 	set_process(true)
 
 
-# Zufaellige Plaetze im Bild, die nicht verboten sind und nicht zu nah an einem anderen Platz liegen.
+# Zufaellige Plaetze im Bild, die nicht zu nah an einem anderen Platz liegen.
 # Ein Platz, der nicht passt, wird verworfen und neu gewuerfelt, hoechstens versuche Mal insgesamt.
 func plaetze_suchen() -> Array[Vector2]:
 	var gefunden: Array[Vector2] = []
@@ -82,9 +80,6 @@ func plaetze_suchen() -> Array[Vector2]:
 		versuche -= 1
 		var platz: Vector2 = Vector2(randf_range(rand, 1440.0 - rand), randf_range(rand, 1080.0 - rand))
 		var frei: bool = true
-		for flaeche in frei_rechtecke:
-			if flaeche.has_point(platz):
-				frei = false
 		for anderer in gefunden:
 			if anderer.distance_to(platz) < abstand:
 				frei = false
