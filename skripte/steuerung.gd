@@ -62,7 +62,8 @@ func _input(ereignis: InputEvent) -> void:
 	if tasten_klicken(ereignis):
 		return
 	# Ein neuer Klick, waehrend "Shoot" ganz drin steht, ist ein Schuss: Das Brett geht warten Sekunden spaeter.
-	if ereignis is InputEventMouseButton and ereignis.pressed and maus_stufe == 1 and $Bretter/Schiessen.position.x == 0.0:
+	# Klick.ist_klick: nur die linke Maustaste oder ein Finger, nicht das Mausrad (klick.gd).
+	if Klick.ist_klick(ereignis) and ereignis is InputEventMouseButton and ereignis.pressed and maus_stufe == 1 and $Bretter/Schiessen.position.x == 0.0:
 		maus_stufe = 2
 		hinaus($Bretter/Schiessen, warten)
 	if erster_klick:
@@ -72,7 +73,7 @@ func _input(ereignis: InputEvent) -> void:
 		erster_klick = true
 		return
 	# Ein echter Mausklick. Klicks, die Godot aus einem Finger nachmacht, haben die Geraetenummer DEVICE_ID_EMULATION.
-	if ereignis is InputEventMouseButton and ereignis.pressed and ereignis.device != InputEvent.DEVICE_ID_EMULATION:
+	if Klick.ist_klick(ereignis) and ereignis is InputEventMouseButton and ereignis.pressed and ereignis.device != InputEvent.DEVICE_ID_EMULATION:
 		erster_klick = true
 		computer = true
 		shoot_nach_titel()

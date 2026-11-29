@@ -10612,3 +10612,22 @@ Dein Wunsch: Geht man waehrend der Erzaehlung in die Einstellungen, hoert die St
 Angeschaut: Schnellcheck PASS (`erzaehler.gd`, `einstellungen.gd`), Verify PASS. Probe mit Zeitprotokoll: 3,21 s "researcher", 3,98 s "research", Wand auf, Stimme still, Satz ausgeblendet; 6,99 s Wand zu; 7,59 s wieder "research", 10,54 s "flies", 11,01 s "strange", 12,38 s "therefore had to be aliens".
 
 **Fragen.** 1. Woher weiss das alte Erzaehlen, dass es nach dem Anhalten aufhoeren soll? 2. Warum wird bei `weiterreden()` das Wort wiederholt und nicht das naechste genommen? 3. Was passiert, wenn man die Wand oeffnet, waehrend der Satz nur noch zum Lesen dasteht?
+
+
+## Mausrad zaehlt nicht mehr als Klick; Rad blaettert im Thanks to (29.11.2026)
+
+Philipp: Dreht man das Mausrad ausserhalb der Regler, zaehlt jede Raste als Klick, "dadurch ... 50.000 Mal anklickt". Auf dem Thanks-to-Brett soll das Rad stattdessen durch die Namen blaettern; als Klick soll es nirgends zaehlen.
+
+**Ursache.** Godot meldet jede Raste am Rad als `InputEventMouseButton` mit `pressed = true` (Knopf `MOUSE_BUTTON_WHEEL_UP` oder `_DOWN`). Fuenf Skripte fragten nur "ist es ein Maustasten-Ereignis und gedrueckt?" und hielten darum jede Raste fuer einen Klick.
+
+**Neue Datei `skripte/klick.gd`** (`class_name Klick`, zwei `static func`):
+- `ist_klick(ereignis)`: true fuer einen Finger (`InputEventScreenTouch`) oder die linke Maustaste (`MOUSE_BUTTON_LEFT`), sonst false.
+- `rad(ereignis)`: 1 fuer eine Raste nach unten, -1 nach oben, 0 fuer alles andere.
+
+**Eingesetzt in** `einstellungen.gd`, `dank.gd`, `regler.gd`, `steuerung.gd` und `titel.gd`: Wo vorher `ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch` stand, steht jetzt `Klick.ist_klick(ereignis)`. In `steuerung.gd` bleibt `ereignis is InputEventMouseButton` zusaetzlich stehen, weil dort danach `device` des Mausklicks gelesen wird.
+
+**`dank.gd`, `_input`:** zuerst `Klick.rad`. Liegt die Maus auf dem Brett (`get_parent()`, der Knoten `Dank`), blaettert eine Raste nach unten zum naechsten, nach oben zum vorigen Namen (mit Namensansage, `blaettern`), und `set_input_as_handled` beendet das Ereignis.
+
+Angeschaut: Probelauf: 10 Rasten im Hauptmenue: Titel bleibt (Deckkraft 1). Rad auf "Settings" und auf einem Regler-Brett: kein Klopfen, Wand bleibt offen. Rad auf dem Dank-Brett: Steffen -> Amke -> Loki, hoch -> Amke, jedes Mal mit Ansage; auf "Thanks to" kein Konfetti. Linksklick auf ">" und "Settings" wie vorher (Klopfen, schliessen). Gehoert: nein.
+
+**Fragen.** 1. Warum hat das Rad ueberhaupt als Klick gezaehlt? 2. Warum ist `ist_klick` `static`?

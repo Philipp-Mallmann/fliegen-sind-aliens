@@ -66,7 +66,8 @@ func _exit_tree() -> void:
 
 
 func _input(ereignis: InputEvent) -> void:
-	if (ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch) and ereignis.pressed:
+	# Nur die linke Maustaste oder ein Finger (klick.gd), nicht das Mausrad.
+	if Klick.ist_klick(ereignis) and ereignis.pressed:
 		ausblenden()
 
 

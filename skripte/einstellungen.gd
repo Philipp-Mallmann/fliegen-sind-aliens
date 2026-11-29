@@ -136,7 +136,8 @@ func _exit_tree() -> void:
 func _input(ereignis: InputEvent) -> void:
 	if ereignis is InputEventMouseMotion:
 		umrisse_zeigen(ereignis.position)
-	if not (ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch):
+	# Nur die linke Maustaste oder ein Finger zaehlt als Klick (klick.gd), nicht das Mausrad.
+	if not Klick.ist_klick(ereignis):
 		return
 	if not ereignis.pressed:
 		return

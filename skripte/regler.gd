@@ -66,7 +66,8 @@ func _input(ereignis: InputEvent) -> void:
 			stellen(clampi(stecken_jetzt + schritt, 0, anzahl))
 			get_viewport().set_input_as_handled()
 		return
-	if ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch:
+	# Nur die linke Maustaste oder ein Finger (klick.gd). Das Rad ist oben schon erledigt.
+	if Klick.ist_klick(ereignis):
 		# Klick auf das Wort: stumm schalten, noch ein Klick: wieder an. Das rote X zeigt, dass es stumm ist.
 		# Nur die Schrift selbst ist der Knopf, nicht das ganze breite Label (SchriftFlaeche).
 		if ereignis.pressed and SchriftFlaeche.von($Name).has_point(ereignis.position):

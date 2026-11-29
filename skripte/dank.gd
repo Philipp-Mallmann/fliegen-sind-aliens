@@ -59,7 +59,16 @@ func _ready() -> void:
 func _input(ereignis: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
-	if not (ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch):
+	# Mausrad irgendwo auf dem Brett: blaettern wie mit den Pfeilen, nach unten zum naechsten Namen (Philipp 29.11.).
+	# Das Brett ist die Eltern-Node der Liste (Knoten Dank).
+	var raste: int = Klick.rad(ereignis)
+	if raste != 0:
+		if get_parent().get_global_rect().has_point(ereignis.position):
+			blaettern(raste)
+			get_viewport().set_input_as_handled()
+		return
+	# Nur die linke Maustaste oder ein Finger zaehlt als Klick (klick.gd), nicht das Mausrad.
+	if not Klick.ist_klick(ereignis):
 		return
 	if not ereignis.pressed:
 		return
