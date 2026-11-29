@@ -27,6 +27,10 @@ var nummer: int = 0
 # So viel Farbe und Aufhellen haben die anderen Pappen; die erste bekommt 1 und 0, also das Bild, wie es ist.
 @export var blass_saettigung: float = 0.7
 @export var blass_aufhellen: float = 0.08
+# Wie hell jede Pappe am Ende ist, in derselben Reihenfolge wie bilder. 1 heisst unveraendert. Die gruene Pappe (Nummer 4)
+# ist 20 Prozent dunkler (Philipp, 29.11.): In Graustufen gemessen war sie fast so hell wie die Koeder-Fliegen davor
+# (Median 153). Fehlt ein Eintrag, gilt 1.
+@export var helligkeiten: Array[float] = [1.0, 1.0, 1.0, 1.0, 0.8, 1.0, 1.0, 1.0]
 
 
 func _ready() -> void:
@@ -40,6 +44,12 @@ func blass_setzen(pappe: CanvasItem) -> void:
 	var erste: bool = pappe.texture == bilder[0]
 	pappe.material.set_shader_parameter("saettigung", 1.0 if erste else blass_saettigung)
 	pappe.material.set_shader_parameter("aufhellen", 0.0 if erste else blass_aufhellen)
+	# find sucht die Nummer des Bilds in der Liste; -1 heisst: nicht gefunden.
+	var nummer: int = bilder.find(pappe.texture)
+	var hell: float = 1.0
+	if nummer >= 0 and nummer < helligkeiten.size():
+		hell = helligkeiten[nummer]
+	pappe.material.set_shader_parameter("helligkeit", hell)
 
 
 func _process(_delta: float) -> void:

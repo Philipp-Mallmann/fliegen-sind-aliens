@@ -10,8 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://dn2c41hma00fr" path="res://assets/fliegen/spiel/umriss/gefahr-rand-schnell-2.png" id="gr_2"]
 [ext_resource type="Texture2D" uid="uid://b3ptgtrjugsn7" path="res://assets/fliegen/spiel/umriss/gefahr-schnell-1.png" id="g_1"]
 [ext_resource type="Texture2D" uid="uid://d2eogqcpybr77" path="res://assets/fliegen/spiel/umriss/gefahr-schnell-2.png" id="g_2"]
-[ext_resource type="Texture2D" uid="uid://b41s15djpqr03" path="res://assets/fliegen/spiel/fliege-skizze-schlag-1.png" id="k_1"]
-[ext_resource type="Texture2D" uid="uid://bq1rhf3cfgomv" path="res://assets/fliegen/spiel/fliege-skizze-schlag-2.png" id="k_2"]
+[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/fliege-skizze-schlag-1-hell.png" id="k_1"]
+[ext_resource type="Texture2D" path="res://assets/fliegen/spiel/fliege-skizze-schlag-2-hell.png" id="k_2"]
 
 [sub_resource type="Animation" id="Animation_flattern"]
 resource_name = "flattern"

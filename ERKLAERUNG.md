@@ -9981,3 +9981,19 @@ Dieser Stein wird also nicht abgebrochen: Er faellt weiter, bleibt sichtbar, und
 **So wurde es angeschaut.** Schnellcheck PASS (`hindernis.gd`, `spiel.gd`), Verify PASS. Probe 1, Erzeuger alle 0,3 bis 0,4 Sekunden: vorher 11 neue Steine im Fall, keiner blendete aus; nachher 0. Probe 2, drei Steine (ausloesend, ein anderer fallender, ein warnender): Nur der ausloesende blieb (Deckkraft 1), die beiden anderen blendeten aus; Aufprall nach 0,48 Sekunden, Aufstehen nach 2,99, als der Stein im Gras war. Probe 3: Im Absturz steht der Erzeuger, nach einem Fang im Fallen laeuft er wieder. Nicht angeschaut: in Bewegung. Probe 2 ruft die Zeilen aus `zermatschen` nach, nicht einen echten Treffer.
 
 **Frage.** Warum reicht es, `ausloesend` nur fuer die Dauer einer einzigen Zeile auf true zu setzen?
+
+
+## Schnelle Fliege mit helleren weissen Stellen, gruene Pappe dunkler (29.11.2026)
+
+Dein Wunsch nach den Graustufen-Bildern: Die weissen Stellen der schnellen Fliege heller, nur die weissen. Und die gruene Pappe (Nummer 4) etwas dunkler, weil sie fast so hell war wie die Koeder-Fliegen davor.
+
+**Schnelle Fliege (`assets/fliegen/spiel/fliege-skizze-schlag-1-hell.png` und `-2-hell.png`, `szenen/fliege_schnell.tscn`).** Neue Bilder, die alten bleiben unveraendert liegen. Fuer jeden Bildpunkt wird ausgerechnet, wie weiss er ist: hell (der dunkelste Farbanteil ueber 150) und ungefaerbt (kaum Unterschied zwischen Rot, Gruen und Blau). Je weisser, desto weiter wird er zu Weiss geschoben (70 Prozent des Wegs). Die blaue Tinte und alles Farbige bleiben, wie sie sind. Gemessen: die weissen Stellen im Mittel 235 vorher, 246 nachher (255 ist reines Weiss). `fliege_schnell.tscn` zeigt jetzt die neuen Bilder. Gemacht mit einem Python-Skript ausserhalb des Spiels.
+
+**Gruene Pappe (`shader/blass.gdshader`, `skripte/hintergrund.gd`).**
+- Shader: neu `helligkeit`. Am Ende wird die Farbe damit malgenommen: 1 laesst sie, 0,8 macht sie 20 Prozent dunkler.
+- `hintergrund.gd`: neu `helligkeiten`, eine Zahl je Pappe in derselben Reihenfolge wie `bilder`. Nur die gruene (Nummer 4) hat 0,8. `blass_setzen` sucht die Nummer des Bilds in der Liste (`bilder.find`) und setzt den passenden Wert, fuer beide Pappen (die gerade zu sehende und die naechste beim Ueberblenden).
+- Gemessen in Graustufen: Median der Pappe 153 vorher, 124 nachher.
+
+Angeschaut: Schnellcheck PASS (`hintergrund.gd`), Verify PASS. Im Fenster: Pappe 0 mit schneller Fliege, Pappe 4 mit Koeder-Fliegen, beide auch in Graustufen. Die schnelle Fliege sticht auf Blau hell heraus. Die Koeder-Fliegen sind auf Gruen in Graustufen immer noch blass: Ihre Fluegel sind fast so hell wie die Pappe.
+
+**Fragen.** 1. Warum bleibt die blaue Tinte der Fliege beim Aufhellen gleich? 2. Warum braucht `blass_setzen` die Nummer der Pappe und nicht einfach "die gerade gezeigte"?
