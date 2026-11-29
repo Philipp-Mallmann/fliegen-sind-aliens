@@ -9998,3 +9998,4 @@ Angeschaut: Schnellcheck PASS (`hintergrund.gd`), Verify PASS. Im Fenster: Pappe
 
 **Fragen.** 1. Warum bleibt die blaue Tinte der Fliege beim Aufhellen gleich? 2. Warum braucht `blass_setzen` die Nummer der Pappe und nicht einfach "die gerade gezeigte"?
 **Nachtrag: gruene Pappe noch dunkler (29.11.2026).** `helligkeiten[4]` ist jetzt 0,65 statt 0,8. Mit 0,8 lag die Pappe in Graustufen bei 124 und die Koeder-Fliegen waren immer noch blass.
+**Nachtrag schnelle Fliege (29.11.2026):** Variante A gewaehlt: Die weissen Stellen gehen jetzt 95 statt 70 Prozent des Wegs zu Weiss, im Mittel 251 statt 246 (vorher im Original 235). Die blaue Tinte bleibt genau, wie sie ist (gemessen: unveraendert). Eine Variante, die auch die Tinte aufhellt, war Philipp zu auffaellig. Die blaue Pappe bleibt, wie sie ist: 10 Prozent heller brachte im Vergleich kaum etwas.
