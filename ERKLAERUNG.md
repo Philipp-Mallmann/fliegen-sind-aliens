@@ -10123,3 +10123,22 @@ Dein Wunsch: Laura hat zwei Planeten entworfen. Sie gleiten bei 100 Flugkraft vo
 Angeschaut: Schnellcheck PASS (`ende.gd`, `dank.gd`), Verify PASS. Im Fenster: das Ende nach 2 bis 7 Sekunden (die Planeten gleiten von oben herein und stehen links und rechts), "Thanks to" bei Steffen (Planet, Wolke, Name, Wolke) und bei Laura (Planet, Name, Planet).
 
 **Fragen.** 1. Warum liegen die Planeten hinter dem Forscher, aber vor der Pappe? 2. Warum gleitet der zweite Planet spaeter los, obwohl beide Tweens in derselben Schleife entstehen? 3. Warum gibt es fuer "Thanks to" eigene, kleinere Bilder?
+
+
+## Absturz: Er faellt gleich in der Groesse und an der Stelle, wo er landet (29.11.2026)
+
+Philipp: Beim Fallen ging der Forscher "von einer Groesse zu der anderen", er war vorher groesser oder hoeher und ist dann "so runtergeklitscht". Gewuenscht: gleich in der Groesse fallen, in der er auf der Wiese landet, an derselben Stelle.
+
+**Gemessen** (Probe im Fenster, Absturz aus 8 Flugkraft, je Bild Groesse und Lage auf dem Bildschirm):
+- Die Kamera zoomt waehrend des ganzen Falls von nah (1,0) auf die Totale (0,43). Er stand dabei am unteren Bildrand und schrumpfte mit: von 898 auf 390 Pixel Hoehe.
+- Im letzten Fallbild stand er bei 820 unter der Kanone, beim Aufprall setzte `aufstehen()` ihn auf seinen Landeplatz 1170: ein Sprung von rund 100 Pixeln auf dem Bildschirm.
+
+**`skripte/spiel.gd`.**
+- Neu `koerper_groesse`: in `_ready` gemerkt, wie gross der Knoten `Aufstehen` (der liegende Forscher) ist. `koerper_zuruecksetzen()` und `aufstehen()` stellen diese Groesse wieder her.
+- Neu `fall_von_unten` (500): So viele Bildschirm-Pixel unter dem Landeplatz beginnt er, also unter dem Bildrand. Von dort kommt er herein, wie vorher ("direkt von unten ins Bild").
+- `koerper_folgen()` ist neu geschrieben. `landeplatz` ist die Hoehe auf dem Bildschirm, an der er nach dem Aufprall liegt: `(koerper_unten - versatz_totale) * zoom_totale + halbe_hoehe`. Das ist die Umrechnung "Hoehe an der Kanone" in "Hoehe auf dem Bildschirm": den Versatz der Kamera abziehen, mal Zoom, plus die halbe Bildhoehe (die Kamera schaut auf die Bildmitte). `anteil` geht beim Hereinkommen von 0 bis 1 (`fall_einflug` zaehlt bis `koerper_einflug`). Die Rechnung rueckwaerts (`kamera.offset.y + (auf_schirm - halbe_hoehe) / kamera.zoom.y`) sagt, wo er an der Kanone stehen muss, damit er auf dem Bildschirm dort ist. Und die Groesse wird um so viel vergroessert, wie die Kamera gerade kleiner zeigt: `koerper_groesse * zoom_totale / kamera.zoom.y`. Am Ende des Falls ist der Zoom `zoom_totale`, die Groesse also wieder genau `koerper_groesse`.
+- `kamera_fahren()` faehrt die Kamera jetzt mit `tween_method` statt zwei `tween_property`. Der Tween ruft in jedem Bild `kamera_stellen(anteil, ...)` auf; `bind` haengt die festen Werte an (Zoom und Versatz von, nach). `kamera_stellen` setzt Zoom und Versatz mit `lerpf` (von bei 0, nach bei 1) und stellt, wenn er faellt, gleich den Forscher nach. Grund: Godot rechnet Tweens erst nach `_process`. Haette `_process` ihn gestellt, hinge er der Kamera ein Bild hinterher; in der Probe mit langsamen Bildern war er kurz vor dem Aufprall dadurch 341 statt 385 Pixel hoch.
+
+Angeschaut: Schnellcheck PASS (`spiel.gd`), Verify PASS. Gemessen nachher bei 8 und 20 Flugkraft: ab dem Hereinkommen durchgehend 390 Pixel hoch (liegend: 390), Oberkante 593 bis 601 (das ist das Absturz-Wackeln), liegend 599. Im Bild: Er faellt gleich gross, die Wiese faehrt unter ihm herein, er landet ohne Sprung.
+
+**Fragen.** 1. Warum wird er waehrend des Falls *groesser* gemacht, obwohl er auf dem Bildschirm gleich gross bleiben soll? 2. Was zeigt die Formel fuer `landeplatz`, wenn die Kamera gar nicht gezoomt ist (Zoom 1, Versatz 0)?

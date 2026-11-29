@@ -29,6 +29,8 @@ extends Node2D
 @export var koerper_einflug: float = 430.0
 # Welcher Anteil des Absturzes fuer das Hereinkommen gebraucht wird. Genauso lang dauert am Ende das Hinausgehen.
 @export var koerper_anteil: float = 0.3
+# Beim Absturz bis zum Boden: so viele Bildschirm-Pixel unter seinem Landeplatz beginnt er, also unter dem Bildrand.
+@export var fall_von_unten: float = 500.0
 # Wie gross der haengende Forscher im Flug ist. In der Totale ist er 0.935 gross. Im Flug ist auf seinen Arm herangezoomt:
 # Bei 1.9 sieht man nur Hand, Unterarm und ein Stueck Aermel, der Kopf liegt knapp unter dem unteren Bildrand.
 @export var hand_groesse: float = 1.9
@@ -62,6 +64,9 @@ var wackel_zeit: float = 0.0
 var fliege_abstand: float = 0.0
 # Wo der Forscher (Knoten Aufstehen) unten unter der Kanone steht. Wird in _ready gemerkt, dorthin kehrt er zurueck.
 var koerper_unten: float = 0.0
+# Wie gross der Forscher (Knoten Aufstehen) auf der Wiese ist. Wird in _ready gemerkt; beim Fallen wird er daran
+# gemessen (koerper_folgen).
+var koerper_groesse: Vector2 = Vector2.ONE
 # Die Fahrt des fallenden Forschers ins Bild und wieder hinaus. null heisst: Es gab noch keine.
 var koerperfahrt: Tween = null
 # true heisst: Die Kanone des Spiels ist von unten ins Bild gekommen. Vorher ist sie unsichtbar.
@@ -105,6 +110,7 @@ func _ready() -> void:
 	# Der haengende Forscher erscheint erst beim ersten Treffer (start_totale.gd, anhaengen).
 	$Kanone/Haenger.visible = false
 	koerper_unten = $Kanone/Aufstehen.position.y
+	koerper_groesse = $Kanone/Aufstehen.scale
 	griff_platz = $Kanone/Griff.position
 	$Kanone.set_process(false)
 	$Hindernisse.set_process(false)
@@ -366,6 +372,7 @@ func koerper_zuruecksetzen() -> void:
 		koerperfahrt.kill()
 	faellt = false
 	$Kanone/Aufstehen.position.y = koerper_unten
+	$Kanone/Aufstehen.scale = koerper_groesse
 
 
 # Der Absturz bis auf den Boden: Statt Kanone und Figur faellt der Forscher, bis er aufschlaegt.
@@ -386,21 +393,29 @@ func fallen(dauer: float) -> void:
 	$Kanone/Aufstehen.play("fallen")
 
 
-# Stellt den fallenden Forscher knapp an den unteren Bildrand, fall_einflug Pixel hereingekommen. Aber nie tiefer als
-# seinen Landeplatz (koerper_unten): Sobald der beim Herauszoomen im Bild ist, bleibt er dort.
-# Der untere Bildrand, von der Kanone aus gemessen: der Versatz der Kamera plus die halbe Bildhoehe, geteilt durch den Zoom.
-# In der Luft ist das versatz_luft + 540 = 20. Dort stand er beim Zwischenfall bei koerper_start.
+# Haelt den fallenden Forscher auf dem Bildschirm genau dort und genau so gross, wie er nach dem Aufprall auf der Wiese
+# liegt (Philipp, 29.11.: "direkt in der gleichen Groesse fallen, in der er auch auf der Wiese landet").
+# Vorher klebte er am unteren Bildrand und schrumpfte mit dem Herauszoomen der Kamera (gemessen: von 898 auf 390 Pixel),
+# und beim Aufprall sprang er rund 100 Pixel nach unten auf seinen Landeplatz.
+# Die Kamera zoomt waehrend des Falls heraus. Darum wird er so viel groesser gemacht, wie sie kleiner zeigt
+# (zoom_totale / Zoom), und so hingestellt, dass er auf dem Bildschirm am Landeplatz steht.
+# Umrechnung: Bildschirm-Hoehe = (Hoehe an der Kanone - Versatz der Kamera) * Zoom + halbe Bildhoehe, und umgekehrt.
+# Zum Hereinkommen von unten steht er anfangs fall_von_unten Pixel tiefer; fall_einflug zaehlt dabei von 0 bis
+# koerper_einflug, also ist anteil zuerst 0 und am Ende 1.
 func koerper_folgen() -> void:
 	var kamera: Camera2D = $Kanone/Kamera
 	var halbe_hoehe: float = get_viewport().get_visible_rect().size.y / 2.0
-	var unten: float = kamera.offset.y + halbe_hoehe / kamera.zoom.y
-	var unten_luft: float = versatz_luft + halbe_hoehe / zoom_luft
-	$Kanone/Aufstehen.position.y = minf(koerper_unten, unten - unten_luft + koerper_start - fall_einflug)
+	var landeplatz: float = (koerper_unten - versatz_totale) * zoom_totale + halbe_hoehe
+	var anteil: float = fall_einflug / koerper_einflug
+	var auf_schirm: float = landeplatz + (1.0 - anteil) * fall_von_unten
+	$Kanone/Aufstehen.position.y = kamera.offset.y + (auf_schirm - halbe_hoehe) / kamera.zoom.y
+	$Kanone/Aufstehen.scale = koerper_groesse * zoom_totale / kamera.zoom.y
 
 
 func aufstehen() -> void:
 	faellt = false
 	$Kanone/Aufstehen.position.y = koerper_unten
+	$Kanone/Aufstehen.scale = koerper_groesse
 	$Kanone/Arm.visible = false
 	$Kanone/Figur.visible = false
 	$Kanone/Aufstehen.visible = true
@@ -463,9 +478,20 @@ func kamera_fahren(zoom: float, versatz: float, dauer: float) -> void:
 	if kamerafahrt != null:
 		kamerafahrt.kill()
 	kamerafahrt = create_tween()
-	kamerafahrt.set_parallel(true)
-	kamerafahrt.tween_property($Kanone/Kamera, "zoom", Vector2.ONE * zoom, dauer)
-	kamerafahrt.tween_property($Kanone/Kamera, "offset:y", versatz, dauer)
+	# tween_method ruft kamera_stellen in jedem Bild mit einem Anteil von 0 bis 1 auf. bind haengt die festen Werte an:
+	# wo die Kamera jetzt steht und wohin sie soll.
+	kamerafahrt.tween_method(kamera_stellen.bind($Kanone/Kamera.zoom.y, $Kanone/Kamera.offset.y, zoom, versatz), 0.0, 1.0, dauer)
+
+
+# Stellt Zoom und Versatz der Kamera auf einen Zwischenstand (lerp: anteil 0 ist von, 1 ist nach).
+# Faellt der Forscher gerade, wird er gleich danach mitgestellt (koerper_folgen). Wuerde das erst in _process passieren,
+# hinge er der Kamera ein Bild hinterher: Godot rechnet die Tweens erst nach _process. In der Probe mit langsamen
+# Bildern war er dadurch kurz vor dem Aufprall 341 statt 385 Pixel hoch.
+func kamera_stellen(anteil: float, zoom_von: float, versatz_von: float, zoom_nach: float, versatz_nach: float) -> void:
+	$Kanone/Kamera.zoom = Vector2.ONE * lerpf(zoom_von, zoom_nach, anteil)
+	$Kanone/Kamera.offset.y = lerpf(versatz_von, versatz_nach, anteil)
+	if faellt:
+		koerper_folgen()
 
 
 func entsperren() -> void:
