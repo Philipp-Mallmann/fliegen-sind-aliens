@@ -87,15 +87,15 @@ extends Node2D
 @export var licht_groesse: float = 30.0
 # Wie lange das Weiss braucht, um ueber dem Film der Zelle auszublenden.
 @export var zelle_blende: float = 0.35
-# Rueckweg: wie lange der Schwenk nach unten ins Weisse dauert und wie lange danach das Weiss langsam ausblendet.
-@export var schwenk_dauer: float = 4.0
-@export var weiss_blende: float = 2.5
+# Rueckweg: wie lange das Bild der Zelle noch steht, nachdem der Erzaehler fertig ist, wie lange der Schwenk nach unten
+# ins Weisse dauert (4,05 s: so endet er genau mit der Fallgeschwindigkeit, siehe zurueck) und wie lange danach das
+# Weiss ausblendet.
+@export var zelle_stehen: float = 1.5
+@export var schwenk_dauer: float = 4.05
+@export var weiss_blende: float = 1.5
 
 # true heisst: Die Untertasse wippt gerade (_process).
-var wippt: bool = false
-# true heisst: Die Zelle ist zu sehen, und ein Klick fuehrt zurueck (_input).
-var wartet_auf_klick: bool = false
-# Wie lange sie schon wippt, in Sekunden.
+var wippt: bool = false# Wie lange sie schon wippt, in Sekunden.
 var wipp_zeit: float = 0.0
 
 
@@ -154,26 +154,12 @@ func starten() -> void:
 	$Untertasse.visible = false
 	await lichtsprung()
 	await zelle_zeigen()
-	# Jetzt bleibt das Bild stehen, bis man irgendwo hinklickt (_input).
-	wartet_auf_klick = true
-
-
-# Ein Klick oder Tippen irgendwo fuehrt aus der Zelle zurueck (Philipp, 29.11.): nur nicht auf den Knopf oben rechts
-# (Ecke, der oeffnet die Einstellungen) und nicht, solange die Einstellungen offen sind (Wand).
-# Bei der Maus zaehlt nur die linke Taste; das Mausrad meldet sich auch als Taste und soll nichts ausloesen.
-func _input(ereignis: InputEvent) -> void:
-	if not wartet_auf_klick:
-		return
-	if ereignis is InputEventMouseButton and ereignis.button_index != MOUSE_BUTTON_LEFT:
-		return
-	if not (ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch) or not ereignis.pressed:
-		return
-	var einstellungen: Node = kanone.get_parent().get_node("Einstellungen")
-	if einstellungen.get_node("Wand").visible:
-		return
-	if einstellungen.get_node("Ecke").get_global_rect().has_point(ereignis.position):
-		return
-	wartet_auf_klick = false
+	# Kein Klick (Philipp, 29.11.: "dass das dann automatisch kommt"): Das Bild steht, bis der Erzaehler seinen Schluss
+	# fertig erzaehlt hat (erzaehlt ist dann false), dann noch zelle_stehen Sekunden, und es geht zurueck.
+	# process_frame wartet ein Bild; die Schleife prueft also in jedem Bild nach.
+	while erzaehler != null and erzaehler.erzaehlt:
+		await get_tree().process_frame
+	await get_tree().create_timer(zelle_stehen).timeout
 	zurueck()
 
 
@@ -187,7 +173,9 @@ func zurueck() -> void:
 	var spiel: Node = kanone.get_parent()
 	spiel.get_node("Musik").ende_ausblenden(schwenk_dauer)
 	var schwenk: Tween = create_tween()
-	schwenk.tween_property($Zelle/Schwenk, "position:y", -3240.0, schwenk_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# TRANS_CUBIC mit EASE_IN: Der Weg waechst mit der dritten Potenz der Zeit. Am Anfang (Muster) ganz langsam, im Weissen
+	# immer schneller, am Ende 3 * 3240 / 4,05 = 2400 Pixel pro Sekunde: so schnell, wie er danach faellt (falltempo).
+	schwenk.tween_property($Zelle/Schwenk, "position:y", -3240.0, schwenk_dauer).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	await schwenk.finished
 	spiel.aus_der_zelle()
 	var auf: Tween = create_tween()

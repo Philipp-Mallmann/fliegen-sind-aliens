@@ -35,6 +35,11 @@ extends Node2D
 # so viele Bildschirm-Pixel ueber seinem Landeplatz beginnt er, und so lange braucht er bis an seinen Platz unten.
 @export var fall_von_oben: float = 900.0
 @export var fall_von_oben_dauer: float = 2.0
+# Beim Fall aus der Zelle ist der Fall-Ton leiser (Philipp, 29.11.: "damit man die Musik richtig gut hoert"): 8 dB unter
+# fall_db. Und ab dieser Hoehe (in Flugkraft, 20 ist der Anfang der gelben Pappe) blendet die Musik langsam aus,
+# damit sie unten nicht stoert. Bei 2400 Pixeln pro Sekunde sind 20 Flugkraft 2,5 s bis zum Boden.
+@export var flucht_fall_db: float = 0.0
+@export var flucht_musik_aus: float = 20.0
 # Der Fall-Ton (Mischas "Fall FX"): wie laut, und wie lange er ein- und ausblendet, in Sekunden (Philipp 29.11.:
 # "nicht so hart anfangen und hart enden ... so ein Fade"). Er laeuft, solange man faellt.
 @export var fall_db: float = 8.0
@@ -480,9 +485,17 @@ func aus_der_zelle() -> void:
 	kamera_fahren(zoom_totale, versatz_totale, dauer)
 	# Der lange Fall-Ton (FallLang): derselbe Ton, auf 13 s gedehnt, ohne tiefer zu werden (Philipp, 29.11., Hoerprobe 2).
 	# Der Fall dauert 30000 / 2400 = 12,5 s, so reicht er bis zum Aufprall. Das Original (11 s) hoerte vorher zu frueh auf.
-	ton_ein($Ton/FallLang, fall_db, fall_ein)
-	# Der Erzaehler sagt, dass er entkommen ist (erzaehler.gd, flucht).
-	$Erzaehler.flucht()
+	ton_ein($Ton/FallLang, flucht_fall_db, fall_ein)
+	# Ab der gelben Pappe blendet die Musik aus: Die Kanone faellt gleichmaessig, also ist das dauer minus die Zeit
+	# fuer die letzten flucht_musik_aus Flugkraft. Ein eigener Tween wartet so lange (tween_interval).
+	var aus_dauer: float = minf(dauer, flucht_musik_aus * hoehe_je_flugkraft / falltempo)
+	var musik_plan: Tween = create_tween()
+	musik_plan.tween_interval(dauer - aus_dauer)
+	musik_plan.tween_callback($Musik.langsam_aus.bind(aus_dauer))
+	# Der Erzaehler sagt, dass er entkommen ist (erzaehler.gd, flucht). await wartet, bis der Satz gesagt ist,
+	# dann setzt die Musik laut ein.
+	await $Erzaehler.flucht()
+	$Musik.flucht_spielen()
 
 
 func aufstehen() -> void:

@@ -90,6 +90,25 @@ func weiter() -> void:
 	blenden(laut_db)
 
 
+# Beim Fall aus der Zelle, nachdem der Erzaehler "The researcher managed to escape" gesagt hat (spiel.gd, aus_der_zelle):
+# Die Spielmusik setzt laut von vorn ein, wie beim Spielstart (Philipp, 29.11.).
+func flucht_spielen() -> void:
+	if blende != null:
+		blende.kill()
+	$Schleife.stream_paused = false
+	$Schleife.volume_db = laut_db
+	$Schleife.play()
+
+
+# Blendet die Spielmusik in dauer Sekunden gleichmaessig aus (ueber den Lautstaerke-Faktor) und haelt sie an.
+func langsam_aus(dauer: float) -> void:
+	if blende != null:
+		blende.kill()
+	blende = create_tween()
+	blende.tween_property($Schleife, "volume_linear", 0.0, dauer)
+	blende.tween_callback($Schleife.stop)
+
+
 # Aus der Zelle zurueck (ende.gd, zurueck): Die Endmusik klingt in dauer Sekunden aus und hoert auf.
 func ende_ausblenden(dauer: float) -> void:
 	var aus: Tween = create_tween()
