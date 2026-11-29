@@ -472,7 +472,9 @@ func aus_der_zelle() -> void:
 	steigen.tween_callback(aufstehen)
 	fallen(dauer, true)
 	kamera_fahren(zoom_totale, versatz_totale, dauer)
-	ton_ein($Ton/Fall, fall_db, fall_ein)
+	# Der lange Fall-Ton (FallLang): derselbe Ton, auf 13 s gedehnt, ohne tiefer zu werden (Philipp, 29.11., Hoerprobe 2).
+	# Der Fall dauert 30000 / 2400 = 12,5 s, so reicht er bis zum Aufprall. Das Original (11 s) hoerte vorher zu frueh auf.
+	ton_ein($Ton/FallLang, fall_db, fall_ein)
 
 
 func aufstehen() -> void:
@@ -495,6 +497,7 @@ func aufstehen() -> void:
 	$Ton/Aufprall.play()
 	# Er faellt nicht mehr, er liegt: Fall-Ton aus, die Grillen kommen langsam (Philipp 29.11.).
 	ton_aus($Ton/Fall, fall_aus)
+	ton_aus($Ton/FallLang, fall_aus)
 	ton_ein($Ton/Grillen, grillen_db, grillen_ein)
 	wackeln(wackeln_aufprall, aufprall_dauer)
 	await ausspielen()

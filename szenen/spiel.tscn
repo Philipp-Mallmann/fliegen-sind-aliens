@@ -33,6 +33,7 @@
 [ext_resource type="AudioStream" uid="uid://dqny740xkicao" path="res://assets/audio/musik/musik_ende.ogg" id="32_ende"]
 [ext_resource type="AudioStream" path="res://assets/audio/musik/musik_menue.ogg" id="musik_menue"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/fall.ogg" id="fall_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fall_lang.ogg" id="fall_lang_ton"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/grillen.ogg" id="grillen_ton"]
 [ext_resource type="Texture2D" uid="uid://bpkstdm7xn4af" path="res://assets/hintergrund/wiese.png" id="37_wiese"]
 [ext_resource type="Script" uid="uid://8b4vnukwtk4a" path="res://skripte/hintergrund.gd" id="38_hintergrund"]
@@ -946,6 +947,11 @@ bus = &"Effekte"
 
 [node name="Fall" type="AudioStreamPlayer" parent="Ton"]
 stream = ExtResource("fall_ton")
+volume_db = -60.0
+bus = &"Effekte"
+
+[node name="FallLang" type="AudioStreamPlayer" parent="Ton"]
+stream = ExtResource("fall_lang_ton")
 volume_db = -60.0
 bus = &"Effekte"
 
