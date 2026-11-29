@@ -27,7 +27,8 @@ extends CanvasLayer
 @export var umriss_immer: int = 22
 # Verlinkte Namen beim Dank (und ihr Pfeil) bekommen beim Drueberfahren einen blauen Rand statt einem weissen (Philipp, 29.11.).
 # Sie stehen in der Gruppe "verlinkt" (dank.gd, zeigen).
-@export var link_farbe: Color = Color(0.25, 0.55, 1.0)
+# Die Farbe ist das klassische Link-Blau aus dem Browser, #0000EE.
+@export var link_farbe: Color = Color("#0000ee")
 
 # true heisst: Die Wand wurde in der Luft geoeffnet, ueber den Knopf oben rechts. Dann ist das Spiel angehalten.
 var in_der_luft: bool = false
