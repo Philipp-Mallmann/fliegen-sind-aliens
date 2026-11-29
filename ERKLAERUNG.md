@@ -10014,3 +10014,4 @@ Angeschaut: Schnellcheck PASS (`hintergrund.gd`), Verify PASS. Im Fenster: Pappe
 Angeschaut: Schnellcheck PASS (`hintergrund.gd`), Verify PASS. Im Fenster: Startbild und Spiel auf der blauen Pappe mit Rillen 1, 0,5, 0,25 und 0, Farbe und Graustufen. Die schnelle Fliege hebt sich ab 0,5 deutlich besser ab.
 
 **Fragen.** 1. Warum wird ueber genau eine Rille gemittelt? 2. Warum bleibt die Farbe gleich, wenn die Rillen weicher werden?
+**Nachtrag Thanks to (29.11.2026):** Amke ist jetzt auch verlinkt. In `szenen/spiel.tscn` (Knoten `Liste`) steht bei `adressen` an zweiter Stelle (dieselbe Stelle wie Amke in `namen`) `https://www.instagram.com/a.dckr.art`. Der Anhang `?jplx=...` aus dem geteilten Link ist weggelassen, wie bei den anderen. Am Skript ist nichts geaendert: Pfeil und Klick kommen von selbst, sobald die Adresse nicht leer ist.
