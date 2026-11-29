@@ -31,6 +31,10 @@ extends Node2D
 @export var koerper_anteil: float = 0.3
 # Beim Absturz bis zum Boden: so viele Bildschirm-Pixel unter seinem Landeplatz beginnt er, also unter dem Bildrand.
 @export var fall_von_unten: float = 500.0
+# Nach der Zelle faellt er von oben herein (Philipp, 29.11.: "weil der ja natuerlich von der Zelle oben kommt"):
+# so viele Bildschirm-Pixel ueber seinem Landeplatz beginnt er, und so lange braucht er bis an seinen Platz unten.
+@export var fall_von_oben: float = 900.0
+@export var fall_von_oben_dauer: float = 2.0
 # Der Fall-Ton (Mischas "Fall FX"): wie laut, und wie lange er ein- und ausblendet, in Sekunden (Philipp 29.11.:
 # "nicht so hart anfangen und hart enden ... so ein Fade"). Er laeuft, solange man faellt.
 @export var fall_db: float = 8.0
@@ -101,6 +105,9 @@ var wolken_linie_steht: bool = false
 var faellt: bool = false
 # Wie weit der fallende Forscher schon vom unteren Bildrand hereingekommen ist, in Pixeln. Ein Tween zaehlt es hoch.
 var fall_einflug: float = 0.0
+# Wo er beim Hereinkommen anfaengt, in Bildschirm-Pixeln vom Landeplatz aus: positiv unter ihm (normaler Absturz,
+# fall_von_unten), negativ ueber ihm (nach der Zelle, fall_von_oben). Setzt fallen.
+var fall_start: float = 0.0
 # true heisst: Er ist abgestuerzt und liegt am Boden, bis alle Steine durch sind (aufstehen).
 var liegt: bool = false
 # Fuer das erste Steigen aus der Totale (erstes_steigen): wo es anfaengt, wohin es geht,
@@ -401,12 +408,21 @@ func koerper_zuruecksetzen() -> void:
 # Er kommt sofort von unten ins Bild, wie beim Zwischenfall (Philipp 29.11.: "direkt von unten ins Bild").
 # Bis 29.11. stand er gleich an seinem Landeplatz weit unter dem Bild und kam erst herein, wenn die Kamera weit genug
 # herausgezoomt hatte: gemessen nach knapp der Haelfte des Absturzes (bei 20 Flugkraft nach 1,15 von 2,5 Sekunden).
-func fallen(dauer: float) -> void:
+# von_oben true heisst: nach der Zelle, er kommt von oben herein und wandert langsamer an seinen Platz.
+func fallen(dauer: float, von_oben: bool = false) -> void:
 	koerper_zuruecksetzen()
 	faellt = true
 	fall_einflug = 0.0
+	var einflug_dauer: float = minf(arm_raus_dauer, dauer * koerper_anteil)
+	fall_start = fall_von_unten
+	if von_oben:
+		fall_start = -fall_von_oben
+		einflug_dauer = fall_von_oben_dauer
 	koerperfahrt = create_tween()
-	koerperfahrt.tween_property(self, "fall_einflug", koerper_einflug, minf(arm_raus_dauer, dauer * koerper_anteil))
+	var einflug: PropertyTweener = koerperfahrt.tween_property(self, "fall_einflug", koerper_einflug, einflug_dauer)
+	# Von oben kommt er weich an seinem Platz an (EASE_OUT: schnell los, am Ende langsam).
+	if von_oben:
+		einflug.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	koerper_folgen()
 	kanone_zeigen(false)
 	$Kanone/Figur.visible = false
@@ -429,9 +445,34 @@ func koerper_folgen() -> void:
 	var halbe_hoehe: float = get_viewport().get_visible_rect().size.y / 2.0
 	var landeplatz: float = (koerper_unten - versatz_totale) * zoom_totale + halbe_hoehe
 	var anteil: float = fall_einflug / koerper_einflug
-	var auf_schirm: float = landeplatz + (1.0 - anteil) * fall_von_unten
+	var auf_schirm: float = landeplatz + (1.0 - anteil) * fall_start
 	$Kanone/Aufstehen.position.y = kamera.offset.y + (auf_schirm - halbe_hoehe) / kamera.zoom.y
 	$Kanone/Aufstehen.scale = koerper_groesse * zoom_totale / kamera.zoom.y
+
+
+# Aus der Zelle zurueck (ende.gd, zurueck), alles ist schwarz: Untertasse und Planeten (Knoten Ende) verschwinden,
+# und er faellt ohne Fliegen und Faden aus dem All bis auf den Boden, mit dem Fall-Ton. Die Kanone faehrt dabei auf
+# Hoehe 0 (der Boden), so schnell wie bei jedem Absturz (falltempo), und die Kamera zoomt in die Totale.
+# Unten liegt er (aufstehen), steht auf, und das Spiel beginnt neu. Steine gibt es keine mehr, er muss auf keine warten.
+func aus_der_zelle() -> void:
+	$Kanone/Ende.visible = false
+	# Im Finale wurden Figur, Haenger, Faecher und Griff in die Untertasse umgehaengt (ende.gd, forscher_hinein). Sie
+	# kommen zurueck an die Kanone, unsichtbar: fallen und aufstehen erwarten sie dort (sonst brach fallen ab, gemessen).
+	for name in ["Figur", "Haenger", "Faecher", "Griff"]:
+		var knoten: Node2D = $Kanone/Ende/Maske/Abflug.get_node(name)
+		knoten.reparent($Kanone)
+		knoten.visible = false
+	$Kanone.gesperrt = true
+	$Hindernisse.set_process(false)
+	var dauer: float = absf($Kanone.position.y) / falltempo
+	if steigen != null:
+		steigen.kill()
+	steigen = create_tween()
+	steigen.tween_property($Kanone, "position:y", 0.0, dauer)
+	steigen.tween_callback(aufstehen)
+	fallen(dauer, true)
+	kamera_fahren(zoom_totale, versatz_totale, dauer)
+	ton_ein($Ton/Fall, fall_db, fall_ein)
 
 
 func aufstehen() -> void:

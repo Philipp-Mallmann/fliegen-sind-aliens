@@ -212,6 +212,15 @@ animations = [{
 offsets = PackedFloat32Array(0, 0.55, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
+[sub_resource type="Gradient" id="Gradient_schwarz"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_schwarz"]
+gradient = SubResource("Gradient_schwarz")
+width = 4
+height = 256
+fill_to = Vector2(0, 1)
+
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_licht"]
 gradient = SubResource("Gradient_licht")
 width = 256
@@ -297,11 +306,28 @@ bus = &"Effekte"
 layer = 3
 visible = false
 
-[node name="Film" type="AnimatedSprite2D" parent="Zelle" unique_id=770304284]
+[node name="Schwenk" type="Node2D" parent="Zelle"]
+
+[node name="Film" type="AnimatedSprite2D" parent="Zelle/Schwenk" unique_id=770304284]
 visible = false
 sprite_frames = SubResource("SpriteFrames_zelle")
 animation = &"zuschlagen"
 centered = false
+
+[node name="Verlauf" type="TextureRect" parent="Zelle/Schwenk"]
+offset_top = 1080.0
+offset_right = 1440.0
+offset_bottom = 2160.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_schwarz")
+expand_mode = 1
+
+[node name="Schwarz" type="ColorRect" parent="Zelle/Schwenk"]
+offset_top = 2160.0
+offset_right = 1440.0
+offset_bottom = 3240.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
 
 [node name="Lichtpunkt" type="Sprite2D" parent="Zelle" unique_id=906205191]
 scale = Vector2(1e-05, 1e-05)

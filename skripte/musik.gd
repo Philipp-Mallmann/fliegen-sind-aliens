@@ -90,6 +90,13 @@ func weiter() -> void:
 	blenden(laut_db)
 
 
+# Aus der Zelle zurueck (ende.gd, zurueck): Die Endmusik klingt in dauer Sekunden aus und hoert auf.
+func ende_ausblenden(dauer: float) -> void:
+	var aus: Tween = create_tween()
+	aus.tween_property($Ende, "volume_linear", 0.0, dauer)
+	aus.tween_callback($Ende.stop)
+
+
 # Im All: Das Ende setzt ein, die Schleife verklingt schnell und hoert dann auf.
 func ende_spielen() -> void:
 	$Ende.volume_db = laut_db

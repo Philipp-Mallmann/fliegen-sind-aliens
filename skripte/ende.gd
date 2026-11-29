@@ -87,9 +87,14 @@ extends Node2D
 @export var licht_groesse: float = 30.0
 # Wie lange das Weiss braucht, um ueber dem Film der Zelle auszublenden.
 @export var zelle_blende: float = 0.35
+# Rueckweg: wie lange der Schwenk nach unten ins Schwarze dauert und wie lange danach das Schwarz ausblendet.
+@export var schwenk_dauer: float = 2.5
+@export var schwarz_blende: float = 1.0
 
 # true heisst: Die Untertasse wippt gerade (_process).
 var wippt: bool = false
+# true heisst: Die Zelle ist zu sehen, und ein Klick fuehrt zurueck (_input).
+var wartet_auf_klick: bool = false
 # Wie lange sie schon wippt, in Sekunden.
 var wipp_zeit: float = 0.0
 
@@ -149,6 +154,44 @@ func starten() -> void:
 	$Untertasse.visible = false
 	await lichtsprung()
 	await zelle_zeigen()
+	# Jetzt bleibt das Bild stehen, bis man irgendwo hinklickt (_input).
+	wartet_auf_klick = true
+
+
+# Ein Klick oder Tippen irgendwo fuehrt aus der Zelle zurueck (Philipp, 29.11.): nur nicht auf den Knopf oben rechts
+# (Ecke, der oeffnet die Einstellungen) und nicht, solange die Einstellungen offen sind (Wand).
+# Bei der Maus zaehlt nur die linke Taste; das Mausrad meldet sich auch als Taste und soll nichts ausloesen.
+func _input(ereignis: InputEvent) -> void:
+	if not wartet_auf_klick:
+		return
+	if ereignis is InputEventMouseButton and ereignis.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if not (ereignis is InputEventMouseButton or ereignis is InputEventScreenTouch) or not ereignis.pressed:
+		return
+	var einstellungen: Node = kanone.get_parent().get_node("Einstellungen")
+	if einstellungen.get_node("Wand").visible:
+		return
+	if einstellungen.get_node("Ecke").get_global_rect().has_point(ereignis.position):
+		return
+	wartet_auf_klick = false
+	zurueck()
+
+
+# Aus der Zelle zurueck: Die Kamera schwenkt nach unten. Dafuer faehrt der Knoten Schwenk (das Zellenbild, darunter
+# ein Verlauf von Weiss nach Schwarz und darunter Schwarz) zwei Bildhoehen nach oben, bis nur noch Schwarz zu sehen ist.
+# Dabei klingt die Endmusik aus. Dann beginnt in spiel.gd der Fall (aus_der_zelle), und das Schwarz blendet aus:
+# Dahinter ist wieder das All, und er faellt von oben herein bis zum Boden.
+func zurueck() -> void:
+	var spiel: Node = kanone.get_parent()
+	spiel.get_node("Musik").ende_ausblenden(schwenk_dauer)
+	var schwenk: Tween = create_tween()
+	schwenk.tween_property($Zelle/Schwenk, "position:y", -2160.0, schwenk_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await schwenk.finished
+	spiel.aus_der_zelle()
+	var auf: Tween = create_tween()
+	auf.tween_property($Zelle/Schwenk, "modulate:a", 0.0, schwarz_blende)
+	await auf.finished
+	$Zelle.visible = false
 
 
 # Lauras Planeten gleiten von oben an ihre Orte aus ende.tscn, einer nach dem anderen.
@@ -183,11 +226,11 @@ func lichtsprung() -> void:
 # Das letzte Bild bleibt danach stehen: Die Animation laeuft nicht im Kreis (loop false in ende.tscn).
 func zelle_zeigen() -> void:
 	$Zelle/Lichtpunkt.visible = false
-	$Zelle/Film.visible = true
-	$Zelle/Film.play("zuschlagen")
+	$Zelle/Schwenk/Film.visible = true
+	$Zelle/Schwenk/Film.play("zuschlagen")
 	var blende: Tween = create_tween()
 	blende.tween_property($Zelle/Weiss, "modulate:a", 0.0, zelle_blende)
-	await $Zelle/Film.animation_finished
+	await $Zelle/Schwenk/Film.animation_finished
 
 
 # Der Glueckwunsch: Konfetti springt aus dem Text, Philipps Stimme sagt "Congratulations", der Text blendet ein,

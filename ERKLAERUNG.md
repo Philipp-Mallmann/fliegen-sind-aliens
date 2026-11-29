@@ -10646,3 +10646,29 @@ Philipp: Ein Nagel liegt noch ueber der Kanone, "vielleicht gibt es jetzt 2 Naeg
 Angeschaut: Bild in der Totale, Nagel halb aus der Muendung geschoben: Die Spitze schaut oben heraus, die untere Haelfte ist von Kanone und Papierrand verdeckt. `Nagel` z_index 0, `NagelHalb` 3.
 
 **Nachtrag Rillen im All (29.11.2026).** Philipp: Am Ende, im dunklen All, sind die Rillen kaum noch zu sehen. Gemessen (Hell-Dunkel-Unterschied der Rillen in empfundener Helligkeit L*, 0 schwarz bis 100 weiss): Schon in den Fotos haben die dunklen Pappen viel schwaechere Rillen (blau 29,8, indigo 14,2, nachtblau 8,2, fast schwarz 4,2). Mit 0,25 ueberall blieben im Spiel 7,5 am Start und 1,7 bzw. 0,8 am Ende. Es lag also an den Fotos selbst und der gleichen Daempfung fuer alle, nicht daran, dass helle Stellen an dunkle angeglichen wurden. In `hintergrund.gd` hat `rillen` jetzt fuer die Pappen 6 bis 8 die Werte 0,55, 1,1 und 2,27: Damit sind sie im Spiel gleich deutlich wie am Start. Ein Wert ueber 1 verstaerkt die Rillen ueber das Foto hinaus: Der Shader mischt `mix(mittel, farbe, rillen)`, und ueber 1 geht die Mischung weiter vom Mittel weg, als das Bild selbst ist. Angeschaut: Schnellcheck PASS, Verify PASS; nachgerechnetes Vorher-Nachher-Bild der drei Pappen (Shader in Python nachgebaut).
+
+
+## Rueckweg aus der Zelle: Schwenk ins Schwarze, Fall von oben bis zum Boden, Neustart (29.11.2026)
+
+Philipp: Das Bild der Zelle bleibt stehen, bis man irgendwo hinklickt (nicht auf den Settings-Knopf). Dann schwenkt die Kamera nach unten, Weiss geht weich in Schwarz ueber, man ist wieder im All, und er faellt ohne Fliegen und Faden bis zum Boden; er kommt von oben herein und wandert an seinen gewohnten Platz unten. Danach geht es von vorn los wie nach einem Absturz, ohne auf Steine zu warten.
+
+**`szenen/ende.tscn`.** In der Ebene `Zelle` gibt es neu den Knoten `Schwenk` (`Node2D`). Darin liegen der Film (vorher direkt unter `Zelle`), darunter `Verlauf` (ein `TextureRect` eine Bildhoehe hoch, mit einem Verlauf von Weiss oben nach Schwarz unten: `GradientTexture2D`, `fill_to = (0, 1)` heisst senkrecht) und darunter `Schwarz` (eine schwarze Flaeche). Faehrt `Schwenk` nach oben, sieht es aus, als schwenke die Kamera nach unten.
+
+**`skripte/ende.gd`.**
+- Der Film heisst jetzt `$Zelle/Schwenk/Film` (drei Stellen).
+- Neu `wartet_auf_klick`: Nach `zelle_zeigen()` wird es true.
+- `_input`: Solange es true ist, fuehrt ein Klick mit der linken Maustaste oder ein Tippen zurueck. Nicht, wenn die Einstellungen offen sind (`Einstellungen/Wand` sichtbar), und nicht auf dem Knopf oben rechts (`Einstellungen/Ecke`). Das Mausrad meldet sich auch als Maustaste, darum zaehlt nur `MOUSE_BUTTON_LEFT`.
+- `zurueck()`: Die Endmusik klingt aus (`musik.gd`, `ende_ausblenden`). `Schwenk` faehrt in `schwenk_dauer` (2,5 s) um zwei Bildhoehen nach oben (-2160), bis nur noch Schwarz zu sehen ist, weich an und weich aus (`EASE_IN_OUT`). Dann startet `spiel.gd` den Fall (`aus_der_zelle`), und `Schwenk` blendet in `schwarz_blende` (1 s) aus: Dahinter ist das All.
+
+**`skripte/musik.gd`.** Neu `ende_ausblenden(dauer)`: die Endmusik ueber den Lautstaerke-Faktor auf 0, dann anhalten.
+
+**`skripte/spiel.gd`.**
+- Neu `fall_von_oben` (900) und `fall_von_oben_dauer` (2 s), und `fall_start`: wo er beim Hereinkommen anfaengt, in Bildschirm-Pixeln vom Landeplatz aus (positiv darunter, negativ darueber). `koerper_folgen` rechnet mit `fall_start` statt fest mit `fall_von_unten`.
+- `fallen(dauer, von_oben)`: Der zweite Wert ist neu und sonst false (dann alles wie vorher). Mit true beginnt er 900 Pixel ueber seinem Landeplatz, braucht 2 s an seinen Platz und kommt weich an (`EASE_OUT`). Ein `PropertyTweener` ist die einzelne Fahrt im Tween; an ihm stellt man die Art der Bewegung ein.
+- Neu `aus_der_zelle()`: Der Knoten `Ende` (Untertasse, Planeten) wird unsichtbar. Figur, Haenger, Faecher und Griff wurden im Finale in die Untertasse umgehaengt (`ende.gd`, `forscher_hinein`); sie kommen unsichtbar zurueck an die Kanone, weil `fallen` und `aufstehen` sie dort erwarten (ohne das brach `fallen` in der Probe ab, und er war beim Fall unsichtbar). Kanone gesperrt, keine Steine. Die Kanone faehrt in `Hoehe / falltempo` Sekunden auf 0 (den Boden), dabei faellt er (`fallen(dauer, true)`), die Kamera zoomt in die Totale, und der Fall-Ton blendet ein. Unten ruft der Tween `aufstehen` wie bei jedem Absturz.
+
+**`assets/audio/sfx/fall.ogg.import`.** `loop=true`: Der Fall aus dem All dauert gut 12 Sekunden, die Datei nur 11. In der Probe hoerte der Ton vorher nach 10,5 Sekunden auf.
+
+Angeschaut: Schnellcheck PASS (`spiel.gd`, `ende.gd`, `musik.gd`), Verify PASS. Probe im Fenster: losgehen, 100 Flugkraft, Finale bis zur Zelle, Klick bei (300, 800). Nach 2,5 s schwarz, bei 3 s das All mit ihm von oben, ab 4,5 s an seinem Platz unten, die Pappen laufen bis zur Wiese durch, Landung nach 15,5 s, Grillen an, er steht auf. Den Neustart danach zeigt die Probe nicht (sie laedt das Spiel anders als der echte Start). Den Klick auf den Settings-Knopf habe ich nicht ausprobiert.
+
+**Fragen.** 1. Warum mussten Figur und Haenger zurueck an die Kanone, obwohl sie unsichtbar bleiben? 2. Warum faehrt `Schwenk` nach oben, wenn die Kamera nach unten schwenken soll?
