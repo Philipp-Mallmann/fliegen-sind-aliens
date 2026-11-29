@@ -9,6 +9,9 @@ extends Control
 @export var namen: Array[String] = []
 @export var links: Array[Resource] = []
 @export var rechts: Array[Resource] = []
+# Ein drittes Bild, links neben der linken Figur (Steffen: seine zwei Wolken und dazu der erste Planet, Philipp 29.11.).
+# Leer heisst: keins. Die Liste darf kuerzer sein als namen.
+@export var dazu: Array[Resource] = []
 @export var schweben: Array[bool] = []
 # Wohin ein Klick auf den Namen fuehrt (ihr Account), in derselben Reihenfolge. Leer heisst: kein Link.
 # Hinter einem verlinkten Namen steht ein kleiner Pfeil nach rechts oben (Knoten Pfeil), damit man weiss, dass es ein Link ist.
@@ -135,8 +138,12 @@ func zeigen() -> void:
 	else:
 		$Name.mouse_default_cursor_shape = Control.CURSOR_ARROW
 		$Name.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	figur_setzen($Links, links[nummer], mitte.x - breite / 2.0 - abstand, mitte.y, 1.0)
+	var links_ende: float = mitte.x - breite / 2.0 - abstand
+	var links_breite: float = figur_setzen($Links, links[nummer], links_ende, mitte.y, 1.0)
 	figur_setzen($Rechts, rechts[nummer], rechts_ende + abstand, mitte.y, -1.0)
+	# Das dritte Bild steht noch einmal abstand weiter links, vor der linken Figur. Rechts waere es ueber dem Pfeil ">".
+	var drittes: Resource = dazu[nummer] if nummer < dazu.size() else null
+	figur_setzen($Dazu, drittes, links_ende - links_breite - abstand, mitte.y, 1.0)
 
 
 # Steht hinter dem Namen etwas in Klammern, wie "Mattis (pictures)", bekommt das Wort in der Klammer die Welle
@@ -156,13 +163,14 @@ func mit_welle(text: String) -> String:
 # Raeumt den Platz platz leer und stellt dort die Figur hin (eine Szene oder ein Bild).
 # kante ist die Stelle neben dem Namen, an die die Figur grenzt. seite 1 heisst: Die Figur steht links davon,
 # -1 heisst rechts davon. Rechts wird sie gespiegelt, so schauen beide Figuren in Richtung Namen oder beide weg.
-func figur_setzen(platz: Node2D, was: Resource, kante: float, hoehe: float, seite: float) -> void:
+# Gibt zurueck, wie breit die Figur geworden ist, in Pixeln (0 heisst: keine Figur). Danach richtet sich das dritte Bild.
+func figur_setzen(platz: Node2D, was: Resource, kante: float, hoehe: float, seite: float) -> float:
 	for alt in platz.get_children():
 		alt.queue_free()
 	# Hat sich hier vorher eine Figur gedreht, steht der Platz noch schief.
 	platz.rotation = 0.0
 	if was == null:
-		return
+		return 0.0
 	var figur: Node2D
 	if was is PackedScene:
 		figur = was.instantiate()
@@ -203,6 +211,7 @@ func figur_setzen(platz: Node2D, was: Resource, kante: float, hoehe: float, seit
 		# Der Tween gehoert trotzdem der Figur (figur.create_tween): Wird sie geloescht, hoert er mit ihr auf.
 		hoch_runter.tween_property(platz, "position:y", -schwebe_weite, schwebe_dauer / 2.0).as_relative().set_trans(Tween.TRANS_SINE)
 		hoch_runter.tween_property(platz, "position:y", schwebe_weite, schwebe_dauer / 2.0).as_relative().set_trans(Tween.TRANS_SINE)
+	return flaeche.size.x * faktor
 
 
 # Das Rechteck, das alle Bilder einer Figur zusammen bedecken, gemessen ohne die Verkleinerung der Figur selbst.

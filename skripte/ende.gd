@@ -70,6 +70,14 @@ extends Node2D
 # Wie lange sie braucht, bis sie in der Ferne verschwunden ist.
 @export var weg_dauer: float = 1.0
 
+@export_group("Planeten")
+# Lauras zwei Planeten (szenen/planet_laura_1.tscn und _2) gleiten bei 100 Flugkraft von oben hinten ins Bild
+# (Philipp, 29.11.). Ihre Orte in ende.tscn sind die Ziele. Von dort aus starten sie so weit weiter oben, in Pixeln.
+@export var planeten_hoehe: float = 700.0
+# Wie lange das Hereingleiten dauert, und um wie viel spaeter der zweite Planet losgleitet, in Sekunden.
+@export var planeten_dauer: float = 3.0
+@export var planeten_abstand: float = 0.6
+
 @export_group("Zelle")
 # Lichtsprung: wie lange das Licht waechst, bis alles weiss ist, und wie gross der Lichtpunkt am Ende ist
 # (256 Pixel Bild mal 30, das deckt den Bildschirm von jedem Punkt aus).
@@ -113,6 +121,8 @@ func bild_setzen(nummer: int) -> void:
 func starten() -> void:
 	visible = true
 	$Untertasse.visible = false
+	# Ohne await: Die Planeten gleiten herein, waehrend der Forscher schon klein wird.
+	planeten_einfliegen()
 	await forscher_klein()
 	await get_tree().create_timer(haenge_dauer).timeout
 	await glueckwunsch()
@@ -134,6 +144,20 @@ func starten() -> void:
 	$Untertasse.visible = false
 	await lichtsprung()
 	await zelle_zeigen()
+
+
+# Lauras Planeten gleiten von oben an ihre Orte aus ende.tscn, einer nach dem anderen.
+# Sie liegen im Knoten Planeten (z_index -1): hinter dem Forscher und den Fliegen, vor der Pappe.
+# EASE_OUT: schnell herein, am Ende ganz langsam, als kaemen sie zur Ruhe.
+func planeten_einfliegen() -> void:
+	var nummer: int = 0
+	for planet in $Planeten.get_children():
+		var ziel: Vector2 = planet.position
+		planet.position = ziel - Vector2(0, planeten_hoehe)
+		var gleiten: Tween = create_tween()
+		gleiten.tween_interval(nummer * planeten_abstand)
+		gleiten.tween_property(planet, "position", ziel, planeten_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		nummer += 1
 
 
 # Wo die Untertasse verschwunden ist, beginnt ein weisses Licht und waechst, bis das ganze Bild weiss ist, als floege

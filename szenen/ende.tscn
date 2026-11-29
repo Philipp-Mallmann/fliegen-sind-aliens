@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" path="res://assets/forscher/haengen/haengen-kopf-ende.png" id="kopf_ende"]
 [ext_resource type="FontFile" path="res://assets/schrift/FreckleFace-Regular.ttf" id="schrift"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/congratulations.wav" id="glueck_ton"]
+[ext_resource type="PackedScene" path="res://szenen/planet_laura_1.tscn" id="planet_1"]
+[ext_resource type="PackedScene" path="res://szenen/planet_laura_2.tscn" id="planet_2"]
 [ext_resource type="Texture2D" path="res://assets/zelle/zelle-00.jpg" id="zelle_00"]
 [ext_resource type="Texture2D" path="res://assets/zelle/zelle-01.jpg" id="zelle_01"]
 [ext_resource type="Texture2D" path="res://assets/zelle/zelle-02.jpg" id="zelle_02"]
@@ -224,6 +226,17 @@ script = ExtResource("1_ende")
 bilder = Array[Texture2D]([ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4")])
 kopf_ende = ExtResource("kopf_ende")
 orte = Array[Vector2]([Vector2(713, 591), Vector2(711, 527), Vector2(720.5, 483.5), Vector2(697, 485.5)])
+
+[node name="Planeten" type="Node2D" parent="."]
+z_index = -1
+
+[node name="PlanetLaura1" parent="Planeten" instance=ExtResource("planet_1")]
+position = Vector2(260, 330)
+scale = Vector2(1.3, 1.3)
+
+[node name="PlanetLaura2" parent="Planeten" instance=ExtResource("planet_2")]
+position = Vector2(1170, 400)
+scale = Vector2(1.3, 1.3)
 
 [node name="Maske" type="Polygon2D" parent="."]
 clip_children = 1

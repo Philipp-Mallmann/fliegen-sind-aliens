@@ -57,6 +57,9 @@
 [ext_resource type="Texture2D" uid="uid://bt6l7ts167q2v" path="res://assets/kanone/drahtrolle-anim/drahtrolle-09.png" id="d9"]
 [ext_resource type="Texture2D" uid="uid://ba1cmdpfnt7k7" path="res://assets/kanone/drahtrolle-anim/drahtrolle-10.png" id="d10"]
 [ext_resource type="Script" uid="uid://xtht3t1ht1fe" path="res://skripte/dank.gd" id="dank_skript"]
+[ext_resource type="PackedScene" path="res://szenen/planet_klein_laura_1.tscn" id="planet_klein_1"]
+[ext_resource type="PackedScene" path="res://szenen/planet_klein_laura_2.tscn" id="planet_klein_2"]
+[ext_resource type="PackedScene" path="res://szenen/planet_klein_steffen.tscn" id="planet_klein_steffen"]
 [ext_resource type="Texture2D" uid="uid://c8k3fcyvvofyj" path="res://assets/einstellungen/einstellungsfliege.png" id="efliege_bild"]
 [ext_resource type="PackedScene" path="res://szenen/ende.tscn" id="ende_szene"]
 [ext_resource type="Texture2D" uid="uid://2exl3nvvmx0n" path="res://assets/kanone/feuer/feuer-1.png" id="f1"]
@@ -1020,12 +1023,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("dank_skript")
-namen = Array[String](["Steffen", "Amke", "Loki", "Mattis (pictures)", "Ivan", "Sophie", "Lysann", "Mischa (music)", "Alina", "Tim"])
-links = Array[Resource]([ExtResource("w4"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("19_koeder"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu"), ExtResource("3_fliege")])
-rechts = Array[Resource]([ExtResource("w5"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("41_stechfliege"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu"), ExtResource("3_fliege")])
-schweben = Array[bool]([false, false, true, false, false, false, false, false, false, true])
-adressen = Array[String](["https://www.instagram.com/fipps_the_monkey", "https://www.instagram.com/a.dckr.art", "https://www.instagram.com/saftbar.png", "https://youtube.com/@mattis_engel", "https://youtube.com/@koviclife","https://www.instagram.com/asteriart_s", "https://lypsi.itch.io", "https://www.instagram.com/mischa.smn", "https://www.instagram.com/linarie", ""])
-drehen = Array[bool]([false, false, false, false, false, false, false, false, false, true])
+namen = Array[String](["Steffen", "Amke", "Loki", "Mattis (pictures)", "Ivan", "Sophie", "Lysann", "Mischa (music)", "Alina", "Tim", "Laura"])
+links = Array[Resource]([ExtResource("w4"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("19_koeder"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu"), ExtResource("3_fliege"), ExtResource("planet_klein_1")])
+rechts = Array[Resource]([ExtResource("w5"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("41_stechfliege"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu"), ExtResource("3_fliege"), ExtResource("planet_klein_2")])
+dazu = Array[Resource]([ExtResource("planet_klein_steffen")])
+schweben = Array[bool]([false, false, true, false, false, false, false, false, false, true, false])
+adressen = Array[String](["https://www.instagram.com/fipps_the_monkey", "https://www.instagram.com/a.dckr.art", "https://www.instagram.com/saftbar.png", "https://youtube.com/@mattis_engel", "https://youtube.com/@koviclife","https://www.instagram.com/asteriart_s", "https://lypsi.itch.io", "https://www.instagram.com/mischa.smn", "https://www.instagram.com/linarie", "", "https://www.instagram.com/laura_fl_st"])
+drehen = Array[bool]([false, false, false, false, false, false, false, false, false, true, false])
 papierrand = NodePath("../../../../Papierrand")
 
 [node name="Danke" type="Label" parent="Einstellungen/Wand/Dank/Liste" unique_id=299896157]
@@ -1127,6 +1131,8 @@ vertical_alignment = 1
 [node name="Links" type="Node2D" parent="Einstellungen/Wand/Dank/Liste" unique_id=1701646379]
 
 [node name="Rechts" type="Node2D" parent="Einstellungen/Wand/Dank/Liste" unique_id=714328365]
+
+[node name="Dazu" type="Node2D" parent="Einstellungen/Wand/Dank/Liste"]
 
 [node name="Titel" parent="Einstellungen" unique_id=1292271785 instance=ExtResource("44_schild")]
 visible = false

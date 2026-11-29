@@ -10097,3 +10097,29 @@ Der Film beginnt 0,3 s vor dem Zuschlagen bei offener Tuer: Das Ausblenden des W
 Angeschaut: Schnellcheck PASS (`ende.gd`), Verify PASS. Im Fenster (Ende von Hand gestartet), ein Bild alle 0,1 s: Bei 12,1 s erscheint der Lichtpunkt, bei 12,6 s ist alles weiss, bei 12,9 s die offene Tuer, bei 13,5 s ist sie zu, danach steht das Bild mit Kopf und Haenden im Fenster. Noch nicht gebaut: der Rueckweg per Klick (Schwenk nach unten, Fall ohne Fliegen, Neustart).
 
 **Fragen.** 1. Warum laeuft der Film nicht im Kreis, und was bliebe sonst am Ende zu sehen? 2. Warum blendet die weisse Flaeche zusaetzlich ein, obwohl der Lichtpunkt schon den ganzen Bildschirm bedeckt?
+
+## Lauras Planeten: im All und bei "Thanks to" (`skripte/ende.gd`, `szenen/ende.tscn`, `skripte/dank.gd`, `szenen/spiel.tscn`, 29.11.2026)
+
+Dein Wunsch: Laura hat zwei Planeten entworfen. Sie gleiten bei 100 Flugkraft von oben hinten ins Bild. Bei "Thanks to" steht Laura mit ihrem Link und ihren zwei Planeten. Der erste Planet (er kam vor ihren beiden) steht klein bei Steffen, neben seinen zwei Wolken.
+
+**Die Bilder.** Gemacht wie bei der bewegten Wolke: Aus jedem 30-Sekunden-Video (640x640, schwarzer Grund) ist jedes 6. Bild genommen, das sind 150 Bilder, abgespielt mit 5 Bildern pro Sekunde, also wieder 30 Sekunden. Das Schwarz ist herausgerechnet: Je heller ein Bildpunkt (seine hellste Farbe), desto deckender. Unter 12 ist er ganz durchsichtig, ab 60 ganz deckend, dazwischen halb. Fuer das All ist das Bild auf das Rechteck zugeschnitten, in dem sich der Planet im Video bewegt, und auf halbe Groesse gebracht (`assets/planeten/laura-1`, `laura-2`). Fuer "Thanks to" gibt es kleine Fassungen (`assets/planeten/klein/`): Dort folgt der Ausschnitt dem Planeten, so bleibt er in der Mitte und ist bei 80 Pixeln Hoehe gross genug. Die Rampe ist dort 30 bis 90, damit der dunkle Glasrand auf dem hellen Holz weniger auffaellt.
+
+**Die Szenen.** `szenen/planet_laura_1.tscn` und `_2` (fuers All) und `planet_klein_laura_1.tscn`, `_2`, `planet_klein_steffen.tscn` (fuer den Dank) sind je ein `AnimatedSprite2D` mit den 150 Bildern, Schleife, `autoplay`, gebaut wie `wolke_bewegt.tscn`.
+
+**Im All (`ende.tscn`, `ende.gd`).**
+- Neuer Knoten `Planeten` mit `z_index = -1`: Alles darin wird vor allem anderen der Spielwelt gemalt, also hinter dem Forscher und den Fliegen. Die Pappe liegt auf einer eigenen Ebene noch weiter hinten (`Hintergrund`, `layer = -1`), darum sind die Planeten vor ihr.
+- Darin `PlanetLaura1` bei (260, 330) und `PlanetLaura2` bei (1170, 400), beide 1,3 mal so gross. Das sind Bildschirm-Pixel, wie alles in `ende.tscn`, und es sind die Ziele.
+- `planeten_hoehe` (700), `planeten_dauer` (3 s), `planeten_abstand` (0,6 s): wie weit ueber dem Ziel ein Planet startet, wie lange er gleitet und um wie viel spaeter der zweite losgeht.
+- `starten()` ruft `planeten_einfliegen()` gleich am Anfang, ohne `await`: Das Spiel wartet nicht darauf, der Forscher wird gleichzeitig klein.
+- `planeten_einfliegen()`: Fuer jeden Planeten im Knoten merkt es sich das Ziel (`ziel`), setzt ihn 700 Pixel hoeher und baut einen Tween. `tween_interval(nummer * planeten_abstand)` wartet beim ersten 0 s, beim zweiten 0,6 s. Dann gleitet er mit `EASE_OUT` ans Ziel: schnell herein, zuletzt ganz langsam.
+
+**"Thanks to" (`dank.gd`, `spiel.tscn`).**
+- In `spiel.tscn` (Knoten `Liste`) ist Laura der elfte Name. In `links` und `rechts` stehen ihre zwei kleinen Planeten, in `adressen` `https://www.instagram.com/laura_fl_st` (ohne den Anhang `?fqnt=...`), `schweben` und `drehen` sind fuer sie `false`.
+- Neu `dazu` in `dank.gd`: ein drittes Bild je Person, die Liste darf kuerzer sein als `namen`. Sie hat nur einen Eintrag: Steffens Planet. Neuer Knoten `Dazu` (`Node2D`) neben `Links` und `Rechts`.
+- `figur_setzen` gibt jetzt zurueck, wie breit die Figur geworden ist (`-> float`, `return flaeche.size.x * faktor`, ohne Figur `return 0.0`).
+- In `zeigen()`: `links_ende` ist die Stelle links vom Namen, `links_breite` die Breite der linken Figur. Das dritte Bild grenzt an `links_ende - links_breite - abstand`, also noch einmal `abstand` vor der linken Figur. Rechts haette es den Pfeil ">" verdeckt (in der Probe gesehen).
+- `dazu[nummer] if nummer < dazu.size() else null`: Wer keinen Eintrag hat, bekommt `null`, und `figur_setzen` raeumt den Platz nur leer.
+
+Angeschaut: Schnellcheck PASS (`ende.gd`, `dank.gd`), Verify PASS. Im Fenster: das Ende nach 2 bis 7 Sekunden (die Planeten gleiten von oben herein und stehen links und rechts), "Thanks to" bei Steffen (Planet, Wolke, Name, Wolke) und bei Laura (Planet, Name, Planet).
+
+**Fragen.** 1. Warum liegen die Planeten hinter dem Forscher, aber vor der Pappe? 2. Warum gleitet der zweite Planet spaeter los, obwohl beide Tweens in derselben Schleife entstehen? 3. Warum gibt es fuer "Thanks to" eigene, kleinere Bilder?
