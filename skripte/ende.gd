@@ -93,6 +93,11 @@ extends Node2D
 @export var zelle_stehen: float = 1.5
 @export var schwenk_dauer: float = 4.05
 @export var weiss_blende: float = 1.5
+# Bei welchem Bild des Films "zuschlagen" der Ton der Zellentuer startet (Knoten Zelle/TonTuer, Philipps Aufnahme).
+# Die Tuer schlaegt bei Bild 18 zu (dort aendert sich das Bild am staerksten, danach wackelt es bis etwa Bild 32).
+# Die lauteste Stelle des Tons kommt 90 ms nach seinem Anfang, das sind gut zwei Bilder (24 Bilder pro Sekunde):
+# Darum startet er bei Bild 16, und der Knall faellt auf Bild 18.
+@export var tuer_bild: int = 16
 
 # true heisst: Die Untertasse wippt gerade (_process).
 var wippt: bool = false# Wie lange sie schon wippt, in Sekunden.
@@ -217,10 +222,19 @@ func lichtsprung() -> void:
 func zelle_zeigen() -> void:
 	$Zelle/Lichtpunkt.visible = false
 	$Zelle/Schwenk/Film.visible = true
+	# frame_changed meldet jeden Bildwechsel; tuer_pruefen spielt bei tuer_bild den Ton der Tuer.
+	if not $Zelle/Schwenk/Film.frame_changed.is_connected(tuer_pruefen):
+		$Zelle/Schwenk/Film.frame_changed.connect(tuer_pruefen)
 	$Zelle/Schwenk/Film.play("zuschlagen")
 	var blende: Tween = create_tween()
 	blende.tween_property($Zelle/Weiss, "modulate:a", 0.0, zelle_blende)
 	await $Zelle/Schwenk/Film.animation_finished
+
+
+# Bei jedem Bildwechsel des Films: Ist es das Bild, an dem die Tuer zuschlaegt (tuer_bild), knallt sie.
+func tuer_pruefen() -> void:
+	if $Zelle/Schwenk/Film.animation == "zuschlagen" and $Zelle/Schwenk/Film.frame == tuer_bild:
+		$Zelle/TonTuer.play()
 
 
 # Der Glueckwunsch: Konfetti springt aus dem Text, Philipps Stimme sagt "Congratulations", der Text blendet ein,

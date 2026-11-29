@@ -10721,3 +10721,19 @@ Angeschaut: Schnellcheck PASS (`sterne.gd`, `ende.gd`), Verify PASS. In einer Au
 **Nachtrag 2 (29.11.2026):** Auch die Schriften sind nicht mehr ausgespart (Philipp: "Hinter dem Schriftzug sind aber noch keine Sterne"). Weg sind `text`, die Zeile des Erzaehlers in `frei_rechtecke` und `verbotene_flaechen`. `frei_rechtecke` enthaelt nur noch das Einstellungs-Symbol, `plaetze_suchen` prueft direkt dagegen. Die Schriften liegen auf eigenen Bildebenen (CanvasLayer 4) ueber den Sternen.
 
 **Nachtrag 3 (29.11.2026):** Auch das Einstellungs-Symbol ist nicht mehr ausgespart, `frei_rechtecke` ist weg. Sterne koennen ueberall landen. Dass sie unter allem liegen, macht die Reihenfolge der Ebenen: `Sterne` hat `z_index -1`; Fliegen, Faeden, Forscher, Untertasse und Planeten haben 0 oder mehr (gesucht in allen Szenen und Skripten: kleiner als 0 sind sonst nur die Steine, -2, und die gibt es im Ende nicht). Schriften und Einstellungs-Symbol liegen auf eigenen Bildebenen (CanvasLayer) darueber.
+
+
+## Ton der Zellentuer im Space Prison (30.11.2026)
+
+Philipp: Sein Ton fuer die zuschlagende Gefaengnistuer, genau wenn sie zuschlaegt und das Bild wackelt; ist er lang genug fuer das Wackeln, sonst das Wackeln kuerzen.
+
+**Befund am Film** (`Zelle/Schwenk/Film`, Animation "zuschlagen", 46 Bilder, 24 pro Sekunde): Von Bild zu Bild verglichen aendert sich das Bild am staerksten zwischen 17 und 18. Die Tuer schwingt in den Bildern 8 bis 17 zu und schlaegt bei Bild 18 zu (0,75 s nach Filmbeginn). Das Wackeln ist in die Bilder eingerechnet und klingt bis etwa Bild 32 ab (gut 0,6 s). Der Ton klingt etwa 1 s hoerbar nach, ist also laenger als das Wackeln; am Wackeln ist nichts geaendert.
+
+**Der Ton.** `raw/zellentuer.wav` (Knall bei 3,5 s), geschnitten 3,43 bis 4,95 s: `assets/audio/sfx/zellentuer.wav` (1,52 s, die lauteste Stelle 90 ms nach Beginn).
+
+- `szenen/ende.tscn`: neuer Knoten `Zelle/TonTuer`, -2 dB, Kanal Effekte.
+- `ende.gd`: neu `@export var tuer_bild = 16`. In `zelle_zeigen` wird vor `play("zuschlagen")` das Signal `frame_changed` des Films mit `tuer_pruefen` verbunden (`is_connected` verhindert doppeltes Verbinden). `tuer_pruefen()`: Ist es "zuschlagen" und Bild `tuer_bild`, spielt `TonTuer`. Bild 16 statt 18, weil die lauteste Stelle des Tons 90 ms (gut zwei Bilder) nach seinem Anfang kommt: So faellt der Knall auf Bild 18.
+
+Angeschaut: Probelauf: Der Ton startet bei Bild 16 und klingt nach dem Film noch nach. Gehoert: nein (UNGEPRUEFT).
+
+**Fragen.** 1. Warum startet der Ton zwei Bilder vor dem Zuschlagen?
