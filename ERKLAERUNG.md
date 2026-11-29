@@ -9999,3 +9999,18 @@ Angeschaut: Schnellcheck PASS (`hintergrund.gd`), Verify PASS. Im Fenster: Pappe
 **Fragen.** 1. Warum bleibt die blaue Tinte der Fliege beim Aufhellen gleich? 2. Warum braucht `blass_setzen` die Nummer der Pappe und nicht einfach "die gerade gezeigte"?
 **Nachtrag: gruene Pappe noch dunkler (29.11.2026).** `helligkeiten[4]` ist jetzt 0,65 statt 0,8. Mit 0,8 lag die Pappe in Graustufen bei 124 und die Koeder-Fliegen waren immer noch blass.
 **Nachtrag schnelle Fliege (29.11.2026):** Variante A gewaehlt: Die weissen Stellen gehen jetzt 95 statt 70 Prozent des Wegs zu Weiss, im Mittel 251 statt 246 (vorher im Original 235). Die blaue Tinte bleibt genau, wie sie ist (gemessen: unveraendert). Eine Variante, die auch die Tinte aufhellt, war Philipp zu auffaellig. Die blaue Pappe bleibt, wie sie ist: 10 Prozent heller brachte im Vergleich kaum etwas.
+
+## Schnelle Fliege ganz weiss und 5 Prozent langsamer; Rillen der Pappe einstellbar (29.11.2026)
+
+**Ganz weiss.** Die weissen Stellen der schnellen Fliege sind jetzt reines Weiss (255), vorher 251. Wie weiss ein Bildpunkt ist, wird wie vorher berechnet (hell und ungefaerbt). Neu: Ab halber "Weisse" zaehlt er voll (`w * 2`, hoechstens 1), und er geht den ganzen Weg zu Weiss. Gemessen: alle weissen Stellen 255, die blaue Tinte unveraendert.
+
+**5 Prozent langsamer (`szenen/fliege_schnell.tscn`).** `tempo_langsam` 380 statt 400, `tempo_schnell` 684 statt 720 (Pixel pro Sekunde).
+
+**Rillen weicher machen (`shader/blass.gdshader`, `skripte/hintergrund.gd`).** Auf der blauen Pappe ist die gestreifte schnelle Fliege schwer zu sehen, weil die Pappe selbst gestreift ist.
+- Shader: neu `rillen` (1 wie im Bild, 0 glatt) und `rillen_abstand` (16,11: so weit liegen die Rillen in der blauen Pappe auseinander, gemessen mit einer Frequenzanalyse der Bildzeilen). Ist `rillen` kleiner als 1, werden 8 Proben gleichmaessig ueber eine ganze Rille senkrecht gemittelt (die Rillen laufen waagrecht) und das Bild mit diesem Mittel gemischt. Die Farbe bleibt, nur der Hell-Dunkel-Unterschied der Streifen wird kleiner.
+- `hintergrund.gd`: neu `rillen`, eine Zahl je Pappe wie `helligkeiten`. Steht ueberall auf 1, aendert also noch nichts, bis Philipp eine Stufe waehlt.
+- Gemessen im Spiel (Staerke der Rillen-Welle in der Aufnahme): bei 0,5 etwa drei Viertel, bei 0,25 etwa 60 Prozent der Rillen von vorher. Bei 0 bleiben weiche, breite Baender: Die stecken groeber im Bild selbst und werden von einer Mittelung ueber eine Rille nicht erfasst.
+
+Angeschaut: Schnellcheck PASS (`hintergrund.gd`), Verify PASS. Im Fenster: Startbild und Spiel auf der blauen Pappe mit Rillen 1, 0,5, 0,25 und 0, Farbe und Graustufen. Die schnelle Fliege hebt sich ab 0,5 deutlich besser ab.
+
+**Fragen.** 1. Warum wird ueber genau eine Rille gemittelt? 2. Warum bleibt die Farbe gleich, wenn die Rillen weicher werden?

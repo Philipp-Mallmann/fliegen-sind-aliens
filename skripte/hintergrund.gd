@@ -31,6 +31,9 @@ var nummer: int = 0
 # ist 35 Prozent dunkler (Philipp, 29.11.): In Graustufen gemessen war sie fast so hell wie die Koeder-Fliegen davor
 # (Median 153; mit 0,8 noch 124, das reichte nicht). Fehlt ein Eintrag, gilt 1.
 @export var helligkeiten: Array[float] = [1.0, 1.0, 1.0, 1.0, 0.65, 1.0, 1.0, 1.0]
+# Wie stark die Rillen jeder Pappe zu sehen sind (shader/blass.gdshader, rillen): 1 wie im Bild, kleiner heisst ruhiger.
+# Fehlt ein Eintrag, gilt 1.
+@export var rillen: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
 
 
 func _ready() -> void:
@@ -50,6 +53,10 @@ func blass_setzen(pappe: CanvasItem) -> void:
 	if nummer >= 0 and nummer < helligkeiten.size():
 		hell = helligkeiten[nummer]
 	pappe.material.set_shader_parameter("helligkeit", hell)
+	var rille: float = 1.0
+	if nummer >= 0 and nummer < rillen.size():
+		rille = rillen[nummer]
+	pappe.material.set_shader_parameter("rillen", rille)
 
 
 func _process(_delta: float) -> void:
