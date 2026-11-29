@@ -1002,12 +1002,13 @@ text = "Einst."
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Einstellungen" type="CanvasLayer" parent="." unique_id=1393655033 node_paths=PackedStringArray("fliege", "figur")]
+[node name="Einstellungen" type="CanvasLayer" parent="." unique_id=1393655033 node_paths=PackedStringArray("fliege", "figur", "erzaehler")]
 process_mode = 3
 layer = 2
 script = ExtResource("28_einstellungen")
 fliege = NodePath("../Einstellungsfliege")
 figur = NodePath("../Kanone/Figur")
+erzaehler = NodePath("../Erzaehler")
 ansage_musik_an = ExtResource("ansage_music_on")
 ansage_sfx_an = ExtResource("ansage_sfx_on")
 ansage_musik_aus = ExtResource("ansage_music_off")
@@ -1311,7 +1312,7 @@ bus = &"Musik"
 
 [node name="Erzaehler" type="CanvasLayer" parent="."]
 script = ExtResource("erzaehler_skript")
-saetze_anfang = Array[String](["There once was a {researcher}.", "In his {research}, he thought {flies} were {strange}.", "So they {therefore had to be aliens}."])
+saetze_anfang = Array[String](["There once was a {researcher} deep in his {research}.", "He thought {flies} were {strange}.", "So they {therefore had to be aliens}."])
 saetze_ende = Array[String](["But in the end, the {flies} {captured} the {researcher},", "and he was sent to {space prison} for {eternity}."])
 woerter_anfang = Array[AudioStream]([ExtResource("michael_researcher"), ExtResource("michael_research"), ExtResource("michael_flies"), ExtResource("michael_strange"), ExtResource("michael_had_to_be_aliens")])
 woerter_ende = Array[AudioStream]([ExtResource("michael_flies"), ExtResource("michael_captured"), ExtResource("michael_researcher"), ExtResource("michael_space_prison"), ExtResource("michael_eternity")])

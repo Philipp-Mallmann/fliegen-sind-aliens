@@ -40,6 +40,16 @@ var vorgeschichte: bool = false
 var blende: Tween = null
 # Wie laut die Stimme normal ist (aus der Szene). Beim Ausklingen wird sie leiser, beim Schluss wieder so laut.
 var stimme_db: float = 0.0
+# true heisst: Er erzaehlt gerade (Vorgeschichte oder Schluss), auch wenn er gerade angehalten ist.
+var erzaehlt: bool = false
+# Welche Saetze und Woerter er gerade erzaehlt, und wo er ist: Satz Nummer satz_nr, darin das Schluesselwort
+# Nummer schluessel_nr (0 ist das erste). Ist schluessel_nr so gross wie die Zahl der Woerter im Satz, sind alle gesagt.
+var saetze_jetzt: Array[String] = []
+var woerter_jetzt: Array[AudioStream] = []
+var satz_nr: int = 0
+var schluessel_nr: int = 0
+# true heisst: Die Einstellungen sind offen, er wartet darauf, weiterzureden (anhalten, weiterreden).
+var angehalten: bool = false
 
 
 func _ready() -> void:
@@ -56,24 +66,44 @@ func starten() -> void:
 	lauf += 1
 	var meiner: int = lauf
 	vorgeschichte = true
+	beginnen(saetze_anfang, woerter_anfang)
 	await get_tree().create_timer(warten).timeout
 	if not noch_dran(meiner):
 		return
 	await erzaehlen(saetze_anfang, woerter_anfang, meiner)
 	if noch_dran(meiner):
 		vorgeschichte = false
+		erzaehlt = false
+
+
+# Merkt sich, was er jetzt erzaehlt, und stellt sich an den Anfang: erster Satz, erstes Wort.
+func beginnen(saetze: Array[String], woerter: Array[AudioStream]) -> void:
+	saetze_jetzt = saetze
+	woerter_jetzt = woerter
+	satz_nr = 0
+	schluessel_nr = 0
+	erzaehlt = true
+	angehalten = false
 
 
 # Zeigt die Saetze nacheinander und spricht ihre Schluesselwoerter.
-func erzaehlen(saetze: Array[String], woerter: Array[AudioStream], meiner: int) -> void:
-	# Welches gesprochene Wort als naechstes dran ist.
-	var wort: int = 0
-	for satz in saetze:
+# ab_satz und ab_schluessel: wo er anfaengt (beim Weiterreden nach den Einstellungen nicht am Anfang).
+func erzaehlen(saetze: Array[String], woerter: Array[AudioStream], meiner: int, ab_satz: int = 0, ab_schluessel: int = 0) -> void:
+	# Welches gesprochene Wort als naechstes dran ist: alle Woerter der Saetze davor, dazu ab_schluessel.
+	var wort: int = ab_schluessel
+	for frueher in ab_satz:
+		wort += saetze[frueher].count("{")
+	for nummer in range(ab_satz, saetze.size()):
+		var satz: String = saetze[nummer]
+		satz_nr = nummer
 		$Satz.text = farbig(satz)
 		blenden(1.0, blenddauer)
 		var gezeigt_ab: int = Time.get_ticks_msec()
+		# Im ersten Satz faengt er bei ab_schluessel an, in allen weiteren beim ersten Wort.
+		var erstes: int = ab_schluessel if nummer == ab_satz else 0
 		# count("{") zaehlt, wie oft eine geschweifte Klammer im Satz steht, also wie viele Schluesselwoerter er hat.
-		for schluessel in satz.count("{"):
+		for schluessel in range(erstes, satz.count("{")):
+			schluessel_nr = schluessel
 			$Stimme.stream = woerter[wort]
 			wort += 1
 			$Stimme.play()
@@ -83,6 +113,8 @@ func erzaehlen(saetze: Array[String], woerter: Array[AudioStream], meiner: int) 
 			await get_tree().create_timer(wortpause).timeout
 			if not noch_dran(meiner):
 				return
+		# Alle Woerter dieses Satzes sind gesagt.
+		schluessel_nr = satz.count("{")
 		# Stehen lassen, bis die Lesezeit um ist. Die Zeit, in der die Stimme sprach, zaehlt schon mit.
 		var lesezeit: float = maxf(mindestens, satz.split(" ").size() * je_wort)
 		var rest: float = lesezeit - (Time.get_ticks_msec() - gezeigt_ab) / 1000.0
@@ -120,6 +152,8 @@ func ausklingen() -> void:
 	if not vorgeschichte:
 		return
 	vorgeschichte = false
+	erzaehlt = false
+	angehalten = false
 	lauf += 1
 	blenden(0.0, ausklingdauer)
 	var leiser: Tween = create_tween()
@@ -132,6 +166,41 @@ func ausklingen() -> void:
 func ende() -> void:
 	ausklingen()
 	lauf += 1
+	var meiner: int = lauf
 	layer = ende_ebene
 	$Stimme.volume_db = stimme_db
-	erzaehlen(saetze_ende, woerter_ende, lauf)
+	beginnen(saetze_ende, woerter_ende)
+	await erzaehlen(saetze_ende, woerter_ende, meiner)
+	if noch_dran(meiner):
+		erzaehlt = false
+
+
+# Die Einstellungen gehen auf (einstellungen.gd, Philipp 29.11.): Er hoert mitten im Wort auf, der Satz blendet aus.
+# lauf += 1 beendet das laufende Erzaehlen (noch_dran). Wo er war, steht noch in satz_nr und schluessel_nr.
+func anhalten() -> void:
+	if not erzaehlt or angehalten:
+		return
+	angehalten = true
+	lauf += 1
+	$Stimme.stop()
+	blenden(0.0, blenddauer)
+
+
+# Die Einstellungen sind wieder zu: Er sagt das unterbrochene Wort noch einmal und macht von dort aus weiter.
+# Waren im Satz schon alle Woerter gesagt, geht es mit dem naechsten Satz weiter.
+func weiterreden() -> void:
+	if not angehalten:
+		return
+	angehalten = false
+	lauf += 1
+	var meiner: int = lauf
+	var ab_satz: int = satz_nr
+	var ab_schluessel: int = schluessel_nr
+	if ab_schluessel >= saetze_jetzt[ab_satz].count("{"):
+		ab_satz += 1
+		ab_schluessel = 0
+	if ab_satz < saetze_jetzt.size():
+		await erzaehlen(saetze_jetzt, woerter_jetzt, meiner, ab_satz, ab_schluessel)
+	if noch_dran(meiner):
+		erzaehlt = false
+		vorgeschichte = false

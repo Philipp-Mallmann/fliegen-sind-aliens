@@ -12,6 +12,8 @@ extends CanvasLayer
 @export var fliege: Node2D
 # Die Figur. Solange die Wand oben ist, wartet sie.
 @export var figur: Node2D
+# Der Erzaehler (erzaehler.gd). Solange die Wand oben ist, schweigt er, danach redet er weiter (Philipp, 29.11.).
+@export var erzaehler: CanvasLayer
 # Wie lange die Wand fuer den Weg braucht, in Sekunden.
 @export var fahrdauer: float = 0.6
 # Auf dieser Bildhoehe liegt in der Totale die Oberkante der Wiese: drei Viertel von 1080.
@@ -79,6 +81,8 @@ func hochfahren(von: float) -> void:
 	$Wand/Fliege.visible = false
 	$Titel/Restart.visible = in_der_luft
 	musik_daempfen(true)
+	if erzaehler != null:
+		erzaehler.anhalten()
 	$Wand.position.y = von
 	$Wand.visible = true
 	$Titel.position.y = titel_versteckt
@@ -99,6 +103,8 @@ func zu() -> void:
 	$Wand.visible = false
 	$Titel.visible = false
 	musik_daempfen(false)
+	if erzaehler != null:
+		erzaehler.weiterreden()
 	if in_der_luft:
 		get_tree().paused = false
 	else:

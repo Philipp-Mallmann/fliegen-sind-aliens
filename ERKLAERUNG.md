@@ -10590,3 +10590,25 @@ Angeschaut: Standbilder von Start, Dank-Brett und Ende, verlustfrei gegen verlus
 **Fragen.** 1. Warum bleiben Skalierung und Drehung gleich, obwohl die Bilder anders gespeichert werden? 2. Warum bringt das Weglassen unbenutzter Dateien so wenig? 3. Was wuerde passieren, wenn ein Skript einen Pfad wie "res://bild-" + str(n) + ".png" zusammenbaut?
 
 **Nachtrag (29.11.2026):** `include_filter` ist jetzt `default_bus_layout.tres, skripte/*.gd`. Ohne das fehlte im Export `schrift_flaeche.gd`: Es wird nur ueber seinen Klassennamen `SchriftFlaeche` benutzt (`class_name`), nicht ueber einen Pfad, darum hat Godot es nicht als Abhaengigkeit der Szene erkannt. Gefunden, indem das exportierte Paket selbst gestartet wurde (`--main-pack`): `Identifier SchriftFlaeche not declared`. Jetzt kommen alle Skripte mit.
+
+## Erzaehler haelt bei den Einstellungen an und redet danach weiter; "researcher" und "research" in einem Satz (`skripte/erzaehler.gd`, `skripte/einstellungen.gd`, `szenen/spiel.tscn`, 29.11.2026)
+
+Dein Wunsch: Geht man waehrend der Erzaehlung in die Einstellungen, hoert die Stimme auf. Geht die Wand wieder zu, wiederholt sie das Wort, bei dem sie unterbrochen wurde, und macht weiter. Und "researcher" und "research" sollen direkt hintereinander kommen, mit der Pause erst vor "flies strange".
+
+**Die Saetze (`spiel.tscn`, Knoten `Erzaehler`).** Jetzt: "There once was a {researcher} deep in his {research}." und "He thought {flies} were {strange}." Die Liste der gesprochenen Woerter (`woerter_anfang`) bleibt gleich, nur die Grenze zwischen den Saetzen ist verschoben. Zwischen zwei Woertern im selben Satz liegt nur `wortpause` (0,05 s), zwischen zwei Saetzen die Lesezeit und das Blenden.
+
+**Wo er gerade ist (`erzaehler.gd`).**
+- Neu `erzaehlt` (er erzaehlt gerade), `saetze_jetzt` und `woerter_jetzt` (was er erzaehlt: Vorgeschichte oder Schluss), `satz_nr` und `schluessel_nr` (welcher Satz, welches Schluesselwort darin) und `angehalten`.
+- `beginnen()` merkt sich die Saetze, stellt beide Nummern auf 0 und `erzaehlt` auf true. `starten()` und `ende()` rufen es.
+- `erzaehlen()` hat zwei neue Werte mit Vorgabe 0: `ab_satz` und `ab_schluessel`. Zuerst zaehlt es, das wievielte Wort in der ganzen Liste dran ist: alle `{` der Saetze davor plus `ab_schluessel`. `range(ab_satz, saetze.size())` geht die Saetze ab `ab_satz` durch. Im ersten davon beginnt es beim Wort `ab_schluessel`, in allen weiteren bei 0. Vor jedem Wort schreibt es `schluessel_nr`, nach dem letzten Wort eines Satzes die Zahl aller Woerter: Dann weiss man, dass in diesem Satz alles gesagt ist.
+
+**Anhalten und Weiterreden.**
+- `anhalten()`: Erzaehlt er nicht, oder ist er schon angehalten, nichts. Sonst `lauf += 1`: Das laufende Erzaehlen merkt beim naechsten `noch_dran`, dass es nicht mehr dran ist, und hoert auf. `$Stimme.stop()` schneidet das Wort ab, der Satz blendet aus. `satz_nr` und `schluessel_nr` bleiben stehen.
+- `weiterreden()`: Startet ein neues Erzaehlen ab genau dieser Stelle, also mit dem abgeschnittenen Wort. Waren in dem Satz schon alle Woerter gesagt (er stand nur noch zum Lesen da), geht es mit dem naechsten Satz weiter. Am Ende stehen `erzaehlt` und `vorgeschichte` wieder auf false.
+- `ausklingen()` (erste Fliege getroffen) setzt jetzt auch `erzaehlt` und `angehalten` zurueck.
+
+**Die Einstellungen (`einstellungen.gd`).** Neu `@export var erzaehler`, in `spiel.tscn` auf `../Erzaehler` gesetzt. `hochfahren()` (die Wand geht auf, am Boden und in der Luft) ruft `erzaehler.anhalten()`, `zu()` (die Wand ist wieder unten) ruft `erzaehler.weiterreden()`.
+
+Angeschaut: Schnellcheck PASS (`erzaehler.gd`, `einstellungen.gd`), Verify PASS. Probe mit Zeitprotokoll: 3,21 s "researcher", 3,98 s "research", Wand auf, Stimme still, Satz ausgeblendet; 6,99 s Wand zu; 7,59 s wieder "research", 10,54 s "flies", 11,01 s "strange", 12,38 s "therefore had to be aliens".
+
+**Fragen.** 1. Woher weiss das alte Erzaehlen, dass es nach dem Anhalten aufhoeren soll? 2. Warum wird bei `weiterreden()` das Wort wiederholt und nicht das naechste genommen? 3. Was passiert, wenn man die Wand oeffnet, waehrend der Satz nur noch zum Lesen dasteht?
