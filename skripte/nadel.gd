@@ -73,6 +73,10 @@ var bogen_extra: Vector2 = Vector2.ZERO
 var rest_punkte: PackedVector2Array = []
 var rest_vorher: PackedVector2Array = []
 var rest_laengen: PackedFloat32Array = []
+# Wie gross die Nadel war, als das Seilende entstand (global_scale). Die Glieder stehen in Pixeln von damals.
+# Wird die Nadel spaeter kleiner (im Finale schrumpft der Forscher mit allen Faeden), wird das Seilende genauso
+# kleiner gezeichnet (faden_spannen). Vorher hing es dort in voller Laenge unter ihm (Philipp, 30.11.).
+var rest_massstab: float = 1.0
 # true heisst: Das Seilende haengt still und wird nicht mehr gerechnet.
 var rest_ruht: bool = true
 # Wie viel Zeit noch nicht gerechnet ist, und wie lange sich das Seil schon kaum bewegt, beides in Sekunden.
@@ -329,6 +333,7 @@ func rest_abwerfen(hand: Node2D) -> void:
 	rest_punkte.clear()
 	rest_vorher.clear()
 	rest_laengen.clear()
+	rest_massstab = global_scale.x
 	rest_punkte.append(Vector2.ZERO)
 	rest_laengen.append(0.0)
 	var gelaufen: float = 0.0
@@ -426,8 +431,10 @@ func faden_spannen() -> void:
 	# Das Seilende haengt an der Hand (dem Anker): Jedes Glied steht an seinem Platz von der Hand aus.
 	if rest_punkte.size() > 0:
 		var glieder: PackedVector2Array = []
+		# So viel kleiner (oder groesser) ist die Nadel jetzt als beim Entstehen des Seilendes.
+		var massstab: float = global_scale.x / rest_massstab
 		for versatz in rest_punkte:
-			glieder.append($Rest.to_local(unten + versatz))
+			glieder.append($Rest.to_local(unten + versatz * massstab))
 		$Rest.points = glieder
 	var bogen: Vector2 = bogen_jetzt(oben, unten)
 	var punkte: PackedVector2Array = []

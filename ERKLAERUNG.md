@@ -10744,3 +10744,11 @@ Angeschaut: Probelauf: Der Ton startet bei Bild 16 und klingt nach dem Film noch
 Angeschaut: Schnellcheck PASS, Verify PASS. Aufnahme mit dem Movie Maker (30 Bilder pro Sekunde, Bild und Ton): Fassung 1 springt bei Takt 4,02, Fassung 2 bei Takt 2,02, beide auf dem Schlag; im Ton kein Loch an der Sprungstelle, groesster Sample-Sprung 0,076 gegen sonst bis 0,05. Vergleichsvideo fuer Philipp auf dem Desktop.
 
 **Nachtrag (30.11.2026):** Philipp hat Fassung 2 gewaehlt: `uebergang_vor_schrift` steht jetzt auf true, die Endmusik springt vor der Congratulations-Schrift in ihren Uebergang.
+
+
+## Stimme: "space prison for eternity" am Stueck (30.11.2026)
+
+Fuer den Schlusssatz (Satz und Woerter-Liste aendert ein anderer Chat): `assets/audio/stimme/michael_space_prison_for_eternity.wav` (1,73 s). Zusammengesetzt: "space prison for" aus "and he was sent to space prison for eternity." (eSpeak `en+Michael`, normal betont, an den leisesten Stellen vor "space" und vor "eternity" geschnitten), 15 ms Pause, dann das schon vorhandene monotone `michael_eternity.wav`, auf dieselbe Spitze gebracht. Spitze -5 dB wie die anderen Schnipsel. Zum Vergleich gab es eine zweite Fassung, ganz monoton am Stueck (Hoerprobe "Audio 2"); eingebaut ist die erste.
+
+**Faden unter dem Forscher beim Einsteigen (30.11.2026).** Philipp: Beim Einsteigen in die Untertasse haengt ein langer Faden unter ihm. Ursache (gemessen): das Seilende jeder Nadel (`nadel.gd`, Knoten `Rest`). Seine Glieder werden einmal in Pixeln berechnet, als Abstand von der Hand (`rest_punkte`), und beim Zeichnen zur Hand dazugezaehlt. Schrumpft der Forscher im Finale mit allen Faeden auf ein Siebtel, schrumpfte alles mit, nur dieser Abstand nicht. Neu: `rest_massstab` merkt sich `global_scale` der Nadel, als das Seilende entstand; `faden_spannen` rechnet jeden Abstand mal `global_scale.x / rest_massstab`. Im Spiel sonst ist das 1, also aendert sich dort nichts. Gemessen in einer Probe (Nadel mit Seilende im Faecher, dann Finale): beim Einsteigen ohne die Aenderung 504 Pixel lang, mit 73 Pixel (= 504 mal 0,145, so klein wie der Forscher).
+**Schlusssatz mit "for".** `spiel.tscn`, Erzaehler: "and he was sent to {space prison for eternity}.", gesprochen als ein Stueck (`michael_space_prison_for_eternity.wav`, vom Laptop-Chat).

@@ -159,6 +159,7 @@
 [ext_resource type="Script" path="res://skripte/erzaehler.gd" id="erzaehler_skript"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_researcher.wav" id="michael_researcher"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_escape.wav" id="michael_escape"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_space_prison_for_eternity.wav" id="michael_space_prison_for_eternity"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_research.wav" id="michael_research"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_flies.wav" id="michael_flies"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_strange.wav" id="michael_strange"]
@@ -1323,9 +1324,9 @@ bus = &"Musik"
 [node name="Erzaehler" type="CanvasLayer" parent="."]
 script = ExtResource("erzaehler_skript")
 saetze_anfang = Array[String](["There once was a {researcher} deep in his {research}.", "He thought {flies} were {strange}.", "So they {therefore had to be aliens}."])
-saetze_ende = Array[String](["But in the end, the {flies} {captured} the {researcher},", "and he was sent to {space prison} for {eternity}."])
+saetze_ende = Array[String](["But in the end, the {flies} {captured} the {researcher},", "and he was sent to {space prison for eternity}."])
 woerter_anfang = Array[AudioStream]([ExtResource("michael_researcher"), ExtResource("michael_research"), ExtResource("michael_flies"), ExtResource("michael_strange"), ExtResource("michael_had_to_be_aliens")])
-woerter_ende = Array[AudioStream]([ExtResource("michael_flies"), ExtResource("michael_captured"), ExtResource("michael_researcher"), ExtResource("michael_space_prison"), ExtResource("michael_eternity")])
+woerter_ende = Array[AudioStream]([ExtResource("michael_flies"), ExtResource("michael_captured"), ExtResource("michael_researcher"), ExtResource("michael_space_prison_for_eternity")])
 saetze_flucht = Array[String](["The {researcher} managed to {escape}."])
 woerter_flucht = Array[AudioStream]([ExtResource("michael_researcher"), ExtResource("michael_escape")])
 
