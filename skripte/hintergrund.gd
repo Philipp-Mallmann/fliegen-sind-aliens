@@ -32,12 +32,12 @@ var nummer: int = 0
 # (Median 153; mit 0,8 noch 124, das reichte nicht). Fehlt ein Eintrag, gilt 1.
 @export var helligkeiten: Array[float] = [1.0, 1.0, 1.0, 1.0, 0.65, 1.0, 1.0, 1.0]
 # Wie stark die Rillen jeder Pappe zu sehen sind (shader/blass.gdshader, rillen): 1 wie im Bild, kleiner heisst ruhiger.
-# Ueberall 0,25 (Philipp, 29.11.: "ein bisschen angenehmer fuers Auge"), ausser den drei dunklen Pappen am Ende:
+# Am Start 0,25 (Philipp, 29.11.: "ein bisschen angenehmer fuers Auge"). Alle anderen Pappen sind so eingestellt, dass ihre Rillen im Spiel gleich deutlich sind wie am Start (gemessen, Philipp 29.11.: "bei den anderen Pappen auch gegenpruefen"); mit 0,25 waren gelb, weiss und gruen nur halb so deutlich. Vor allem die dunklen Pappen am Ende:
 # Deren Fotos haben von sich aus viel schwaechere Rillen (gemessen in empfundener Helligkeit L*: blau 29,8, indigo 14,2,
 # nachtblau 8,2, fast schwarz 4,2). Mit 0,25 waren sie im All kaum noch zu sehen (Philipp, 29.11.). Ihre Werte sind so
 # gewaehlt, dass die Rillen im Spiel gleich deutlich sind wie am Start (L*-Unterschied etwa 7,5). Ueber 1 heisst: staerker
 # als im Foto. Fehlt ein Eintrag, gilt 1.
-@export var rillen: Array[float] = [0.25, 0.25, 0.25, 0.25, 0.25, 0.55, 1.1, 2.27]
+@export var rillen: Array[float] = [0.25, 0.45, 0.25, 0.54, 0.53, 0.55, 1.1, 2.27]
 
 
 func _ready() -> void:
