@@ -10588,3 +10588,5 @@ Dein Wunsch: Das Spiel soll unter 100 MB bleiben, auch wenn noch viele Toene daz
 Angeschaut: Standbilder von Start, Dank-Brett und Ende, verlustfrei gegen verlustbehaftet nebeneinander. Mittlere Abweichung 2 bis 5 von 255 je Farbkanal, mit blossem Auge kein Unterschied. Verify PASS.
 
 **Fragen.** 1. Warum bleiben Skalierung und Drehung gleich, obwohl die Bilder anders gespeichert werden? 2. Warum bringt das Weglassen unbenutzter Dateien so wenig? 3. Was wuerde passieren, wenn ein Skript einen Pfad wie "res://bild-" + str(n) + ".png" zusammenbaut?
+
+**Nachtrag (29.11.2026):** `include_filter` ist jetzt `default_bus_layout.tres, skripte/*.gd`. Ohne das fehlte im Export `schrift_flaeche.gd`: Es wird nur ueber seinen Klassennamen `SchriftFlaeche` benutzt (`class_name`), nicht ueber einen Pfad, darum hat Godot es nicht als Abhaengigkeit der Szene erkannt. Gefunden, indem das exportierte Paket selbst gestartet wurde (`--main-pack`): `Identifier SchriftFlaeche not declared`. Jetzt kommen alle Skripte mit.
