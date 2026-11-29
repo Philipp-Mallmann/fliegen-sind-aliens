@@ -5,6 +5,8 @@ extends Node2D
 
 # Wird gesendet, wenn die Einstiegs-Sequenz vorbei ist. Mit dabei: die Nadel mit der ersten Fliege.
 signal spielstart(nadel: Node2D)
+# Die erste Nadel steckt in einer Fliege. Der Erzaehler blendet dabei aus (erzaehler.gd, Philipp 29.11.).
+signal erste_fliege_getroffen
 
 # Die Szene der Nadel. Bei jedem Schuss entsteht daraus eine neue Nadel.
 @export var nadel_szene: PackedScene
@@ -43,6 +45,8 @@ signal spielstart(nadel: Node2D)
 # Nach dem Abheben steigt er gleichmaessig weiter, ohne anzuhalten, in Pixeln pro Sekunde (Philipp 29.11.: "durchgehend hochgehen").
 # Mit diesem Tempo macht spiel.gd beim Heranzoomen weiter (erstes_steigen).
 @export var schwebe_tempo: float = 45.0
+# Die Oberkante der Wiese auf dem Bildschirm in der Totale: drei Viertel von 1080 (wie wiesenkante in einstellungen.gd).
+@export var gras_ab: float = 810.0
 
 # true heisst: Man steuert die Figur. false ab dem ersten Treffer.
 var aktiv: bool = true
@@ -138,7 +142,12 @@ func schiessen(delta: float) -> void:
 		nadel.richtung = Vector2.UP.rotated($Schulter.global_rotation)
 		nadel.anker = $Schulter/Armbild/Bild/Spitze
 		kanone.get_parent().add_child(nadel)
+		# Direkt vor die Kanone in die Liste: Nadel und Draht liegen unter Kanone und Forscher (wie in kanone.gd).
+		kanone.get_parent().move_child(nadel, kanone.get_index())
 		nadel.getroffen.connect(erster_treffer)
+		# Trifft sie das Gras, raschelt es (Philipp 29.11.). gras_ab ist die Oberkante der Wiese in der Totale.
+		nadel.gras_ab = gras_ab
+		nadel.ins_gras.connect(kanone.get_node("TonGras").play)
 		nachladen_noch = nachladezeit
 		kanone.get_node("TonSchuss").play()
 
@@ -149,6 +158,7 @@ func erster_treffer(nadel: Node2D) -> void:
 		nadel.queue_free()
 		return
 	aktiv = false
+	erste_fliege_getroffen.emit()
 	erste_nadel = nadel
 	kanone.steigt = true
 	erzeuger.schwarm_aufloesen()

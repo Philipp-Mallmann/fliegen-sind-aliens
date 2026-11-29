@@ -144,6 +144,36 @@
 [ext_resource type="PackedScene" path="res://szenen/zahl.tscn" id="zahl_szene"]
 [ext_resource type="Script" path="res://skripte/welle_effekt.gd" id="welle_skript"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/konfetti.wav" id="konfetti_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/holz.wav" id="holz_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/gras.wav" id="gras_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/draht.wav" id="draht_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/abschuss_mit_nachlauf.wav" id="abschuss_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/aufprall.wav" id="aufprall_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/matsch_philipp.wav" id="matsch_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/thanks_stimme.wav" id="thanks_stimme"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/music_on.wav" id="ansage_music_on"]
+[ext_resource type="Script" path="res://skripte/erzaehler.gd" id="erzaehler_skript"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_researcher.wav" id="michael_researcher"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_flies.wav" id="michael_flies"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_strange.wav" id="michael_strange"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_had_to_be_aliens.wav" id="michael_had_to_be_aliens"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_captured.wav" id="michael_captured"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_space_prison.wav" id="michael_space_prison"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_eternity.wav" id="michael_eternity"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/sound_effects_on.wav" id="ansage_sfx_on"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/music_off.wav" id="ansage_music_off"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/sound_effects_off.wav" id="ansage_sfx_off"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_steffen.wav" id="name_steffen"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_amke.wav" id="name_amke"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_loki.wav" id="name_loki"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_mattis.wav" id="name_mattis"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_ivan.wav" id="name_ivan"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_sophie.wav" id="name_sophie"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_lysann.wav" id="name_lysann"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_mischa.wav" id="name_mischa"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_alina.wav" id="name_alina"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_tim.wav" id="name_tim"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/name_laura.wav" id="name_laura"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blass"]
 shader = ExtResource("blass_shader")
@@ -363,6 +393,10 @@ shader_parameter/korn_groesse = 600.0
 [sub_resource type="RichTextEffect" id="RichTextEffect_welle"]
 script = ExtResource("welle_skript")
 
+[sub_resource type="Gradient" id="Gradient_konfetti_aus"]
+offsets = PackedFloat32Array(0, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
 [sub_resource type="Gradient" id="Gradient_konfetti"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.17, 0.34, 0.51, 0.68, 0.85)
@@ -451,14 +485,13 @@ faecher = NodePath("../Kanone/Faecher")
 hintergrund = NodePath("../Hintergrund")
 
 [node name="TonKlotz" type="AudioStreamPlayer" parent="Hindernisse" unique_id=1952512181]
-stream = ExtResource("15_klotz")
 volume_db = -8.0
 max_polyphony = 3
 bus = &"Effekte"
 
 [node name="TonMatsch" type="AudioStreamPlayer" parent="Hindernisse" unique_id=721025698]
-stream = ExtResource("16_matsch")
-volume_db = -11.0
+stream = ExtResource("matsch_ton")
+volume_db = -6.0
 max_polyphony = 4
 bus = &"Effekte"
 
@@ -597,13 +630,24 @@ faecher = NodePath("../Faecher")
 griff = NodePath("../Griff")
 
 [node name="TonArm" type="AudioStreamPlayer" parent="Kanone/Uebergabe" unique_id=290323044]
-stream = ExtResource("11_arm")
 volume_db = -18.0
 bus = &"Effekte"
 
 [node name="TonSchuss" type="AudioStreamPlayer" parent="Kanone" unique_id=1010792050]
-stream = ExtResource("10_schuss")
-volume_db = -12.0
+stream = ExtResource("abschuss_ton")
+volume_db = -6.0
+max_polyphony = 3
+bus = &"Effekte"
+
+[node name="TonDraht" type="AudioStreamPlayer" parent="Kanone"]
+stream = ExtResource("draht_ton")
+volume_db = -11.0
+bus = &"Effekte"
+
+[node name="TonGras" type="AudioStreamPlayer" parent="Kanone"]
+stream = ExtResource("gras_ton")
+volume_db = -6.0
+max_polyphony = 3
 bus = &"Effekte"
 
 [node name="Figur" type="Node2D" parent="Kanone" unique_id=319349142 node_paths=PackedStringArray("kanone", "erzeuger", "joystick", "haenger")]
@@ -865,23 +909,24 @@ vertical_alignment = 1
 [node name="Ton" type="Node" parent="." unique_id=1348607761]
 
 [node name="Steigen" type="AudioStreamPlayer" parent="Ton" unique_id=62759776]
-stream = ExtResource("12_steigen")
 volume_db = -8.0
 bus = &"Effekte"
 
 [node name="Absturz" type="AudioStreamPlayer" parent="Ton" unique_id=176021898]
-stream = ExtResource("12_steigen")
 volume_db = -8.0
 pitch_scale = 0.6
 bus = &"Effekte"
 
 [node name="Aufstehen" type="AudioStreamPlayer" parent="Ton" unique_id=453645559]
-stream = ExtResource("13_aufstehen")
 volume_db = -14.0
 bus = &"Effekte"
 
+[node name="Aufprall" type="AudioStreamPlayer" parent="Ton"]
+stream = ExtResource("aufprall_ton")
+volume_db = 8.0
+bus = &"Effekte"
+
 [node name="Sieg" type="AudioStreamPlayer" parent="Ton" unique_id=335401091]
-stream = ExtResource("14_sieg")
 volume_db = -6.0
 bus = &"Effekte"
 
@@ -939,6 +984,10 @@ layer = 2
 script = ExtResource("28_einstellungen")
 fliege = NodePath("../Einstellungsfliege")
 figur = NodePath("../Kanone/Figur")
+ansage_musik_an = ExtResource("ansage_music_on")
+ansage_sfx_an = ExtResource("ansage_sfx_on")
+ansage_musik_aus = ExtResource("ansage_music_off")
+ansage_sfx_aus = ExtResource("ansage_sfx_off")
 
 [node name="Wand" type="ColorRect" parent="Einstellungen" unique_id=1197461523]
 visible = false
@@ -997,6 +1046,7 @@ offset_right = 1390.0
 offset_bottom = 385.0
 bus = "Musik"
 beschriftung = "Music"
+lautstaerke_voll = 4.0
 
 [node name="Effekte" parent="Einstellungen/Wand" unique_id=1968843054 instance=ExtResource("29_regler")]
 layout_mode = 0
@@ -1023,6 +1073,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("dank_skript")
+namen_ansagen = Array[AudioStream]([ExtResource("name_steffen"), ExtResource("name_amke"), ExtResource("name_loki"), ExtResource("name_mattis"), ExtResource("name_ivan"), ExtResource("name_sophie"), ExtResource("name_lysann"), ExtResource("name_mischa"), ExtResource("name_alina"), ExtResource("name_tim"), ExtResource("name_laura")])
 namen = Array[String](["Steffen", "Amke", "Loki", "Mattis (pictures)", "Ivan", "Sophie", "Lysann", "Mischa (music)", "Alina", "Tim", "Laura"])
 links = Array[Resource]([ExtResource("w4"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("19_koeder"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu"), ExtResource("3_fliege"), ExtResource("planet_klein_1")])
 rechts = Array[Resource]([ExtResource("w5"), ExtResource("17_schnell"), ExtResource("efliege_bild"), null, ExtResource("21_boss"), ExtResource("41_stechfliege"), ExtResource("40_heuschrecke"), null, ExtResource("18_scheu"), ExtResource("3_fliege"), ExtResource("planet_klein_2")])
@@ -1031,6 +1082,27 @@ schweben = Array[bool]([false, false, true, false, false, false, false, false, f
 adressen = Array[String](["https://www.instagram.com/fipps_the_monkey", "https://www.instagram.com/a.dckr.art", "https://www.instagram.com/saftbar.png", "https://youtube.com/@mattis_engel", "https://youtube.com/@koviclife","https://www.instagram.com/asteriart_s", "https://lypsi.itch.io", "https://www.instagram.com/mischa.smn", "https://www.instagram.com/linarie", "", "https://www.instagram.com/laura_fl_st"])
 drehen = Array[bool]([false, false, false, false, false, false, false, false, false, true, false])
 papierrand = NodePath("../../../../Papierrand")
+
+[node name="Konfetti" type="CPUParticles2D" parent="Einstellungen/Wand/Dank/Liste" unique_id=1384920571]
+position = Vector2(460, 55)
+emitting = false
+amount = 44
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.95
+direction = Vector2(0, -1)
+spread = 80.0
+gravity = Vector2(0, 1000)
+initial_velocity_min = 160.0
+initial_velocity_max = 460.0
+damping_min = 200.0
+damping_max = 200.0
+angular_velocity_min = -320.0
+angular_velocity_max = 320.0
+scale_amount_min = 6.0
+scale_amount_max = 11.0
+color_ramp = SubResource("Gradient_konfetti_aus")
+color_initial_ramp = SubResource("Gradient_konfetti")
 
 [node name="Danke" type="Label" parent="Einstellungen/Wand/Dank/Liste" unique_id=299896157]
 layout_mode = 0
@@ -1044,27 +1116,13 @@ text = "Thanks to"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Konfetti" type="CPUParticles2D" parent="Einstellungen/Wand/Dank/Liste" unique_id=1384920571]
-position = Vector2(460, 55)
-emitting = false
-amount = 44
-lifetime = 3.6
-one_shot = true
-explosiveness = 0.95
-direction = Vector2(0, -1)
-spread = 80.0
-gravity = Vector2(0, 420)
-initial_velocity_min = 260.0
-initial_velocity_max = 560.0
-angular_velocity_min = -320.0
-angular_velocity_max = 320.0
-scale_amount_min = 9.0
-scale_amount_max = 18.0
-color_initial_ramp = SubResource("Gradient_konfetti")
+[node name="KonfettiTon3" type="AudioStreamPlayer" parent="Einstellungen/Wand/Dank/Liste"]
+stream = ExtResource("thanks_stimme")
+volume_db = -10.0
+bus = &"Effekte"
 
-[node name="KonfettiTon" type="AudioStreamPlayer" parent="Einstellungen/Wand/Dank/Liste" unique_id=2087345519]
-stream = ExtResource("konfetti_ton")
-volume_db = -5.0
+[node name="NameAnsage" type="AudioStreamPlayer" parent="Einstellungen/Wand/Dank/Liste"]
+volume_db = -4.0
 bus = &"Effekte"
 
 [node name="Name" type="RichTextLabel" parent="Einstellungen/Wand/Dank/Liste" unique_id=2059526020]
@@ -1153,6 +1211,21 @@ offset_bottom = 115.0
 schrift = "Restart"
 groesse = 44
 
+[node name="HolzTon" type="AudioStreamPlayer" parent="Einstellungen"]
+stream = ExtResource("holz_ton")
+volume_db = -8.0
+max_polyphony = 4
+bus = &"Effekte"
+
+[node name="GrasTon" type="AudioStreamPlayer" parent="Einstellungen"]
+stream = ExtResource("gras_ton")
+volume_db = -6.0
+max_polyphony = 3
+bus = &"Effekte"
+
+[node name="Ansage" type="AudioStreamPlayer" parent="Einstellungen"]
+volume_db = -4.0
+
 [node name="Ecke" type="ColorRect" parent="Einstellungen" unique_id=1589068475]
 offset_left = 1306.0
 offset_top = 8.0
@@ -1207,6 +1280,33 @@ bus = &"Musik"
 [node name="Ende" type="AudioStreamPlayer" parent="Musik" unique_id=1083471217]
 stream = ExtResource("32_ende")
 bus = &"Musik"
+
+[node name="Erzaehler" type="CanvasLayer" parent="."]
+script = ExtResource("erzaehler_skript")
+saetze_anfang = Array[String](["There once was a {researcher}.", "He thought {flies} were {strange}.", "So they {therefore had to be aliens}."])
+saetze_ende = Array[String](["But in the end, the {flies} {captured} the {researcher},", "and he was sent to {space prison} for {eternity}."])
+woerter_anfang = Array[AudioStream]([ExtResource("michael_researcher"), ExtResource("michael_flies"), ExtResource("michael_strange"), ExtResource("michael_had_to_be_aliens")])
+woerter_ende = Array[AudioStream]([ExtResource("michael_flies"), ExtResource("michael_captured"), ExtResource("michael_researcher"), ExtResource("michael_space_prison"), ExtResource("michael_eternity")])
+
+[node name="Satz" type="RichTextLabel" parent="Erzaehler"]
+offset_left = 70.0
+offset_top = 900.0
+offset_right = 1370.0
+offset_bottom = 1070.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_constants/outline_size = 14
+theme_override_fonts/normal_font = ExtResource("schrift_freckle")
+theme_override_font_sizes/normal_font_size = 46
+bbcode_enabled = true
+scroll_active = false
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stimme" type="AudioStreamPlayer" parent="Erzaehler"]
+volume_db = -2.0
+bus = &"Effekte"
 
 [node name="Stecher" type="Node" parent="." unique_id=1909475743 node_paths=PackedStringArray("kanone", "zonen", "zone", "stichstelle", "arm")]
 script = ExtResource("42_stecher")

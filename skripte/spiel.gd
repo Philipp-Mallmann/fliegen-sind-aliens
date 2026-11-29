@@ -99,6 +99,7 @@ var steig_tempo: float = 0.0
 func _ready() -> void:
 	$Kanone/Uebergabe.gefangen.connect(fliege_zaehlen)
 	$Kanone/Figur.spielstart.connect(erster_fang)
+	$Kanone/Figur.erste_fliege_getroffen.connect($Erzaehler.ausklingen)
 	$Kanone/Faecher.verloren.connect(fliege_verlieren)
 	$Kanone/Aufstehen.animation_finished.connect(neustart)
 	$Kanone/Kamera.zoom = Vector2.ONE * zoom_totale
@@ -162,6 +163,8 @@ func wackeln(staerke: float, dauer: float) -> void:
 func losgehen(nadel: Node2D = null) -> void:
 	$Kanone/RechteHand.visible = true
 	$Musik.laut()
+	# Das Spiel geht los: Der Erzaehler hoert auf und merkt sich das Wort (erzaehler.gd).
+	$Erzaehler.ausklingen()
 	$Kanone/Figur.wegschwenken(steigdauer)
 	# Der Forscher schwebt nicht mehr von selbst weiter: Ab jetzt steigt er mit fliege_zaehlen (erstes_steigen), im selben Tempo weiter.
 	steig_tempo = 0.0
@@ -244,6 +247,8 @@ func fliege_zaehlen(dazu: int) -> void:
 		im_all = true
 		# Oben angekommen, beginnt das Ende mit der Untertasse (ende.gd). Eine Schrift "Im All!" gibt es nicht mehr.
 		steigen.tween_callback($Kanone/Ende.starten)
+		# Mit dem Ende im All spricht der Erzaehler den Schluss.
+		steigen.tween_callback($Erzaehler.ende)
 		# Keine neuen Fliegen mehr, die freien fliegen davon, jede von der Kanone weg.
 		$Erzeuger.set_process(false)
 		get_tree().call_group("steuerung", "wegfahren")
@@ -293,7 +298,8 @@ func fliege_verlieren(weg: int) -> void:
 		# call_group ruft die Funktion bei jedem Knoten der Gruppe auf.
 		get_tree().call_group("hindernisse", "abbrechen", strecke / falltempo)
 		kamera_fahren(zoom_totale, versatz_totale, strecke / falltempo)
-		$Musik.leise()
+		# Die Musik verklingt ueber den ganzen Fall und ist beim Aufprall (aufstehen) weg.
+		$Musik.ausblenden(strecke / falltempo)
 	else:
 		# Entsperrt wird hier nicht: Das macht die Kanone, wenn sie wieder oben steht (zwischenfall_ende).
 		zwischenfall(strecke / falltempo)
@@ -428,6 +434,8 @@ func aufstehen() -> void:
 	liegt = true
 	$Hindernisse.set_process(false)
 	$Ton/Aufstehen.play()
+	# Der Aufprall auf die Wiese: Philipps Aufprall (tiefer, dumpfer, laenger) zusammen mit dem Gras-Rascheln (29.11.).
+	$Ton/Aufprall.play()
 	wackeln(wackeln_aufprall, aufprall_dauer)
 	await ausspielen()
 	# Hat er waehrenddessen noch eine Fliege gefangen, ist er nicht mehr am Boden (aufstehen_abbrechen).
@@ -456,6 +464,8 @@ func aufstehen_abbrechen() -> void:
 	if liegt or faellt:
 		liegt = false
 		$Hindernisse.set_process(true)
+		# Die Musik war am Ausblenden oder schon still: Sie kommt an derselben Stelle wieder hoch.
+		$Musik.weiter()
 	koerper_zuruecksetzen()
 	kanone_halten()
 	# Faengt man waehrend eines Absturzes, ist die Hand vielleicht gerade draussen: Sie kommt sofort zurueck.

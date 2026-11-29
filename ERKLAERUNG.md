@@ -10051,9 +10051,288 @@ Philipp: Ein Klick auf "Thanks to" soll Konfetti wie beim Wort-Spiel in Pineappl
 Angeschaut: Schnellcheck PASS (`dank.gd`, `einstellungen.gd`, `welle_effekt.gd`), Verify PASS. Im Fenster: Bei Mattis nach 0,15 s sind "(p" oben, nach 0,35 s "res)", nach 1 s steht alles still; weisser Rand beim Drueberfahren auch um "(pictures)"; Konfetti springt aus "Thanks to" und faellt ueber das Brett. Der Ton selbst ist nicht abgehoert (UNGEPRUEFT).
 
 **Fragen.** 1. Warum laeuft die Welle von links nach rechts und nicht alle Buchstaben gleichzeitig? 2. Warum musste `umrisse_zeigen` geaendert werden, obwohl am Rand selbst nichts neu ist?
+
+## Einstellungen: lauterer Musik-Regler, Menue-Klang, kleineres X, Nagel-Klick, Mausrad, Holz-Klopfen (29.11.2026)
+
+Philipp: Die Musik soll ganz rechts lauter gehen als bisher, die Mitte soll bleiben. Im Menue ist sie dumpf genug, soll aber etwas lauter und bassiger sein. Das rote X ueber "Music"/"SFX" ist zu hoch. Beim Stellen eines Reglers soll jeder Nagel klicken (seine Aufnahme), auch mit dem Mausrad. Ein Klick auf Holz klopft (seine Aufnahme), auf Knoepfen heller, auf blankem Holz dunkler.
+
+**`skripte/regler.gd`, Kennlinie.** Vorher war die Lautstaerke einfach `Anteil * lautstaerke_voll`. Mit 4 statt 2 waere dann die Mitte doppelt so laut gewesen. Darum zwei Haelften:
+- `lautstaerke_aus_anteil(anteil)`: bis zur Mitte (0,5) `anteil * 2`, also stumm bis normal (1). Darueber `1 + (anteil - 0,5) * 2 * (lautstaerke_voll - 1)`, also normal bis ganz laut.
+- `anteil_aus_lautstaerke(lautstaerke)` rechnet denselben Weg rueckwaerts. `_ready` braucht das, um beim Start die richtigen Naegel zu zeigen. `clampf` haelt es zwischen 0 und 1.
+- `szenen/spiel.tscn`, Knoten `Einstellungen/Wand/Musik`: `lautstaerke_voll = 4.0`, ganz rechts also 4-mal so laut (+12 dB). Der SFX-Regler bleibt bei 2.
+
+**`default_bus_layout.tres`, Tonkanaele.**
+- Kanal Musik hat jetzt drei Effekte, alle aus, bis das Menue offen ist: 0 `Daempfer` (Tiefpass 600 Hz, war schon da), 1 `MenueLauter` (`AudioEffectAmplify`, +4 dB), 2 `MenueBass` (`AudioEffectEQ6`, die Baender 32 Hz und 100 Hz je +6 dB).
+- Master (`bus/0`) hat einen `AudioEffectLimiter` mit den Standardwerten: Er drueckt die Summe unter 0 dB, damit es bei voll aufgedrehter Musik nicht knistert.
+
+**`skripte/einstellungen.gd`, `musik_daempfen(an)`.** Schaltet jetzt nicht nur Effekt 0, sondern in einer Schleife alle Effekte des Kanals Musik (`get_bus_effect_count`). So klingt auch eine spaeter getauschte Musik im Menue genauso (steht in `game_spec.md` §11).
+
+**`skripte/regler.gd`, das X.** `kreuz_hoehe` (1,15) heisst: das X ist 1,15-mal so hoch wie die Schrift des Wortes. `scale.y` ist darum Schriftgroesse des Wortes (72) mal 1,15 geteilt durch die des X (150). `pivot_offset` legt den Drehpunkt in die Mitte der Hoehe, damit es zur Mitte hin gestaucht wird und nicht zur Oberkante. `kreuz_hoch` (14 Pixel) schiebt es nach oben, weil die Schrift das X tiefer setzt als die Mitte. Angeschaut im Bild: sitzt mittig auf "Music" und "SFX".
+
+**`skripte/regler.gd`, Nagel-Klick und Mausrad.**
+- `stecken_jetzt` merkt sich, wie viele Naegel stecken. `zeigen` setzt es.
+- `stellen(stecken)`: Ist die Zahl gleich, passiert nichts. Sonst Lautstaerke setzen, Naegel zeigen und `$TonNagel.play()`. `setzen(x)` (Klicken, Ziehen) rechnet nur noch die Zahl aus und ruft `stellen`. Zieht man schnell ueber mehrere Naegel in einem Bild, klickt es einmal.
+- In `_input` zuerst das Mausrad: `MOUSE_BUTTON_WHEEL_UP`/`WHEEL_DOWN` sind beim Rad "Knoepfe", eine Raste ist ein Druck. Steht die Maus ueber dem Regler (`get_global_rect`), einen Nagel mehr oder weniger, `clampi` haelt es zwischen 0 und `anzahl`. `set_input_as_handled` heisst: das Ereignis ist erledigt. `return` danach, sonst wuerde der Rad-"Druck" unten als Klick auf die Naegel zaehlen.
+- `szenen/regler.tscn`: neuer Knoten `TonNagel` (`AudioStreamPlayer`), `assets/audio/sfx/nagel.wav`, -8 dB, Kanal Effekte. `max_polyphony = 6`: bis zu sechs Klicks klingen gleichzeitig, sonst wuerde beim schnellen Drehen jeder Klick den vorigen abschneiden.
+
+**`skripte/einstellungen.gd`, Holz-Klopfen.**
+- `holz_hell` (1,15) und `holz_dunkel` (0,85) sind Tonhoehen (`pitch_scale`): 1 ist wie aufgenommen, hoeher klingt heller (und etwas kuerzer), tiefer dunkler.
+- `_input` ruft bei offener Wand vor allem anderen `holz_klopfen(stelle)`.
+- `holz_klopfen`: Zuerst die Knoepfe auf Holz (Schild "Settings", "Restart", die Pfeile, "Thanks to", "Music", "SFX"): hell. Dann ein verlinkter Name (`adresse()` nicht leer und `name_flaeche()`): auch hell. Auf den Naegeln nichts, die klicken selbst. Sonst auf einem Brett (zwei Regler-Bretter, Dank-Brett): dunkel. Daneben nichts.
+- `holz_ton(hoehe)` stellt die Tonhoehe und spielt.
+- `szenen/spiel.tscn`: neuer Knoten `Einstellungen/HolzTon` mit `assets/audio/sfx/holz.wav`, -8 dB, Kanal Effekte.
+
+**Die Toene.** Aufgenommen mit dem DJI-Mikro in Audacity. Die Originale liegen unveraendert in `assets/audio/sfx/raw/` (`.gdignore`: Godot liest sie nicht ein). Geschnitten mit einem Hilfsskript ausserhalb des Repos (`tools/` ist ausgeschlossen): Stille weg, gleiche Lautheit wie die anderen Effekte, kurz ein- und ausgeblendet. `nagel.wav` 165 ms, `holz.wav` 185 ms.
+
+Angeschaut: Probelaeufe in Godot ohne Fenster: Musik-Regler Mitte 0 dB, ganz rechts +12 dB, hin und zurueck gerechnet gleich. Menue an: alle drei Effekte an, zu: alle aus. Mausrad dreimal hoch, einmal runter: 11, 12, 13, 12 Naegel, jedes Mal klickt es; daneben passiert nichts. Klicks: Pfeile, "Music", Schild "Settings" hell; Regler-Brett und Dank-Brett dunkel; Naegel und Wiese kein Holz. Gehoert ist keiner der Toene (UNGEPRUEFT, Philipp hoert im Spiel). Bekannt: Bei "Restart" wird das Spiel sofort neu geladen, das Klopfen wird dabei abgeschnitten.
+
+**Fragen.** 1. Warum steht der Mausrad-Fall in `_input` vor dem Klick-Fall? 2. Warum braucht `_ready` die Rueckrechnung `anteil_aus_lautstaerke`?
+
+
+## Alte Toene vorerst ausgebaut (29.11.2026)
+
+Philipp nimmt alle Effekte selbst neu auf. Darum spielen die alten vorerst nicht mehr. Welcher wo war, mit Lautstaerke und seiner Kritik am Logo-Ton, steht in `ALTE_TOENE.md`.
+
+**Was geaendert ist.** In `spiel.tscn`, `hindernis.tscn`, `nadel.tscn`, `intro.tscn` und den sieben `fliege_*.tscn` ist an 20 Abspielern (`AudioStreamPlayer`, bei den Fliegen `AudioStreamPlayer2D`) nur die Zeile `stream = ExtResource(...)` weg. Der Abspieler bleibt mit Lautstaerke und Kanal stehen, der Code ruft weiter `play()`. Ohne `stream` hat er nichts zum Abspielen und bleibt still, ohne Fehler. So steckt ein neuer Ton spaeter einfach wieder in denselben Abspieler.
+
+Angeschaut: Probelauf ohne Fenster: Spiel, Hindernis, Nadel, Einleitung und zwei Fliegen geladen, 30 Bilder lang gelaufen, an allen 42 stummen Abspielern `play()` gerufen: kein Fehler. Mit Ton bleiben nur `TonNagel`, `HolzTon` und die Musik (`Schleife`, `Ende`).
+
+**Fragen.** 1. Warum ist die Zeile `stream` geloescht und nicht der ganze Abspieler?
+
+
+## Knoepfe nur so gross wie ihre Schrift, dumpfes Klopfen beim Ausixen, kleineres Konfetti (29.11.2026)
+
+Philipp: Die Knoepfe sind viel breiter als die Schrift; neben "Music" geklickt, wird trotzdem ausgeixt, und seitlich auf dem Brett trifft man noch "Thanks to". Beim Ausixen soll das Klopfen extrem dumpf klingen. Das Konfetti soll hinter der Schrift starten und nur etwa bis zu den Pfeilen fliegen.
+
+**Neue Datei `skripte/schrift_flaeche.gd`.** `class_name SchriftFlaeche` gibt dem Skript einen Namen, den jedes andere Skript kennt. `static func von(label)` rechnet aus, wo der Text eines Labels wirklich steht: `get_string_size` misst Breite und Hoehe des Textes in Schrift und Groesse des Labels. Steht er in der Mitte (`HORIZONTAL_ALIGNMENT_CENTER`), faengt er um die Haelfte des freien Platzes spaeter an; rechts um den ganzen. Genauso in der Hoehe. Heraus kommt ein `Rect2` nur um die Schrift. Gemessen: "Music" ist als Label 260 x 140 gross, die Schrift 176 x 90; "Thanks to" als Label 920 breit (das ganze Brett), die Schrift 209.
+
+**Wo das jetzt gilt.** Ueberall, wo vorher `get_global_rect()` eines Knopfs gefragt wurde, steht `SchriftFlaeche.von(...)`: `regler.gd` (das Wort zum Ausixen), `dank.gd` (`<`, `>`, "Thanks to"), `einstellungen.gd` (Schild "Settings" schliesst nur noch auf seiner Schrift `Titel/Schrift`, "Restart" auf `Titel/Restart/Schrift`, das Klopfen und der weisse Rand beim Drueberfahren, `umrisse_zeigen`, fuer jedes `Label`). Ein Klick auf das Holz der Schilder neben der Schrift klopft jetzt dunkel (`$Titel`, `$Titel/Restart` stehen bei den `bretter`).
+
+**Dumpfes Klopfen.**
+- `regler.gd`: neues `signal stumm_geschaltet(stumm)`. Nach dem Ausixen oder Wiederanschalten ruft der Regler `stumm_geschaltet.emit(...)`. Ein Signal ist eine Meldung: Wer sich mit `connect` angemeldet hat, wird gerufen. So muss der Regler die Einstellungen nicht kennen.
+- `einstellungen.gd`: `_ready` meldet `wort_geklopft` bei beiden Reglern an. `wort_geklopft(stumm)`: ausgeixt ganz dumpf (`holz_ganz_dumpf` 0,7 und Kanal "Dumpf"), wieder an hell wie ein Knopf. `holz_klopfen` laesst "Music" und "SFX" darum aus. `holz_ton` hat einen zweiten Wert `kanal`, Vorgabe "Effekte".
+- `default_bus_layout.tres`: neuer Kanal 3 "Dumpf" mit Tiefpass 300 Hz (`GanzDumpf`), er laesst nur die tiefen Toene durch. Er geht direkt an Master, nicht ueber "Effekte": Sonst haette man nach dem Ausixen von "SFX" gar nichts gehoert, weil der Kanal Effekte dann stumm ist. Darum folgt dieses eine Klopfen nicht dem SFX-Regler.
+
+**Konfetti (`szenen/spiel.tscn`, `Einstellungen/Wand/Dank/Liste/Konfetti`).**
+- Der Knoten steht jetzt **vor** `Danke`. Was weiter oben im Baum steht, wird zuerst gezeichnet, also liegt das Konfetti hinter der Schrift.
+- Kleiner: Schnipsel 6 bis 11 statt 9 bis 18 Pixel. Langsamer: 160 bis 460 statt 260 bis 560 Pixel pro Sekunde. `damping` 200 bremst jeden Schnipsel um 200 Pixel pro Sekunde je Sekunde. Schwerkraft 1000 statt 420. Leben 0,8 statt 3,6 Sekunden. Vorher am Rechner durchgerechnet: zur Seite hoechstens gut 300 Pixel (die Pfeile sind 340 bis 440 Pixel von der Mitte entfernt), nach oben etwa 85.
+- `color_ramp` (`Gradient_konfetti_aus`) blendet ueber das Leben aus: bis 70 Prozent voll, dann bis zum Ende durchsichtig. So verschwinden die Schnipsel weich statt auf einen Schlag.
+
+Angeschaut: Probelauf ohne Fenster: "Music" Mitte: aus, dumpf (0,7, Kanal Dumpf); nochmal: an, hell; 20 Pixel rechts neben der Schrift: nur dunkles Holz, kein Ausixen. "SFX" genauso. "Thanks to" Mitte: hell, Konfetti laeuft. Links oben auf dem Dank-Brett: dunkel. Unter dem Pfeil `<`: dunkel. Rand des Schilds "Settings": dunkel, die Wand bleibt offen. Im Fenster (Bilder bei 0,12 s, 0,4 s, 1 s): Konfetti bleibt auf dem Brett, nach 1 s weg. Gehoert ist nichts (UNGEPRUEFT). Die Warnung `couldn't resolve track 'Gefahr:texture'` beim Blaettern kommt von der Fliegen-Animation in der Dank-Figur und war schon vorher da.
+
+**Fragen.** 1. Warum meldet der Regler das Ausixen ueber ein Signal, statt selbst das Klopfen zu spielen? 2. Warum geht der Kanal "Dumpf" an Master und nicht an "Effekte"?
+
+
+## Thanks to: Philipps Klatschen statt Konfetti-Knall (29.11.2026)
+
+`szenen/spiel.tscn`, Knoten `Einstellungen/Wand/Dank/Liste/KonfettiTon`: wieder mit Ton, jetzt `assets/audio/sfx/klatschen.wav` (neue `ext_resource` `klatschen_ton`), -3 dB, Kanal Effekte. Am Code nichts geaendert: `konfetti()` in `dank.gd` spielt `KonfettiTon` wie vorher.
+
+Der Ton ist Philipps Aufnahme (`assets/audio/sfx/raw/thanks-klatschen.wav`, bleibt unveraendert): sieben Klatscher. Philipp: "alle 7 Klatscher abgespielt bekommen". Darum ist der Bereich von 0,535 s bis 2,25 s am Stueck geschnitten, im Rhythmus wie aufgenommen (1,7 s), nur als Ganzes lauter gemacht und an den Enden weich ein- und ausgeblendet. Der letzte Klatscher ist wie in der Aufnahme der lauteste.
+
+Angeschaut: Im geschnittenen Ton sind alle sieben Klatscher (0,01 s bis 1,52 s). Gehoert: nein (UNGEPRUEFT).
+
+**Fragen.** 1. Warum musste am Code nichts geaendert werden?
+
+**Nachtrag Thanks to, zweite Ebene (29.11.2026).** Philipp hat einen zweiten Ton aufgenommen, der waehrend des Klatschens laeuft (`raw/thanks-ebene2.wav`, durchgehend etwa 1,5 s). Geschnitten am Stueck (0,565 s bis 2,3 s), `assets/audio/sfx/thanks_ebene2.wav`, 1,74 s.
+- `szenen/spiel.tscn`: neuer Knoten `KonfettiTon2` direkt unter `KonfettiTon`, -6 dB (etwas leiser als das Klatschen, damit es darunter liegt), Kanal Effekte.
+- `dank.gd`, `konfetti()`: zusaetzlich `$KonfettiTon2.play()`. Zwei Abspieler statt einer gemischten Datei, damit jede Ebene ihre eigene Lautstaerke behaelt und einzeln getauscht werden kann.
+Angeschaut: Probelauf: Klick auf "Thanks to" startet beide (1,72 s und 1,74 s). Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Thanks to, dritte Ebene (29.11.2026).** Dritte Aufnahme (`raw/thanks-ebene3.wav`, durchgehend etwa 0,7 s), am Stueck geschnitten (0,535 s bis 1,4 s): `assets/audio/sfx/thanks_ebene3.wav`. Neuer Knoten `KonfettiTon3` unter `KonfettiTon2`, -6 dB, Kanal Effekte. `dank.gd`, `konfetti()`: zusaetzlich `$KonfettiTon3.play()`. Angeschaut: Probelauf: alle drei starten beim Klick. Gehoert: nein (UNGEPRUEFT).
+
+
+## Musik erst nach dem Logo (29.11.2026)
+
+Philipp: "die Musik soll erst starten, wenn man tatsächlich im Main-Menü ist. Da, wo das Logo erscheint, soll die Musik noch nicht starten."
+
+Vorher hat `musik.gd` die Schleife in `_ready` sofort gestartet. Der Knoten `Musik` laeuft auch, wenn das Spiel angehalten ist (`process_mode = 3`, "Always"), also auch waehrend der Einleitung.
+
+**`skripte/musik.gd`.**
+- `_ready`: `load("res://skripte/intro.gd").schon_gezeigt` liest den Merker der Einleitung (eine `static var` gehoert dem Skript, darum fragt man das Skript selbst). Ist er noch `false` und gibt es den Knoten `Intro`, kommt gleich die Einleitung: `return`, die Musik wartet. Sonst (nach einem Absturz) `starten()` wie bisher.
+- Der Knoten `Musik` steht in `spiel.tscn` vor `Intro`. Sein `_ready` laeuft darum zuerst, bevor die Einleitung ihren Merker auf `true` setzt. Deshalb funktioniert die Frage.
+- Neu `starten()`: `$Schleife.play()`.
+
+**`skripte/intro.gd`, `ablauf()`.** Nach dem Logo, wenn das Spiel weiterlaeuft, ruft sie `get_node("../Musik").starten()`.
+
+Angeschaut: Probelauf ohne Fenster: Musik geht nach 2,26 s an, im selben Bild ist die Einleitung weg (am PC 0,4 s Glitch, 1,5 s Logo, 0,4 s Glitch). Nach einem Neustart der Szene laeuft die Musik sofort.
+
+**Fragen.** 1. Warum fragt die Musik nach dem Knoten `Intro` und nicht nur nach `schon_gezeigt`? 2. Warum laeuft `_ready` von `Musik` vor dem von `Intro`?
+
+**Nachtrag Thanks to, vierte Ebene zum Vergleichen (29.11.2026).** Vierte Aufnahme (`raw/thanks-ebene4.wav`), am Stueck geschnitten (0,32 s bis 1,45 s): `assets/audio/sfx/thanks_ebene4.wav`, 1,13 s. Neuer Knoten `KonfettiTon4`, -6 dB, Kanal Effekte. Philipp will vergleichen: alle vier gegen nur die ersten drei.
+- `dank.gd`: **vorlaeufig** `var mit_ebene4: bool = true`. In `konfetti()` spielt `KonfettiTon4` nur, wenn `mit_ebene4` true ist; danach dreht `mit_ebene4 = not mit_ebene4` den Wert um. So klingt der 1., 3., 5. Klick mit vier Ebenen, der 2., 4. ... mit drei. Faellt raus, sobald er sich entschieden hat.
+Angeschaut: Probelauf: Klick 1 alle vier, Klick 2 nur 1 bis 3, Klick 3 wieder alle vier. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Thanks to: Ebene 2 raus, drei Varianten zum Vergleichen (29.11.2026).** Philipp: "Dieser zweite Ton stört mich auf jeden Fall am meisten. Den würde ich wieder rausnehmen". Knoten `KonfettiTon2` und seine `ext_resource` sind aus `spiel.tscn` entfernt; die Datei `thanks_ebene2.wav` und die Aufnahme bleiben liegen.
+- `dank.gd`: **vorlaeufig** `var variante: int = 0` statt `mit_ebene4`. `konfetti()` merkt sich die Variante dieses Klicks (`diese`) und zaehlt `variante` weiter; `% 3` (Rest beim Teilen durch 3) macht aus 3 wieder 0. Variante 0: Ebene 4 sofort. 1: ohne Ebene 4. 2: `await get_tree().create_timer(...)` wartet so lange, wie Ebene 3 dauert (`stream.get_length()`), dann Ebene 4. Ein Timer aus dem SceneTree laeuft auch, wenn das Spiel angehalten ist.
+Angeschaut: Probelauf: Klick 1 Ebene 4 bei 0,00 s, Klick 2 nie, Klick 3 bei 0,87 s (Ebene 3 ist 0,86 s lang), Klick 4 wieder bei 0,01 s. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Thanks to: Variante 3 fest (29.11.2026).** Philipp: "ich würde nur die 3 nehmen". Der Vergleich ist raus (`variante` geloescht). `konfetti()` spielt Klatschen und Ebene 3 sofort, wartet die Laenge von Ebene 3 ab und spielt dann Ebene 4.
+
+**Nachtrag Thanks to: drei Stufen Pixelstimme fuer Ebene 3, leiser (29.11.2026).** Philipp: Ebene 3 soll "ein bisschen nach so einer Pixelstimme" klingen und "auf jeden Fall ein bisschen leiser". Er waehlt aus drei Stufen.
+- Die Stufen sind neue Dateien aus `thanks_ebene3.wav` (die bleibt): `thanks_ebene3_pixel1.wav` (16 000 Hz, 8 Bit, leicht), `_pixel2.wav` (11 025 Hz, 6 Bit, mittel), `_pixel3.wav` (6 000 Hz, 4 Bit, stark). Gemacht mit einem Hilfsskript ausserhalb des Repos: Jeder Wert wird gehalten, bis bei der niedrigeren Rate der naechste dran ist (stufig, kratzig), und auf 2^Bits Stufen gerundet (digitales Knirschen). Danach gleich laut wie das Original.
+- `szenen/spiel.tscn`: `KonfettiTon3` -10 dB statt -6 dB. Am Knoten `Liste` neu `pixelstimmen` mit den drei Dateien.
+- `dank.gd`: **vorlaeufig** `@export var pixelstimmen: Array[AudioStream]` und `var stimme`. `konfetti()` legt vor dem Abspielen `pixelstimmen[stimme]` in `KonfettiTon3` und zaehlt weiter (`% size()`: nach der letzten wieder die erste). Weil die Wartezeit fuer Ebene 4 `stream.get_length()` fragt, passt sie zur gerade gewaehlten Datei. Faellt raus, sobald er gewaehlt hat.
+Angeschaut: Probelauf: Klick 1, 2, 3 spielen Stufe 1, 2, 3, Klick 4 wieder Stufe 1, alle bei -10 dB. Abweichung vom Original: Stufe 1 -12,6 dB, Stufe 2 -9,4 dB, Stufe 3 -6,4 dB (je naeher an 0, desto staerker veraendert). Gehoert: nein (UNGEPRUEFT).
+
 **Nachtrag Thanks to (29.11.2026):** Steffen ist jetzt auch verlinkt: `adressen` an erster Stelle (wie Steffen in `namen`) ist `https://www.instagram.com/fipps_the_monkey`, ohne den Anhang `?avpt=...`.
 
 **Nachtrag Welle (29.11.2026):** Die Klammern bewegen sich nicht mehr mit, nur das Wort darin (Philipp). `mit_welle` sucht jetzt die erste `(` (`find`) und die letzte `)` (`rfind`, sucht von hinten). `[welle]` steht hinter der `(`, `[/welle]` vor der `)`. `substr(auf + 1, zu - auf - 1)` ist das Stueck zwischen den Klammern: Start ein Zeichen hinter `(`, Laenge so viele Zeichen, wie dazwischen liegen. Fehlt eine Klammer oder steht `)` vor `(` (`zu < auf`), bleibt der Name ohne Welle. Angeschaut im Fenster: `(` und `)` bleiben stehen, `pi` und spaeter `tu` sind oben.
+
+**Nachtrag Thanks to: nur noch die Stimme, sechs Fassungen zum Vergleichen (29.11.2026).** Philipp: nur noch "dieser dritte Sound", "nicht mehr übereinander", Pixelstufe leicht, und die Stimme soll mehr nach Spiel klingen (Toaster-Lautsprecher, tiefer, dumpfer, waermer, voller), jede Fassung mit Ansage davor.
+- `spiel.tscn`: Knoten `KonfettiTon` (Klatschen) und `KonfettiTon4` mit ihren `ext_resource`s entfernt (Dateien bleiben in `assets/`). `pixelstimmen` am Knoten `Liste` zeigt jetzt auf sechs Testdateien `assets/audio/sfx/test/stimme_test1.wav` bis `6`.
+- `dank.gd`, `konfetti()`: spielt nur noch `KonfettiTon3`, ohne Warten und ohne Ebene 4. Der Wechsel bei jedem Klick ist derselbe wie vorher, nur mit sechs Dateien.
+- Die Testdateien (ausserhalb des Repos gebaut, vorlaeufig): Ansage "Audio N" (Sprachausgabe espeak, deutsche Stimme), 0,35 s Pause, dann die Stimme. Grundlage ist immer Pixelstufe leicht. 1: so. 2: Toaster: nur 600 bis 2800 Hz (wie ein kleiner, schlechter Lautsprecher), stark uebersteuert (`tanh`). 3: tiefer: 0,8-mal so schnell abgespielt, also tiefer und etwas laenger. 4: dumpf: nur unter 1000 Hz. 5: waermer: Tiefen um 250 Hz +5 dB, Hoehen ueber 4500 Hz weg, leicht gesaettigt. 6: voller: Tiefen um 200 Hz +6 dB, dazu zwei Echos nach 18 und 31 ms (klingt wie mehrere Stimmen). Alle gleich laut.
+Angeschaut: Probelauf: Klick 1 bis 6 spielen Test 1 bis 6, Klick 7 wieder Test 1, sonst spielt nichts. Gehoert: nein (UNGEPRUEFT).
+
+
+## Ansagestimme: "Music on", "Sound effects on", Namen beim Blaettern; Thanks to mit Toaster-Stimme (29.11.2026)
+
+Philipp: Bei "Thanks to" Fassung 2 (Toaster). Die Ansagestimme aus dem Test gefaellt ihm: Sie soll "Music on" und "Sound effects on" sagen, wenn man es anschaltet, und beim Blaettern die Namen, aber nicht den ersten, der beim Oeffnen schon dasteht. Etwas weniger schrill.
+
+**Die Stimme.** eSpeak NG, ein freies Sprachprogramm (deutsche Stimme "de"). Die Dateien in `assets/audio/stimme/` sind mit einem Hilfsskript ausserhalb des Repos erzeugt: Tonhoehe 40 statt 50 (weniger schrill), Hoehen ab 4500 Hz sanft weg, gleiche Lautheit wie die Effekte. `music_on.wav`, `sound_effects_on.wav` und je Name `name_<name>.wav` (bei "Mattis (pictures)" und "Mischa (music)" nur der Name).
+
+**Thanks to.** `assets/audio/sfx/thanks_stimme.wav`: Philipps Aufnahme (Ebene 3) in Pixelstufe leicht, dann nur 600 bis 2800 Hz (kleiner, schlechter Lautsprecher) und stark uebersteuert (`tanh`). `KonfettiTon3` spielt sie mit -10 dB. Der Wechsel zwischen den Testfassungen (`pixelstimmen`, `stimme`) ist aus `dank.gd` raus, die Testdateien sind geloescht.
+
+**`skripte/dank.gd`.**
+- Neu `@export var namen_ansagen: Array[AudioStream]`, eine Ansage je Name in derselben Reihenfolge wie `namen` (in `spiel.tscn` am Knoten `Liste` eingetragen).
+- `blaettern(schritt)`: nach `zeigen()` die Ansage zum neuen Namen in den Knoten `NameAnsage` legen und spielen. `_ready` ruft nur `zeigen()`, nicht `blaettern`: Darum sagt sie beim ersten Namen nichts. Die Pruefung `nummer < namen_ansagen.size()` und `!= null` sorgt dafuer, dass ein neuer Name ohne Ansage keinen Fehler macht.
+- `szenen/spiel.tscn`: neuer Knoten `Einstellungen/Wand/Dank/Liste/NameAnsage`, -4 dB, Kanal Effekte.
+
+**`skripte/einstellungen.gd`.**
+- Neu `@export var ansage_musik_an` und `ansage_sfx_an` (in `spiel.tscn` am Knoten `Einstellungen` eingetragen).
+- In `_ready` haengt `bind(...)` an jede Verbindung die passende Ansage an. Meldet ein Regler `stumm_geschaltet(stumm)`, kommt bei `wort_geklopft` also `(stumm, ansage)` an.
+- `wort_geklopft(stumm, ansage)`: beim Wiederanschalten zusaetzlich `$Ansage` mit dieser Ansage. Beim Ausixen sagt sie nichts.
+- `szenen/spiel.tscn`: neuer Knoten `Einstellungen/Ansage`, -4 dB, Kanal Effekte. Ist "SFX" aus, hoert man darum auch "Music on" nicht.
+
+Angeschaut: Probelauf: Beim Oeffnen (Steffen) keine Ansage. "Music" aus: nichts gesagt; an: `music_on.wav`. "SFX" an: `sound_effects_on.wav`. `>` zu Amke, Loki, `<` zu Amke, zweimal `<` zu Tim: jedes Mal der richtige Name. "Thanks to": `thanks_stimme.wav`. Gehoert: nein (UNGEPRUEFT).
+
+**Fragen.** 1. Warum sagt die Stimme beim ersten Namen nichts, obwohl kein Merker dafuer im Code steht? 2. Was macht `bind` bei `connect`?
+
+
+## Musik verklingt beim Absturz bis zum Aufprall; Ansagestimme weicher (29.11.2026)
+
+Philipp: Beim Absturz soll die Musik kurz vor dem Aufprall leiser werden und beim Aufprall weg sein, "damit man kurz so denkt, oh, ist er jetzt vielleicht tot". Wenn er wieder steht, beginnt sie von vorn. Die Ansagestimme etwas weicher.
+
+**`skripte/musik.gd`.**
+- `ausblenden(dauer)`: Ein Tween zieht die Schleife in `dauer` Sekunden auf -60 dB, danach `stream_paused = true`. Angehalten statt beendet: So kann sie an derselben Stelle weiter.
+- `weiter()`: `stream_paused = false` und `blenden(laut_db)` wie im Spiel.
+- `tween_callback(func() -> void: ...)`: `func` ohne Namen ist eine Funktion direkt an Ort und Stelle (Lambda), hier fuer eine einzige Zeile.
+
+**`skripte/spiel.gd`.**
+- `fliege_verlieren`, Absturz bis zum Boden: statt `$Musik.leise()` jetzt `$Musik.ausblenden(strecke / falltempo)`. Das ist genau die Dauer des Falls: Der Tween `steigen` ruft am Ende `aufstehen` (der Aufprall), im selben Moment ist die Musik weg.
+- `aufstehen_abbrechen`: Faengt er im Fallen oder Liegen noch eine Fliege, `$Musik.weiter()`.
+- Steht er auf, laedt `neustart` die Szene neu, und `musik.gd` startet die Schleife in `_ready` von vorn (wie bisher).
+
+**Stimme.** Die Dateien in `assets/audio/stimme/` sind neu erzeugt: Hoehen jetzt ab 3300 Hz weg statt ab 4500 Hz.
+
+Angeschaut: Probelauf, Absturz aus 20 Flugkraft (6000 Pixel): Musik bei 0 s -12 dB, 0,5 s -21,7, 1 s -31,2, 1,5 s -40,9, 2 s -50,4, Aufprall bei 2,50 s mit -60 dB und angehalten. Mit einem Fang im Liegen: wieder an, angehalten false. Gehoert: nein (UNGEPRUEFT).
+
+**Fragen.** 1. Warum ist die Ausblend-Dauer genau `strecke / falltempo`?
+
+
+## Der Erzaehler: Vorgeschichte im Hauptbildschirm, unterbrechbar, Schluss im All (29.11.2026)
+
+Philipp: Im Hauptbildschirm erzaehlt eine Stimme die Vorgeschichte. Faengt man die erste Fliege, wird sie unterbrochen. Nach einem Absturz, wenn der Forscher wieder steht, raeuspert sie sich und macht genau bei dem Wort weiter. Im All sagt sie den Schluss. Text Anfang: "There once was a researcher. He believed that flies, with their tiny wings, could never possibly fly, and that they therefore had to be aliens, so he made it his life's mission to capture them and explore outer space." Schluss: "Of course he ended up before the cosmic court, and was sent to space prison for eternity."
+
+**Die Toene** (`assets/audio/stimme/`, mit eSpeak NG erzeugt, vorlaeufig Stimme englisch, Tempo 130, bis Philipp aus der Hoerprobe waehlt): `erzaehler_anfang.wav` (15,8 s), `erzaehler_ende.wav` (6,5 s), `raeuspern.wav` ("Ähem" mit der deutschen Stimme, Philipps Wahl). Zum Anfang gehoert `erzaehler_anfang.json`: die Startzeit jedes der 37 Woerter, beim Erzeugen von eSpeak gemeldet.
+
+**Neue Datei `skripte/erzaehler.gd`** (Knoten `Erzaehler` in `spiel.tscn`, darunter drei Abspieler `Anfang`, `Raeuspern`, `Ende`, je -2 dB, Kanal Effekte).
+- `wortzeiten`: die 37 Startzeiten aus der JSON-Datei, in der Szene als `PackedFloat32Array` eingetragen.
+- `static var ab_wort` und `static var fertig`: wie `schon_gezeigt` in `intro.gd` gehoeren sie dem Skript und ueberleben das Neuladen nach einem Absturz.
+- `_ready`: Kommt gleich die Einleitung, wartet er (wie die Musik); sonst `starten()`. Der Knoten steht vor `Intro`, darum laeuft sein `_ready` zuerst.
+- `starten()`: Ist die Geschichte schon ganz erzaehlt (`fertig`), nichts. Sonst `warten` (1 s), dann bei `ab_wort > 0` erst `Raeuspern` und `await $Raeuspern.finished` (warten, bis es zu Ende ist), dann `$Anfang.play(sekunde)`: spielt ab der Startzeit des Wortes, `vorlauf` (0,03 s) frueher. Nach jedem Warten prueft `if not laeuft`, ob er inzwischen unterbrochen wurde.
+- `unterbrechen()`: `get_playback_position()` ist die Stelle im Ton. Die `while`-Schleife zaehlt so lange weiter, wie das naechste Wort schon vor der Stelle angefangen hat: Heraus kommt das Wort, in dem er gerade war. Das merkt er sich in `ab_wort` und hoert auf.
+- `zu_ende()`: haengt am Signal `finished` von `Anfang`: einmal ganz erzaehlt, `fertig = true`.
+- `ende()`: unterbricht (falls er noch erzaehlt) und spielt `Ende`.
+
+**Wo er gerufen wird.** `intro.gd`, `ablauf()`: nach der Einleitung `get_node("../Erzaehler").starten()`. `spiel.gd`, `losgehen()` (erster Fang): `$Erzaehler.unterbrechen()`. `spiel.gd`, im All: `steigen.tween_callback($Erzaehler.ende)`, im selben Moment wie die Untertasse (`Kanone/Ende.starten`). Nach einem Absturz laedt `neustart` die Szene neu, wenn er aufgestanden ist: Erst dann beginnt er wieder, vorher ist es still.
+
+Angeschaut: Probelauf: Einleitung weg, 1 s spaeter (3,24 s nach Start) beginnt er. Fang bei 5,02 s im Text: gemerkt Wort 11 "wings" (beginnt 4,95 s), er ist still. Neu geladen: nach 0,88 s Raeuspern, danach weiter bei 4,92 s im Text. Zu Ende erzaehlt: `fertig` true, nach dem naechsten Neustart sagt er nichts mehr. Im All: `Ende` spielt. Gehoert: nein (UNGEPRUEFT).
+
+**Fragen.** 1. Warum muss nach jedem `await` geprueft werden, ob er noch `laeuft`? 2. Warum sind `ab_wort` und `fertig` `static`?
+
+**Nachtrag Erzaehler: Philipps eigene Stimme mit Michael-Schnipseln (29.11.2026).** Philipp hat den Text selbst in vier Teilen eingesprochen (`assets/audio/sfx/raw/erzaehler-teil1.wav` bis `4`, bleiben unveraendert). Drei Stellen spricht "Michael" (eSpeak-Stimme `en+Michael`, Philipp: "wie der das ausspricht"): `assets/audio/stimme/michael_researcher.wav`, `michael_had_to_be_aliens.wav` ("therefore had to be aliens"), `michael_eternity.wav`.
+- Zusammengesetzt (Hilfsskript ausserhalb des Repos): Anfang = Teil 1 ("There once was a") + Michael "researcher" + Teil 2 + Michael "therefore had to be aliens" + Teil 3. Schluss = Teil 4 + Michael "eternity".
+- Philipps Teile wie bei "Thanks to": Pixelstufe leicht und Toaster. Vorher werden die Pausen zwischen seinen Woertern weich stumm geschaltet, sonst wuerde das leise Rauschen des Mikros mit verstaerkt. Michael bleibt unveraendert. Alle Stuecke gleich laut.
+- `wortzeiten` am Knoten `Erzaehler` sind jetzt 25 **Einsatzpunkte**: fuer Philipps Aufnahme gibt es keine Wortzeiten aus eSpeak. Ein Einsatzpunkt ist jede Stelle, an der nach mindestens 80 ms Ruhe wieder Stimme kommt, also meist ein Wortanfang oder der Anfang einer Wortgruppe. Am Code nichts geaendert.
+Teil 1 hat Philipp danach neu aufgenommen (`raw/erzaehler-teil1-v2.wav`, die erste Fassung bleibt liegen); der Erzaehler ist damit neu gebaut, `wortzeiten` neu eingetragen.
+Angeschaut: Anfang 17,27 s, Schluss 5,97 s (erste Fassung); die Pausen sind still (-96 dB), die Stimme liegt durchgehend bei -15 bis -25 dB. Probelauf: Unterbrechung bei 9,57 s, weiter ab dem Einsatzpunkt 8,99 s. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Erzaehler: tiefer und voller, "Podcast-Stimme" (29.11.2026).** Philipp: Seine Stimme klingt "zu jung", das Rauschen ist "zu heftig", sie soll "voller ... mehr so eine Podcast-Stimme" klingen. Teil 1 noch zweimal neu aufgenommen (`raw/erzaehler-teil1-v3.wav`, `-v4.wav`; alle Fassungen bleiben liegen, gebaut wird mit v4).
+- Seine Teile: 0,89-mal so schnell abgespielt (11 Prozent tiefer und etwas langsamer). Statt Toaster jetzt "Podcast": tiefe Rumpelgeraeusche unter 80 Hz weg, Tiefen um 150 Hz +6 dB (voller), nur leicht angewaermt statt stark verzerrt, ein Kompressor (was lauter als -24 dB ist, wird auf ein Drittel des Ueberschusses gedrueckt: gleichmaessiger, dichter), Hoehen ab 9000 Hz weg. Darunter 25 Prozent der Toaster-Fassung fuer etwas Spiel-Charakter. Michael bleibt unveraendert.
+- `wortzeiten` am Knoten `Erzaehler`: 19 Einsatzpunkte (die volle Stimme hat weniger kleine Pausen). Am Code nichts geaendert.
+Angeschaut: Anfang 19,85 s, Schluss 6,62 s. Gemessen: Anteil unter 250 Hz vorher (Toaster) -14 dB, jetzt -3 dB. Gehoert: nein (UNGEPRUEFT; Philipps Wahl aus drei Fassungen ist noch offen, eingebaut ist vorerst P1).
+
+
+## Erzaehler umgebaut: Text Satz fuer Satz, nur Schluesselwoerter gesprochen (29.11.2026)
+
+Philipp: Die gesprochene Erzaehlung (auch mit eigener Stimme) gefaellt ihm nicht. Stattdessen Text, und nur Schluesselwoerter spricht die Stimme "Michael". Gewaehlt: Text Z11, Satz fuer Satz (Z22), beim ersten Fang weg, nach dem Absturz weiter beim unterbrochenen Satz (Z31). Der Schluss kommt erst im All.
+
+**Text** (in `spiel.tscn` am Knoten `Erzaehler`, `saetze_anfang` und `saetze_ende`; geschweifte Klammern = Schluesselwort):
+- "There once was a {researcher}." / "He thought {flies} were {strange}: with their tiny wings, they could never possibly fly," / "so they {therefore had to be aliens}."
+- Schluss: "But in the end, the {flies} {captured} the {researcher}," / "and he was sent to {space prison} for {eternity}."
+
+**Stimme.** `assets/audio/stimme/michael_*.wav`, eSpeak-Stimme `en+Michael`. Jedes Wort ist aus einem ganzen Satz geschnitten (klingt natuerlicher als ein einzeln gesprochenes Wort). `michael_eternity.wav` ist monoton gesprochen (Tonhoehen-Schwankung 0; gemessen: die mittlere Haelfte der Toene liegt in 0,5 statt 1,2 Halbtoenen). Die gesprochene Erzaehlung (`erzaehler_anfang/ende.wav`, `.json`) ist geloescht; Philipps Aufnahmen bleiben in `raw/`.
+
+**`skripte/erzaehler.gd`, neu geschrieben.** Der Knoten `Erzaehler` ist jetzt ein `CanvasLayer` (liegt wie ein Bildschirm-Bild ueber dem Spiel) mit `Satz` (RichTextLabel unten auf der Wiese, Spielschrift 46, weiss mit dunklem Rand, mittig), `Stimme` und `Raeuspern`.
+- `erzaehlen(saetze, woerter, beginn, meiner)`: zeigt ab Satz `beginn` jeden Satz (`farbig` macht aus `{` und `}` den Farbbefehl `[color=...]`), blendet ihn ein, spricht seine Schluesselwoerter nacheinander (`await $Stimme.finished`, dazwischen `wortpause`), laesst ihn so lange stehen, bis die Lesezeit um ist (`je_wort` Sekunden je Wort, mindestens `mindestens`), blendet aus, Pause. Welches Wort dran ist, zaehlt `wort`; beim Weitermachen werden die Schluesselwoerter der Saetze davor mit `count("{")` uebersprungen.
+- `lauf` und `noch_dran(meiner)`: Jedes Erzaehlen merkt sich die Nummer, die beim Start galt. `unterbrechen` und `ende` zaehlen `lauf` hoch. Nach jedem `await` fragt das Erzaehlen `noch_dran`: Ist die Zahl eine andere, hoert es auf. Ohne das koennte ein unterbrochenes Erzaehlen, das noch auf `$Stimme.finished` wartet, spaeter beim Schluss wieder aufwachen und dazwischenreden.
+- `static var ab_satz`, `static var fertig`: ueberleben das Neuladen. `starten()`: bei `ab_satz > 0` erst Raeuspern. Wurde die Vorgeschichte ganz erzaehlt, `fertig`.
+- `unterbrechen()`: nur waehrend der Vorgeschichte; Stimme aus, Satz in 0,2 s weg, `ab_satz` bleibt beim aktuellen Satz.
+- Aufrufe wie bisher: `intro.gd` (starten nach dem Logo), `spiel.gd` `losgehen` (unterbrechen), im All (`ende`).
+
+Angeschaut: Probelauf im Fenster: 1,2 s "researcher", Satz 1; 4,5 s Satz 2 mit "flies", "strange"; Fang bei 7 s: Satz weg, gemerkt Satz 2. Neu geladen: 1,1 s Raeuspern, dann Satz 2 mit "flies", "strange", danach Satz 3 mit "therefore had to be aliens", `fertig` true. Im All: Satz 1 mit "flies", "captured", "researcher", Satz 2 mit "space prison", "eternity". Bild: Satz unten auf der Wiese, zweizeilig, lesbar, Schluesselwoerter gelb. Gehoert: nein (UNGEPRUEFT).
+
+**Fragen.** 1. Wozu braucht es `lauf` und `noch_dran`, wenn es doch `vorgeschichte` gibt? 2. Wie findet `erzaehlen` beim Weitermachen ab Satz 2 das richtige gesprochene Wort?
+
+**Nachtrag Erzaehler: kuerzer, immer von vorn, Ausklingen beim ersten Treffer (29.11.2026).** Philipp: Satz 2 endet bei "strange"; knapper, damit die gesprochenen Woerter zusammen eine Geschichte ergeben; nach jedem Absturz von vorn (kein Raeuspern, kein Weitermachen); beim ersten Treffer mit der Kanone ausblenden statt abrupt stoppen.
+- Text: "There once was a {researcher}." / "He thought {flies} were {strange}." / "So they {therefore had to be aliens}."
+- `erzaehler.gd`: `ab_satz`, `fertig` und das Raeuspern sind raus (auch Knoten `Raeuspern` und `raeuspern.wav`). `starten` erzaehlt immer vom ersten Satz; nach einem Absturz laedt die Szene neu und ruft es wieder. Knapper: `blenddauer` 0,3, `pause` 0,1, `je_wort` 0,28, `mindestens` 1,4, `wortpause` 0,05.
+- Neu `ausklingen()` statt `unterbrechen()`: Satz und Stimme in `ausklingdauer` (0,6 s) weg; die Stimme mit einem Tween auf -40 dB, dann `stop`. `stimme_db` merkt sich die normale Lautstaerke, `ende()` stellt sie fuer den Schluss wieder her.
+- `start_totale.gd`: neues Signal `erste_fliege_getroffen`, gesendet in `erster_treffer`, sobald die Nadel in der ersten Fliege steckt. `spiel.gd` verbindet es in `_ready` mit `$Erzaehler.ausklingen`. `losgehen` ruft ebenfalls `ausklingen` (dann laeuft nichts mehr, es passiert nichts).
+Angeschaut: Probelauf: Vorgeschichte jetzt 6,6 s statt rund 12 s. Treffer bei 4,2 s: nach 0,2 s Text 44 Prozent und Stimme -15 dB, nach 0,6 s weg und -40 dB. Neu geladen: wieder ab "researcher", alle drei Saetze. Im All: Schluss mit normaler Lautstaerke. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Musik beim Absturz: erst kurz vor dem Aufprall ausklingen (29.11.2026).** Philipp: Die Musik war "schon unhörbar, bevor man überhaupt aufprallt". Grund: Sie wurde gleichmaessig in Dezibel leiser (-12 bis -60 dB); ab etwa -45 dB hoert man sie kaum noch, das war nach gut der Haelfte des Falls.
+- `musik.gd`: neu `abklingen` (0,8 s). `ausblenden(dauer)` wartet erst `dauer - abklingen` (`tween_interval`), dann geht `volume_linear` (die Lautstaerke als Faktor, 1 = wie jetzt, 0 = still) in `abklingen` Sekunden auf 0. Als Faktor gleichmaessig leiser zu werden heisst: bis kurz vor Schluss hoerbar.
+- `weiter()`: Still ist in Dezibel minus unendlich; davon kann der Tween in `blenden` nicht rechnen. Darum vorher auf -60 dB setzen.
+Angeschaut: Probelauf, Fall 2,5 s: bis 1,7 s -12 dB, 2,0 s -16 dB, 2,25 s -22 dB, Aufprall 2,50 s still und angehalten. Still, dann `weiter`: nach 1,7 s wieder -12 dB, spielt. Gehoert: nein (UNGEPRUEFT).
+
+
+## Fang-Ton, Logo-Toene zurueck, "flies" monoton, "strange" sauber geschnitten (29.11.2026)
+
+**Fang-Ton.** Philipps Aufnahme `raw/fang.wav`: ein Knall (1,720 bis 1,770 s, hell und laut), danach 0,1 s Nachklang. Philipp: Der Knall soll raus, nur das Danach bleibt; der Knall wird spaeter durch eine eigene Aufnahme ersetzt. Geschnitten: 1,768 bis 1,885 s, `assets/audio/sfx/fang_nachklang.wav`.
+- `szenen/nadel.tscn`: neuer Knoten `TonFang` (-6 dB, Kanal Effekte).
+- `nadel.gd`, `aufspiessen` (die Fliege ist gefangen): zusaetzlich `$TonFang.play()`. Bei einem Boss-Treffer, der ihn noch nicht faengt (`stecken_in`), nicht.
+
+**Logo-Toene.** Philipp will sie wieder (sie waren mit allen alten Toenen ausgebaut, siehe `ALTE_TOENE.md`). In `szenen/intro.tscn` haben `TonAn` und `TonAus` wieder ihren `stream`, jetzt mit -10 dB statt 0 dB (er fand sie "viel zu laut"). `intro.gd`, `zeigen`: `an.play()` kommt erst nach `await herein.finished`, also wenn der Glitch vorbei und das Logo ganz zu sehen ist (vorher kam der Ton, bevor man das Logo sah). Die Dateien sind weiter nicht im Repo (Lizenz), beim Build werden sie hineinkopiert (WERKZEUGE.md P6).
+
+**Stimme.** `michael_flies.wav` neu: aus einem monoton gesprochenen Satz (Tonhoehen-Schwankung 0; gemessen 0,2 statt 3,3 Halbtoene). `michael_strange.wav` neu geschnitten: Der Schnitt beginnt jetzt an der stillen Luecke vor dem Wort (1,161 s); vorher fing er 22 ms frueher an und hatte noch das "r" von "were".
+
+Angeschaut: Probelauf: Logo-Ton bei Glitch-Staerke 0 (Logo ganz da), Wegzapp-Ton beim Hinausglitchen, beide -10 dB. `TonFang` in der Nadel mit 0,12 s. Beide Schnipsel beginnen bei -90 dB. Gehoert: nein (UNGEPRUEFT).
+
+
+## "Settings" und "Restart" wieder ganze Bretter; Ansage "... off" (29.11.2026)
+
+Philipp: Bei "Settings" und "Restart" soll ein Klick irgendwo aufs Brett treffen, bei den anderen Knoepfen nicht. Beim Ausixen sagt die Stimme "Music off" bzw. "Sound effects off", auch wenn die Effekte dabei ausgehen.
+
+**`skripte/einstellungen.gd`.**
+- `_input`: Restart und Schliessen fragen wieder `get_global_rect()` des ganzen Schilds (`$Titel/Restart`, `$Titel`) statt der Schrift.
+- `holz_klopfen`: Neu `bretter_als_knopf` (`$Titel`, `$Titel/Restart`): irgendwo darauf hell. Die beiden stehen nicht mehr bei `knoepfe` und `bretter`.
+- `umrisse_zeigen`: Fuer die Schrift von "Settings" und "Restart" gilt als Flaeche das ganze Schild (`get_parent()`, das Schild ist die Eltern-Node der Schrift).
+- Neu `ansage_musik_aus`, `ansage_sfx_aus`. `bind` haengt jetzt beide Ansagen an (an und aus). `wort_geklopft(stumm, ansage_an, ansage_aus)` spielt beim Ausixen die Aus-Ansage, sonst die An-Ansage.
+- `szenen/spiel.tscn`: Knoten `Ansage` ohne `bus`-Zeile, also Master. Darum hoert man "Sound effects off" noch, obwohl der Kanal Effekte da schon stumm ist, und "Music on" auch bei ausgeschalteten Effekten. Die Ansagen folgen damit nicht mehr dem SFX-Regler. Neue Dateien `assets/audio/stimme/music_off.wav`, `sound_effects_off.wav` (gleiche Stimme wie "on").
+
+Angeschaut: Probelauf: Music aus: ganz dumpf, `music_off.wav` ueber Master; an: hell, `music_on.wav`. SFX aus: Effekte stumm, `sound_effects_off.wav` ueber Master; an: `sound_effects_on.wav`. Ecke des Restart-Bretts: hell, Neustart ausgeloest. Ecke des Settings-Bretts: weisser Rand (16), hell, schliesst. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Fang-Ton mit Philipps Knall-Ersatz; Ansagen schneller (29.11.2026).**
+- Knall-Ersatz: Philipps Aufnahme `raw/fang-knall-ersatz.wav`, geschnitten 0,515 bis 0,78 s (`assets/audio/sfx/fang_ersatz.wav`, Zwischenschritt). Zusammengemischt zu `assets/audio/sfx/fang.wav` (0,265 s): der neue Ton an der Stelle des alten Knalls, der Nachklang aus `raw/fang.wav` 48 ms nach dessen Beginn, wie im Original. Der Nachklang steht zum neuen Ton im selben Lautstaerke-Verhaeltnis wie vorher zum Knall (gleiche Spitzen). `nadel.tscn`: `TonFang` spielt jetzt `fang.wav`; `fang_nachklang.wav` ist geloescht.
+- Ansagen "Music on/off", "Sound effects on/off" neu mit Tempo 185 statt 150 (Philipp: "ein bisschen schneller"), z. B. "Music on" 0,69 statt 0,87 s.
+Angeschaut: `fang.wav` 0,02 bis 0,26 s Ton, Spitze -1 dB. Gehoert: nein (UNGEPRUEFT).
+
+
+## Ton fuer "Congratulations, you made it" (29.11.2026)
+
+Philipps Aufnahme `raw/congratulations.wav`, bearbeitet wie bei "Thanks to" (Pausen stumm, Pixelstufe leicht, Toaster): `assets/audio/sfx/congratulations.wav`, 1,08 s. Eingebaut wird er von einem anderen Chat zusammen mit dem Text und dem Konfetti in `ende.gd`/`ende.tscn` (nach dem Kleinwerden des Forschers, vor der Untertasse); die Erklaerung dazu steht dort. In diesem Schritt ist am Code nichts geaendert.
 
 
 ## Glueckwunsch im Finale: "Congratulations, you made it!" (29.11.2026)
@@ -10073,6 +10352,49 @@ Philipp: Am Ende, nachdem der Forscher klein zu sehen ist und bevor die Untertas
 Angeschaut: Schnellcheck PASS (`ende.gd`), Verify PASS. Im Fenster (Ende von Hand gestartet): Nach 3,9 s steht der Text oben mit Konfetti, unten der Erzaehler; nach 5,2 s ist der Text weg, das Konfetti faellt noch. Den Ton selbst habe ich nicht abgehoert (UNGEPRUEFT).
 
 **Fragen.** 1. Warum liegt der Text in einem `CanvasLayer` und nicht einfach im Knoten `Ende`? 2. Was wuerde passieren, wenn in `starten()` das `await` vor `glueckwunsch()` fehlte?
+
+**Nachtrag Fang-Ton: nur noch der zweite Ton (29.11.2026).** Philipp: "Lass das mit dem Layering ... Der erste kann weg." `assets/audio/sfx/fang.wav` ist jetzt nur noch sein Knall-Ersatz (`raw/fang-knall-ersatz.wav`, 0,515 bis 0,78 s), ohne den Nachhall aus `raw/fang.wav`. Am Code nichts geaendert (`TonFang` in `nadel.tscn` spielt weiter `fang.wav`). Die Aufnahme `raw/fang.wav` bleibt liegen.
+
+
+## Gras-Rascheln: Klick aufs Gras der Einstellungen, Schuss ins Gras im Hauptmenue (29.11.2026)
+
+Philipps Aufnahme `raw/gras.wav` (sehr leise, das Rascheln liegt nur 1 bis 4 dB ueber dem Rauschen des Mikros), geschnitten 0,14 bis 0,83 s und lauter gemacht: `assets/audio/sfx/gras.wav`. Das Rauschen ist dabei mit lauter geworden.
+
+- `szenen/spiel.tscn`: zwei neue Abspieler mit `gras.wav`, -6 dB, Kanal Effekte, `max_polyphony = 3`: `Einstellungen/GrasTon` und `Kanone/TonGras`.
+- `einstellungen.gd`, `holz_klopfen`: Liegt der Klick auf keinem Knopf und keinem Brett, aber auf `$Wand/Wiese`, spielt `$GrasTon`.
+- `nadel.gd`: neues Signal `ins_gras`, neue Variablen `gras_ab` (Vorgabe `INF`: kein Gras) und `im_gras`. Nach den Schritten eines Bildes rechnet `get_global_transform_with_canvas().origin` die Lage der Nadel auf den Bildschirm um (mit Kamera und Zoom). Ist sie tiefer als `gras_ab`, meldet sie einmal `ins_gras`.
+- `start_totale.gd`: neues `@export var gras_ab = 810` (Oberkante der Wiese in der Totale). Beim Schuss bekommt die Nadel diesen Wert, und `ins_gras` wird mit `TonGras.play` verbunden. Im Spiel in der Luft gibt es kein Gras: Dort bleibt `gras_ab` bei `INF`.
+
+Angeschaut: Probelauf: Nadel nach unten: Rascheln nach 0,35 s bei Bildschirmhoehe 819; nach oben: keins. Einstellungen: Klick aufs Gras raschelt, Klick aufs Dank-Brett klopft. Gehoert: nein (UNGEPRUEFT).
+
+
+## Ton der Drahtrolle: laeuft an und aus wie ein Motor (29.11.2026)
+
+Philipp: Solange sich die Drahtrolle der Kanone dreht, soll leise sein Ton laufen (er hat ihn lang aufgenommen). Am Anfang von ganz tief auf normal, am Ende wieder tief, etwas langsamer, und ein- und ausblenden.
+
+**Der Ton.** `raw/draht.wav` (9,4 s, gleichmaessig). Daraus eine Schleife, `assets/audio/sfx/draht.wav` (8,45 s): 0,3 bis 9,0 s, die letzten 250 ms werden in den Anfang ueberblendet, damit die Naht nicht knackt. In `draht.wav.import` steht `edit/loop_mode=2`: Godot spielt die Datei in einer Schleife vorwaerts.
+
+**`szenen/spiel.tscn`.** Neuer Knoten `Kanone/TonDraht`, -16 dB (leise), Kanal Effekte.
+
+**`skripte/kanone.gd`.**
+- Neu `draht_tief` (0,5), `draht_anlauf` (0,15 s), `draht_auslauf` (0,25 s), `draht_laeuft`, `draht_db` (die normale Lautstaerke, in `_ready` gemerkt), `draht_blende` (der laufende Tween).
+- `draht_zeigen()`: Gibt es ziehende Nadeln (die Rolle dreht sich) und laeuft der Ton noch nicht: `draht_anlaufen()`. Gibt es keine mehr und laeuft er: `draht_auslaufen()`.
+- `draht_anlaufen()`: startet den Ton tief (`pitch_scale` 0,5: halb so hoch und halb so schnell) und leise (-40 dB) und zieht beides in `draht_anlauf` Sekunden auf normal. `set_parallel(true)`: beide Werte gleichzeitig. Laeuft der Ton noch vom Auslaufen, wird er nicht neu gestartet, sondern nur wieder hochgezogen.
+- `draht_auslaufen()`: zieht Tonhoehe und Lautstaerke in `draht_auslauf` Sekunden herunter; `chain()` heisst: erst danach `stop`.
+
+Angeschaut: Probelauf: Anlauf in 0,17 s von Tonhoehe 0,52 und -39 dB auf 1,00 und -16 dB. Auslauf: nach 0,08 s 0,83 und -24 dB, nach 0,24 s 0,51 und -39 dB, nach 0,32 s aus. Datei laeuft als Schleife (8,45 s). Gehoert: nein (UNGEPRUEFT).
+
+
+## Abschuss-Ton (29.11.2026)
+
+Philipps Aufnahme `raw/schuss.wav`, ein kurzer Schlag bei 1,08 s, geschnitten 1,055 bis 1,21 s: `assets/audio/sfx/abschuss.wav` (0,155 s). `szenen/spiel.tscn`, Knoten `Kanone/TonSchuss` (war seit dem Ausbau der alten Toene stumm): jetzt `abschuss.wav`, -6 dB, `max_polyphony = 3` (schnelle Schuesse schneiden sich nicht ab). Am Code nichts geaendert: `kanone.gd` (im Spiel) und `start_totale.gd` (Hauptbildschirm) spielen beim Schuss beide `TonSchuss`. Die alte Datei `schuss.wav` bleibt fuer den Vergleich liegen (`ALTE_TOENE.md`).
+Angeschaut: Schnitt 0,02 bis 0,15 s Ton. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Abschuss: Nachlauf direkt danach (29.11.2026).** Philipps zweite Aufnahme `raw/schuss-danach.wav` (Ton bei 3,15 bis 4,8 s, sehr leise: nur 2 bis 9 dB ueber dem Rauschen des Mikros). Philipp: Er kommt direkt nach dem Abschuss, und "ab der Hälfte ... leiser werden, dass man den letzten Ton ... gerade noch so hören kann".
+- `assets/audio/sfx/abschuss_mit_nachlauf.wav` (1,78 s): der Abschuss bis zu seinem Ende, direkt danach der Nachlauf, auf dieselbe Lautheit gebracht (+21 dB) und ab seiner Haelfte gleichmaessig in Dezibel leiser bis -24 dB am Ende. Eine Datei, weil beide immer zusammen und nacheinander kommen.
+- Die Pausen wurden nicht stumm geschaltet: Ton und Rauschen sind fast gleich laut, das Stummschalten haette den halben Ton mit weggenommen. Darum rauscht der Nachlauf hoerbar mit (Rauschen nach dem Lautermachen etwa -28 dB, Ton -21 bis -25 dB).
+- `szenen/spiel.tscn`: `ext_resource` `abschuss_ton` zeigt jetzt auf diese Datei. `TonSchuss` und der Code bleiben, wie sie sind.
+Angeschaut: Pegel je 0,1 s: -22 -27 -21 -22 -23 -22 -23 -24 -25 -26 -28 -30 -34 -38 -41 -44 -47. Gehoert: nein (UNGEPRUEFT).
 
 
 ## Space Prison: Lichtsprung und Zelle nach der Untertasse (29.11.2026)
@@ -10125,6 +10447,40 @@ Angeschaut: Schnellcheck PASS (`ende.gd`, `dank.gd`), Verify PASS. Im Fenster: d
 **Fragen.** 1. Warum liegen die Planeten hinter dem Forscher, aber vor der Pappe? 2. Warum gleitet der zweite Planet spaeter los, obwohl beide Tweens in derselben Schleife entstehen? 3. Warum gibt es fuer "Thanks to" eigene, kleinere Bilder?
 
 
+## Schuss ins Leere: Nadel und Draht unter der Kanone, Draht reisst ab und fliegt aus dem Bild; Lautstaerken (29.11.2026)
+
+Philipp: Der Nachlauf nach dem Abschuss ist "noch deutlich zu laut", das Surren der Drahtrolle darf lauter. Nagel und Draht liegen ueber der Kanone, sollen darunter. Beim Schuss ins Leere verschwinden Nagel und Draht, sobald der Nagel aus dem Bild ist; den Draht sieht man dabei noch, er verschwindet mitten im Bild.
+
+**Lautstaerken.** `abschuss_mit_nachlauf.wav` neu: der Nachlauf 12 dB leiser (jetzt etwa -30 statt -21 dB, der Abschuss bleibt). `szenen/spiel.tscn`, `Kanone/TonDraht`: -11 statt -16 dB.
+
+**Ebene.** `kanone.gd` und `start_totale.gd`: Nach `add_child(nadel)` schiebt `move_child(nadel, ...get_index())` die Nadel in der Liste direkt vor die Kanone. Godot zeichnet Geschwister der Reihe nach; was vorher steht, liegt darunter.
+
+**Abreissen.** `nadel.gd`:
+- Neu `var abgerissen`. Erreicht die Nadel ohne Treffer ihre `reichweite`, ruft `fliegen_pruefen` jetzt `abreissen()` statt `queue_free()`: `anker = null`. Ohne Anker spannt `faden_spannen` den Draht nicht mehr neu; er behaelt seine Form und fliegt als Kind der Nadel mit.
+- Abgerissen trifft sie keine Fliegen mehr. Geloescht wird sie erst, wenn `draht_aus_dem_bild()` true ist: Jeder Punkt des Drahts wird mit `get_global_transform_with_canvas()` auf den Bildschirm umgerechnet; liegt keiner mehr in `get_visible_rect()` (und die Nadel auch nicht), ist er draussen. Zur Sicherheit spaetestens nach der vierfachen Reichweite.
+- `kanone.gd`, `draht_zeigen`: Eine abgerissene Nadel zieht keinen Draht mehr; die Rolle bleibt stehen, das Surren laeuft aus.
+
+Angeschaut: Probelauf im Spiel ohne Fliegen: Nadel an Stelle 5, Kanone an Stelle 6 (darunter). Abriss nach 0,68 s, Rolle steht. Danach wandert der Draht jedes Bild um etwa 9 Pixel nach oben (unteres Ende 180, 171, ... 9) und die Nadel wird geloescht, als sein unteres Ende den oberen Bildrand erreicht. Surren dabei im Auslaufen. Gehoert: nein (UNGEPRUEFT). Bild: im Probelauf weiss, Optik darum UNGEPRUEFT.
+
+
+## Aufprall auf die Wiese (29.11.2026)
+
+Philipps Aufnahme `raw/aufprall.wav` (Schlag bei 0,2 bis 0,4 s). Philipp: zusammen mit dem Gras-Rascheln, wenn man auf die Wiese faellt; "noch tiefer ..., dumpfer und ein bisschen länger".
+- `assets/audio/sfx/aufprall.wav` (0,89 s): geschnitten, dann 0,7-mal so schnell abgespielt (etwa 6 Halbtoene tiefer und 40 Prozent laenger), Hoehen ab 1500 Hz weg (dumpfer), zusammengemischt mit `gras.wav` (6 dB leiser als der Aufprall).
+- `szenen/spiel.tscn`: neuer Knoten `Ton/Aufprall`, -4 dB, Kanal Effekte.
+- `spiel.gd`, `aufstehen()` (der Moment des Aufpralls, mit dem Wackeln der Kamera): zusaetzlich `$Ton/Aufprall.play()`.
+Gehoert: nein (UNGEPRUEFT).
+
+
+## Matsch: Fliegen vom Felsen zerquetscht (29.11.2026)
+
+Philipps Aufnahme `raw/matsch.wav` (von ihm schon zugeschnitten, 0,34 s), nur auf die Lautheit der Effekte gebracht: `assets/audio/sfx/matsch_philipp.wav` (die alte `matsch.wav` bleibt fuer den Vergleich liegen, `ALTE_TOENE.md`). `szenen/spiel.tscn`, `Hindernisse/TonMatsch` (war stumm): jetzt diese Datei, -6 dB. Am Code nichts geaendert: `hindernis.gd` spielt `TonMatsch`, wenn ein Stein Fliegen trifft. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Aufprall: neue Aufnahme, tiefer, dumpfer, lauter, Gras leiser (29.11.2026).** Neue Aufnahme `raw/aufprall-v2.wav` (die erste bleibt liegen). `aufprall.wav` neu: 0,55-mal so schnell (etwa 10 Halbtoene tiefer), Hoehen ab 900 Hz weg, das Gras setzt mit dem Aufprall ein und liegt 14 dB darunter (vorher 6). `Ton/Aufprall` 0 dB statt -4 dB. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Thanks to: Ansage fuer Laura (29.11.2026).** Ein anderer Chat hat Laura als elften Namen ergaenzt. `assets/audio/stimme/name_laura.wav` (gleiche Stimme), in `spiel.tscn` als elfter Eintrag in `namen_ansagen`. Probelauf: 11 Namen, 11 Ansagen; vom ersten Namen zurueckgeblaettert landet man bei Laura und hoert `name_laura.wav`.
+
+
 ## Absturz: Er faellt gleich in der Groesse und an der Stelle, wo er landet (29.11.2026)
 
 Philipp: Beim Fallen ging der Forscher "von einer Groesse zu der anderen", er war vorher groesser oder hoeher und ist dann "so runtergeklitscht". Gewuenscht: gleich in der Groesse fallen, in der er auf der Wiese landet, an derselben Stelle.
@@ -10142,3 +10498,8 @@ Philipp: Beim Fallen ging der Forscher "von einer Groesse zu der anderen", er wa
 Angeschaut: Schnellcheck PASS (`spiel.gd`), Verify PASS. Gemessen nachher bei 8 und 20 Flugkraft: ab dem Hereinkommen durchgehend 390 Pixel hoch (liegend: 390), Oberkante 593 bis 601 (das ist das Absturz-Wackeln), liegend 599. Im Bild: Er faellt gleich gross, die Wiese faehrt unter ihm herein, er landet ohne Sprung.
 
 **Fragen.** 1. Warum wird er waehrend des Falls *groesser* gemacht, obwohl er auf dem Bildschirm gleich gross bleiben soll? 2. Was zeigt die Formel fuer `landeplatz`, wenn die Kamera gar nicht gezoomt ist (Zoom 1, Versatz 0)?
+
+**Nachtrag Aufprall: schwerer Koerper (29.11.2026).** Philipp: "sehr viel tiefer und dumpfer ... richtig nach einem schweren Körper". Drei Stufen zum Anhoeren, im Spiel vorerst Stufe 2. `aufprall.wav` jetzt: die Aufnahme 0,32-mal so schnell (etwa 20 Halbtoene tiefer), Hoehen ab 380 Hz weg (dreimal gefiltert, steiler), dazu ein erzeugter tiefer Schlag (Sinus, der in 0,06 s von 75 auf 38 Hz faellt und in 0,45 s ausklingt), das Gras 14 dB darunter; 1,17 s. Stufe 1: 16 Halbtoene, ab 500 Hz, ohne Schlag. Stufe 3: 23 Halbtoene, ab 280 Hz, staerkerer Schlag. Am Code nichts geaendert. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Aufprall: Stufe 1, lauter (29.11.2026).** Philipp waehlt Stufe 1 (16 Halbtoene tiefer, Hoehen ab 500 Hz weg, ohne erzeugten Schlag, Gras 14 dB darunter; 0,94 s) und "deutlich lauter". `Ton/Aufprall` jetzt +8 dB (ueber 0: lauter als die Datei; der Limiter auf Master haelt die Summe unter 0 dB). Gehoert: nein (UNGEPRUEFT).
+

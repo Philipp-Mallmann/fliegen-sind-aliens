@@ -22,6 +22,23 @@ var steigt: bool = false
 # Die Nadeln, die gerade noch Draht aus der Kanone ziehen: Sie fliegen und stecken noch nicht.
 var ziehende: Array[Node2D] = []
 
+# Der Ton der Drahtrolle (Knoten TonDraht, Philipps Aufnahme als Schleife, Philipp 29.11.). Er laeuft, solange sich die
+# Rolle dreht. Am Anfang laeuft er tief und leise an, am Ende wird er tiefer, langsamer und leiser, wie ein Motor.
+# tief: so tief und langsam ist er beim An- und Auslaufen (1 waere normal). anlauf und auslauf in Sekunden.
+@export var draht_tief: float = 0.5
+@export var draht_anlauf: float = 0.15
+@export var draht_auslauf: float = 0.25
+# true heisst: Die Rolle dreht sich gerade (und der Ton laeuft oder laeuft an).
+var draht_laeuft: bool = false
+# Wie laut TonDraht normal ist (aus der Szene).
+var draht_db: float = 0.0
+# Das An- oder Auslaufen, das gerade passiert.
+var draht_blende: Tween = null
+
+
+func _ready() -> void:
+	draht_db = $TonDraht.volume_db
+
 
 func _process(delta: float) -> void:
 	fahren(delta)
@@ -57,13 +74,43 @@ func feuer_zeigen(richtung: float) -> void:
 func draht_zeigen() -> void:
 	var noch: Array[Node2D] = []
 	for nadel in ziehende:
-		if is_instance_valid(nadel) and not nadel.steckt:
+		if is_instance_valid(nadel) and not nadel.steckt and not nadel.abgerissen:
 			noch.append(nadel)
 	ziehende = noch
 	if ziehende.is_empty():
 		$Arm/Drahtrolle.pause()
 	elif not $Arm/Drahtrolle.is_playing():
 		$Arm/Drahtrolle.play()
+	# Der Ton folgt der Rolle: Dreht sie sich (es gibt ziehende Nadeln), laeuft er an, sonst laeuft er aus.
+	if not ziehende.is_empty() and not draht_laeuft:
+		draht_anlaufen()
+	elif ziehende.is_empty() and draht_laeuft:
+		draht_auslaufen()
+
+
+func draht_anlaufen() -> void:
+	draht_laeuft = true
+	if draht_blende != null:
+		draht_blende.kill()
+	if not $TonDraht.playing:
+		$TonDraht.pitch_scale = draht_tief
+		$TonDraht.volume_db = -40.0
+		$TonDraht.play()
+	# pitch_scale macht den Ton tiefer und langsamer (unter 1) oder normal (1). Beides gleichzeitig (set_parallel).
+	draht_blende = create_tween().set_parallel(true)
+	draht_blende.tween_property($TonDraht, "pitch_scale", 1.0, draht_anlauf)
+	draht_blende.tween_property($TonDraht, "volume_db", draht_db, draht_anlauf)
+
+
+func draht_auslaufen() -> void:
+	draht_laeuft = false
+	if draht_blende != null:
+		draht_blende.kill()
+	draht_blende = create_tween().set_parallel(true)
+	draht_blende.tween_property($TonDraht, "pitch_scale", draht_tief, draht_auslauf)
+	draht_blende.tween_property($TonDraht, "volume_db", -40.0, draht_auslauf)
+	# chain: das Folgende erst, wenn beides fertig ist.
+	draht_blende.chain().tween_callback($TonDraht.stop)
 
 
 # true heisst: Die Maus drueckt gerade eine Taste auf dem Steuerungs-Brett. Fragt die Steuerung, falls es sie noch gibt.
@@ -87,6 +134,9 @@ func schiessen(delta: float) -> void:
 		nadel.anker = $Arm/Muendung
 		nadel.kanone = self
 		get_parent().add_child(nadel)
+		# Direkt vor die Kanone in die Liste: Was frueher in der Liste steht, wird zuerst gezeichnet, also liegen Nadel und
+		# Draht unter der Kanone (Philipp 29.11.).
+		get_parent().move_child(nadel, get_index())
 		nadel.getroffen.connect($Uebergabe.starten)
 		ziehende.append(nadel)
 		nachladen_noch = nachladezeit

@@ -30,6 +30,5 @@ position = Vector2(0, 80)
 texture = ExtResource("9_warnschild")
 
 [node name="TonWarnung" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("3_warnung")
 volume_db = -30.0
 bus = &"Effekte"

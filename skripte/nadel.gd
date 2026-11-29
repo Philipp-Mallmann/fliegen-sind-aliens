@@ -2,6 +2,8 @@ extends Node2D
 
 # Wird gesendet, sobald die Nadel in ihrer letzten Fliege stecken bleibt. Mit dabei: die Nadel selbst.
 signal getroffen(nadel: Node2D)
+# Die Nadel ist auf dem Bildschirm unter gras_ab geflogen, also ins Gras (nur in der Totale, start_totale.gd).
+signal ins_gras
 
 # Wie schnell die Nadel fliegt, in Pixeln pro Sekunde.
 @export var tempo: float = 3200.0
@@ -83,6 +85,13 @@ var kanone: Node2D = null
 var richtung: Vector2 = Vector2.UP
 # true heisst: Die Nadel haengt mit ihren Fliegen fertig im Faecher. Erst dann kann ein Hindernis sie treffen.
 var haengt: bool = false
+# Ab dieser Bildschirmhoehe (in Pixeln, 0 ist oben) ist Gras. INF heisst: kein Gras (im Spiel in der Luft).
+var gras_ab: float = INF
+# true heisst: Sie ist schon im Gras und hat das gemeldet.
+var im_gras: bool = false
+# true heisst: Sie hat nichts getroffen und ihre Reichweite erreicht. Der Draht ist von der Kanone abgerissen und fliegt
+# mit ihr weiter, bis er ganz aus dem Bild ist (Philipp 29.11.: vorher verschwand er mitten im Bild).
+var abgerissen: bool = false
 
 
 func _process(delta: float) -> void:
@@ -104,12 +113,23 @@ func _process(delta: float) -> void:
 		geflogen += strecke / schritte
 		if fliegen_pruefen():
 			break
+	# get_global_transform_with_canvas() rechnet die Lage auf den Bildschirm um (mit Kamera und Zoom).
+	if not im_gras and get_global_transform_with_canvas().origin.y > gras_ab:
+		im_gras = true
+		ins_gras.emit()
 	faden_spannen()
 
 
 # Prueft nach einem Schritt, ob die Nadel eine Fliege trifft, und ob sie stehen bleibt oder verschwindet.
 # true heisst: Die Nadel fliegt nicht weiter, die restlichen Schritte dieses Bildes entfallen.
 func fliegen_pruefen() -> bool:
+	# Abgerissen trifft sie nichts mehr. Sie verschwindet erst, wenn auch der Draht ganz aus dem Bild ist.
+	# Zur Sicherheit spaetestens nach der vierfachen Reichweite.
+	if abgerissen:
+		if draht_aus_dem_bild() or geflogen >= reichweite * 4.0:
+			queue_free()
+			return true
+		return false
 	var getroffene: Node2D = fliege_an_der_spitze()
 	if getroffene != null:
 		if getroffene.leben > 1:
@@ -121,9 +141,26 @@ func fliegen_pruefen() -> bool:
 			stecken_bleiben()
 			return true
 	elif geflogen >= reichweite:
-		queue_free()
-		return true
+		abreissen()
 	return false
+
+
+# Ins Leere geschossen: Der Draht loest sich von der Kanone. Ohne Anker spannt faden_spannen ihn nicht mehr neu;
+# er behaelt seine Form und fliegt als Kind der Nadel mit ihr weiter.
+func abreissen() -> void:
+	abgerissen = true
+	anker = null
+
+
+# true heisst: Kein Punkt des Drahts ist mehr auf dem Bildschirm. get_global_transform_with_canvas() rechnet die Punkte
+# des Drahts auf den Bildschirm um (mit Kamera und Zoom), get_visible_rect() ist der Bildschirm.
+func draht_aus_dem_bild() -> bool:
+	var bildschirm: Rect2 = get_viewport().get_visible_rect()
+	var umrechnen: Transform2D = $Faden.get_global_transform_with_canvas()
+	for punkt in $Faden.points:
+		if bildschirm.has_point(umrechnen * punkt):
+			return false
+	return not bildschirm.has_point(get_global_transform_with_canvas().origin)
 
 
 func trifft(kandidat: Node2D, nur_darueber: bool) -> bool:
@@ -174,6 +211,8 @@ func aufspiessen(getroffene: Node2D) -> void:
 		get_tree().call_group("punktanzeige", "boss_treffer", global_position, getroffene.leben_voll, getroffene.leben_voll)
 	getroffene.get_node("Summen").stop()
 	$TonTreffer.play()
+	# Philipps Fang-Ton (29.11.): der Nachklang seiner Aufnahme, ohne den Knall am Anfang.
+	$TonFang.play()
 	getroffene.reparent(self)
 	getroffene.position = Vector2.ZERO
 	getroffene.rotation = 0.0

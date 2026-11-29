@@ -1,10 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://skripte/regler.gd" id="1_regler"]
 [ext_resource type="Texture2D" path="res://assets/einstellungen/brett-balken.png" id="2_brett"]
 [ext_resource type="FontFile" path="res://assets/schrift/FreckleFace-Regular.ttf" id="3_schrift"]
 [ext_resource type="PackedScene" path="res://szenen/regler_nagel.tscn" id="4_nagel"]
 [ext_resource type="Material" path="res://szenen/papierrand.tres" id="5_rand"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/nagel.wav" id="6_nagelton"]
 
 [node name="Regler" type="Control"]
 layout_mode = 3
@@ -65,3 +66,9 @@ offset_bottom = 150.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
+
+[node name="TonNagel" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_nagelton")
+volume_db = -8.0
+max_polyphony = 6
+bus = &"Effekte"

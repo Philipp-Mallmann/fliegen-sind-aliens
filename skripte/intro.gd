@@ -46,6 +46,10 @@ func ablauf() -> void:
 		await zeigen($Schriftzug, schriftzug_stehen, null, null)
 	await zeigen($Logo, logo_stehen, $TonAn, $TonAus)
 	get_tree().paused = false
+	# Jetzt ist man im Hauptbildschirm: erst hier beginnt die Musik (musik.gd).
+	get_node("../Musik").starten()
+	# Und der Erzaehler beginnt (erzaehler.gd).
+	get_node("../Erzaehler").starten()
 	# Am PC erscheint jetzt der Titel oben, so wie er es sonst beim Start tut. Bis eben lag der dunkle Grund darueber.
 	if not handy and has_node("../Titel"):
 		get_node("../Titel").erscheinen()
@@ -56,11 +60,13 @@ func ablauf() -> void:
 func zeigen(teil: CanvasItem, dauer: float, an: AudioStreamPlayer, aus: AudioStreamPlayer) -> void:
 	glitchen(1.0, teil)
 	teil.visible = true
-	if an != null:
-		an.play()
 	var herein: Tween = create_tween()
 	herein.tween_method(glitchen.bind(teil), 1.0, 0.0, glitch_dauer)
 	await herein.finished
+	# Der Ton erst, wenn das Logo ganz zu sehen ist (Philipp 29.11.: vorher kam er, "weil man das Logo noch nicht
+	# direkt sieht"). Der Glitch des Hereinkommens ist dann vorbei.
+	if an != null:
+		an.play()
 	await get_tree().create_timer(dauer).timeout
 	if aus != null:
 		aus.play()

@@ -44,6 +44,10 @@ extends Control
 # Gibt den Figuren den weissen Papierrand (skripte/papierrand.gd).
 @export var papierrand: Node
 
+# Die Ansagestimme sagt beim Blaettern den Namen (Philipp, 29.11.), in derselben Reihenfolge wie namen.
+# Beim ersten Namen, der beim Oeffnen schon dasteht, sagt sie nichts: Nur blaettern() spielt die Ansage.
+@export var namen_ansagen: Array[AudioStream] = []
+
 # Welcher Name gerade zu sehen ist (0 ist der erste).
 var nummer: int = 0
 
@@ -59,11 +63,12 @@ func _input(ereignis: InputEvent) -> void:
 		return
 	if not ereignis.pressed:
 		return
-	if $Zurueck.get_global_rect().has_point(ereignis.position):
+	# Nur die Schrift selbst ist der Knopf, nicht das ganze breite Label (SchriftFlaeche).
+	if SchriftFlaeche.von($Zurueck).has_point(ereignis.position):
 		blaettern(-1)
-	elif $Weiter.get_global_rect().has_point(ereignis.position):
+	elif SchriftFlaeche.von($Weiter).has_point(ereignis.position):
 		blaettern(1)
-	elif $Danke.get_global_rect().has_point(ereignis.position):
+	elif SchriftFlaeche.von($Danke).has_point(ereignis.position):
 		konfetti()
 	elif adresse() != "" and name_flaeche().has_point(ereignis.position):
 		# Oeffnet den Link im Browser. Im Web-Build ist das ein neuer Tab.
@@ -75,7 +80,8 @@ func _input(ereignis: InputEvent) -> void:
 # one_shot heisst: einmal alle Schnipsel auf einmal, dann ist Schluss. restart startet ihn neu, auch mitten im Flug.
 func konfetti() -> void:
 	$Konfetti.restart()
-	$KonfettiTon.play()
+	# Nur noch seine Stimme, ohne Klatschen und ohne weitere Ebene (Philipp, 29.11.: "dass die nicht mehr übereinander liegen").
+	$KonfettiTon3.play()
 
 
 # Der Link der gerade gezeigten Person, oder "" wenn sie keinen hat (oder die Liste kuerzer ist als die Namen).
@@ -104,6 +110,9 @@ func name_breite() -> float:
 func blaettern(schritt: int) -> void:
 	nummer = posmod(nummer + schritt, namen.size())
 	zeigen()
+	if nummer < namen_ansagen.size() and namen_ansagen[nummer] != null:
+		$NameAnsage.stream = namen_ansagen[nummer]
+		$NameAnsage.play()
 
 
 # Schreibt den Namen hin und stellt die beiden Figuren links und rechts daneben.

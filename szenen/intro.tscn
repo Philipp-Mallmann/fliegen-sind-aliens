@@ -36,8 +36,10 @@ stretch_mode = 5
 
 [node name="TonAn" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_an")
+volume_db = -10.0
 bus = &"Effekte"
 
 [node name="TonAus" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_aus")
+volume_db = -10.0
 bus = &"Effekte"

@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://skripte/nadel.gd" id="1_nadel"]
 [ext_resource type="PackedScene" path="res://szenen/blutfleck.tscn" id="2_blutfleck"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/nadel/nagel_flug.png" id="5_nagel"]
 [ext_resource type="Texture2D" path="res://assets/nadel/nagel_halb_rund.png" id="6_halb"]
 [ext_resource type="PackedScene" path="res://szenen/draht_vorn.tscn" id="7_vorn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fang.wav" id="8_fang"]
 
 [node name="Nadel" type="Node2D" groups=["nadeln"]]
 script = ExtResource("1_nadel")
@@ -46,6 +47,10 @@ offset = Vector2(-58.5, 0)
 position = Vector2(7.2, 150)
 
 [node name="TonTreffer" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("3_treffer")
 volume_db = -11.0
+bus = &"Effekte"
+
+[node name="TonFang" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_fang")
+volume_db = -6.0
 bus = &"Effekte"
