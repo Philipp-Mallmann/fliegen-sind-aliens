@@ -1,67 +1,66 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bkr6latbcx37"]
 
-[ext_resource type="Script" path="res://skripte/ende.gd" id="1_ende"]
-[ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-1.png" id="u1"]
-[ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-2.png" id="u2"]
-[ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-3.png" id="u3"]
-[ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-4.png" id="u4"]
-[ext_resource type="Texture2D" path="res://assets/forscher/haengen/haengen-kopf-ende.png" id="kopf_ende"]
-[ext_resource type="FontFile" path="res://assets/schrift/FreckleFace-Regular.ttf" id="schrift"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/congratulations.wav" id="glueck_ton"]
+[ext_resource type="Script" uid="uid://c1ard2b5pd7sm" path="res://skripte/ende.gd" id="1_ende"]
+[ext_resource type="AudioStream" uid="uid://dm5xvd1y3lca5" path="res://assets/audio/sfx/congratulations.wav" id="glueck_ton"]
+[ext_resource type="Texture2D" uid="uid://c51o71jujaewe" path="res://assets/forscher/haengen/haengen-kopf-ende.png" id="kopf_ende"]
 [ext_resource type="PackedScene" path="res://szenen/planet_laura_1.tscn" id="planet_1"]
 [ext_resource type="PackedScene" path="res://szenen/planet_laura_2.tscn" id="planet_2"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-00.jpg" id="zelle_00"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-01.jpg" id="zelle_01"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-02.jpg" id="zelle_02"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-03.jpg" id="zelle_03"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-04.jpg" id="zelle_04"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-05.jpg" id="zelle_05"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-06.jpg" id="zelle_06"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-07.jpg" id="zelle_07"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-08.jpg" id="zelle_08"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-09.jpg" id="zelle_09"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-10.jpg" id="zelle_10"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-11.jpg" id="zelle_11"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-12.jpg" id="zelle_12"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-13.jpg" id="zelle_13"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-14.jpg" id="zelle_14"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-15.jpg" id="zelle_15"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-16.jpg" id="zelle_16"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-17.jpg" id="zelle_17"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-18.jpg" id="zelle_18"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-19.jpg" id="zelle_19"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-20.jpg" id="zelle_20"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-21.jpg" id="zelle_21"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-22.jpg" id="zelle_22"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-23.jpg" id="zelle_23"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-24.jpg" id="zelle_24"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-25.jpg" id="zelle_25"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-26.jpg" id="zelle_26"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-27.jpg" id="zelle_27"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-28.jpg" id="zelle_28"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-29.jpg" id="zelle_29"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-30.jpg" id="zelle_30"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-31.jpg" id="zelle_31"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-32.jpg" id="zelle_32"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-33.jpg" id="zelle_33"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-34.jpg" id="zelle_34"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-35.jpg" id="zelle_35"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-36.jpg" id="zelle_36"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-37.jpg" id="zelle_37"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-38.jpg" id="zelle_38"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-39.jpg" id="zelle_39"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-40.jpg" id="zelle_40"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-41.jpg" id="zelle_41"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-42.jpg" id="zelle_42"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-43.jpg" id="zelle_43"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-44.jpg" id="zelle_44"]
-[ext_resource type="Texture2D" path="res://assets/zelle/zelle-45.jpg" id="zelle_45"]
+[ext_resource type="FontFile" uid="uid://dxbvo6v15duvm" path="res://assets/schrift/FreckleFace-Regular.ttf" id="schrift"]
+[ext_resource type="Texture2D" uid="uid://c0fmj5cvkov81" path="res://assets/untertasse/ende/untertasse-1.png" id="u1"]
+[ext_resource type="Texture2D" uid="uid://yffuxllbe7ge" path="res://assets/untertasse/ende/untertasse-2.png" id="u2"]
+[ext_resource type="Texture2D" uid="uid://bvgemgrx5cpfk" path="res://assets/untertasse/ende/untertasse-3.png" id="u3"]
+[ext_resource type="Texture2D" uid="uid://cll06baq6kmil" path="res://assets/untertasse/ende/untertasse-4.png" id="u4"]
+[ext_resource type="Texture2D" uid="uid://cbstdf6rx5ai" path="res://assets/zelle/zelle-00.jpg" id="zelle_00"]
+[ext_resource type="Texture2D" uid="uid://t7bljrwy6pcm" path="res://assets/zelle/zelle-01.jpg" id="zelle_01"]
+[ext_resource type="Texture2D" uid="uid://df7kk1h53lq33" path="res://assets/zelle/zelle-02.jpg" id="zelle_02"]
+[ext_resource type="Texture2D" uid="uid://dr8hcj42yqtm0" path="res://assets/zelle/zelle-03.jpg" id="zelle_03"]
+[ext_resource type="Texture2D" uid="uid://ixasatuo1d1p" path="res://assets/zelle/zelle-04.jpg" id="zelle_04"]
+[ext_resource type="Texture2D" uid="uid://bo658j37s2ium" path="res://assets/zelle/zelle-05.jpg" id="zelle_05"]
+[ext_resource type="Texture2D" uid="uid://bkke0gcqkb8by" path="res://assets/zelle/zelle-06.jpg" id="zelle_06"]
+[ext_resource type="Texture2D" uid="uid://j1out1wl7puo" path="res://assets/zelle/zelle-07.jpg" id="zelle_07"]
+[ext_resource type="Texture2D" uid="uid://0hdg4o3douho" path="res://assets/zelle/zelle-08.jpg" id="zelle_08"]
+[ext_resource type="Texture2D" uid="uid://dg1duykiihrhl" path="res://assets/zelle/zelle-09.jpg" id="zelle_09"]
+[ext_resource type="Texture2D" uid="uid://c24it0h31twt6" path="res://assets/zelle/zelle-10.jpg" id="zelle_10"]
+[ext_resource type="Texture2D" uid="uid://dl0dfhsy4bw8y" path="res://assets/zelle/zelle-11.jpg" id="zelle_11"]
+[ext_resource type="Texture2D" uid="uid://1uihddesxi6w" path="res://assets/zelle/zelle-12.jpg" id="zelle_12"]
+[ext_resource type="Texture2D" uid="uid://dthwwp7xar7tv" path="res://assets/zelle/zelle-13.jpg" id="zelle_13"]
+[ext_resource type="Texture2D" uid="uid://cgxwgphgcm3h1" path="res://assets/zelle/zelle-14.jpg" id="zelle_14"]
+[ext_resource type="Texture2D" uid="uid://bnbb7xu36gc2t" path="res://assets/zelle/zelle-15.jpg" id="zelle_15"]
+[ext_resource type="Texture2D" uid="uid://dos0t01aj2xbg" path="res://assets/zelle/zelle-16.jpg" id="zelle_16"]
+[ext_resource type="Texture2D" uid="uid://di8tq0bfdlroy" path="res://assets/zelle/zelle-17.jpg" id="zelle_17"]
+[ext_resource type="Texture2D" uid="uid://di24pkkvstdjg" path="res://assets/zelle/zelle-18.jpg" id="zelle_18"]
+[ext_resource type="Texture2D" uid="uid://bu8vvcvtmd168" path="res://assets/zelle/zelle-19.jpg" id="zelle_19"]
+[ext_resource type="Texture2D" uid="uid://b17a1aqtwbt2d" path="res://assets/zelle/zelle-20.jpg" id="zelle_20"]
+[ext_resource type="Texture2D" uid="uid://dsr0wd8b1n1vu" path="res://assets/zelle/zelle-21.jpg" id="zelle_21"]
+[ext_resource type="Texture2D" uid="uid://bsbve2vcypiqu" path="res://assets/zelle/zelle-22.jpg" id="zelle_22"]
+[ext_resource type="Texture2D" uid="uid://bvsrt4kkgewde" path="res://assets/zelle/zelle-23.jpg" id="zelle_23"]
+[ext_resource type="Texture2D" uid="uid://bdn6njv2nk4mx" path="res://assets/zelle/zelle-24.jpg" id="zelle_24"]
+[ext_resource type="Texture2D" uid="uid://chqcs7ytcxp10" path="res://assets/zelle/zelle-25.jpg" id="zelle_25"]
+[ext_resource type="Texture2D" uid="uid://2gd36mi0sii1" path="res://assets/zelle/zelle-26.jpg" id="zelle_26"]
+[ext_resource type="Texture2D" uid="uid://43367luq0nhr" path="res://assets/zelle/zelle-27.jpg" id="zelle_27"]
+[ext_resource type="Texture2D" uid="uid://hkxkl1lluifi" path="res://assets/zelle/zelle-28.jpg" id="zelle_28"]
+[ext_resource type="Texture2D" uid="uid://cxu165ytknfun" path="res://assets/zelle/zelle-29.jpg" id="zelle_29"]
+[ext_resource type="Texture2D" uid="uid://ctf0ue3elp0wu" path="res://assets/zelle/zelle-30.jpg" id="zelle_30"]
+[ext_resource type="Texture2D" uid="uid://dq0vrmgs0b8qf" path="res://assets/zelle/zelle-31.jpg" id="zelle_31"]
+[ext_resource type="Texture2D" uid="uid://7yna4kk3l0u4" path="res://assets/zelle/zelle-32.jpg" id="zelle_32"]
+[ext_resource type="Texture2D" uid="uid://55b08n45imk5" path="res://assets/zelle/zelle-33.jpg" id="zelle_33"]
+[ext_resource type="Texture2D" uid="uid://bbo51hywmkaw" path="res://assets/zelle/zelle-34.jpg" id="zelle_34"]
+[ext_resource type="Texture2D" uid="uid://bcxayh1byq824" path="res://assets/zelle/zelle-35.jpg" id="zelle_35"]
+[ext_resource type="Texture2D" uid="uid://chol7ty75yrhm" path="res://assets/zelle/zelle-36.jpg" id="zelle_36"]
+[ext_resource type="Texture2D" uid="uid://bcgk1vix5cqkg" path="res://assets/zelle/zelle-37.jpg" id="zelle_37"]
+[ext_resource type="Texture2D" uid="uid://by1cjdxdo4x6j" path="res://assets/zelle/zelle-38.jpg" id="zelle_38"]
+[ext_resource type="Texture2D" uid="uid://c24u3i1xly6fv" path="res://assets/zelle/zelle-39.jpg" id="zelle_39"]
+[ext_resource type="Texture2D" uid="uid://di2j8dt7eytml" path="res://assets/zelle/zelle-40.jpg" id="zelle_40"]
+[ext_resource type="Texture2D" uid="uid://dm1jxvsdurlf6" path="res://assets/zelle/zelle-41.jpg" id="zelle_41"]
+[ext_resource type="Texture2D" uid="uid://dn7x3skxlf7kv" path="res://assets/zelle/zelle-42.jpg" id="zelle_42"]
+[ext_resource type="Texture2D" uid="uid://bwodgp71vaay6" path="res://assets/zelle/zelle-43.jpg" id="zelle_43"]
+[ext_resource type="Texture2D" uid="uid://hem8ekiqi5as" path="res://assets/zelle/zelle-44.jpg" id="zelle_44"]
+[ext_resource type="Texture2D" uid="uid://b3ppqurhawyv1" path="res://assets/zelle/zelle-45.jpg" id="zelle_45"]
 
 [sub_resource type="Gradient" id="Gradient_konfetti"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.17, 0.34, 0.51, 0.68, 0.85)
 colors = PackedColorArray(0.95, 0.22, 0.22, 1, 0.98, 0.78, 0.12, 1, 0.2, 0.55, 0.95, 1, 0.25, 0.8, 0.4, 1, 0.95, 0.4, 0.85, 1, 0.98, 0.55, 0.15, 1)
-
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_zelle"]
 animations = [{
@@ -204,7 +203,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("zelle_45")
 }],
-"loop": false,
+"loop": 0,
 "name": &"zuschlagen",
 "speed": 24.0
 }]
@@ -221,37 +220,39 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[node name="Ende" type="Node2D"]
+[node name="Ende" type="Node2D" unique_id=1330316233]
 script = ExtResource("1_ende")
 bilder = Array[Texture2D]([ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4")])
-kopf_ende = ExtResource("kopf_ende")
 orte = Array[Vector2]([Vector2(713, 591), Vector2(711, 527), Vector2(720.5, 483.5), Vector2(697, 485.5)])
+kopf_ende = ExtResource("kopf_ende")
 
-[node name="Planeten" type="Node2D" parent="."]
+[node name="Planeten" type="Node2D" parent="." unique_id=1134702620]
 z_index = -1
 
-[node name="PlanetLaura1" parent="Planeten" instance=ExtResource("planet_1")]
-position = Vector2(260, 330)
-scale = Vector2(1.3, 1.3)
+[node name="PlanetLaura1" parent="Planeten" unique_id=1858786867 instance=ExtResource("planet_1")]
+position = Vector2(1232, 280.00006)
+scale = Vector2(1.5381979, 1.5381976)
+frame_progress = 0.368617
 
-[node name="PlanetLaura2" parent="Planeten" instance=ExtResource("planet_2")]
-position = Vector2(1170, 400)
+[node name="PlanetLaura2" parent="Planeten" unique_id=30245265 instance=ExtResource("planet_2")]
+position = Vector2(1005.00006, 135)
 scale = Vector2(1.3, 1.3)
+frame_progress = 0.15575296
 
-[node name="Maske" type="Polygon2D" parent="."]
+[node name="Maske" type="Polygon2D" parent="." unique_id=711390301]
 clip_children = 1
 
-[node name="Abflug" type="Node2D" parent="Maske"]
+[node name="Abflug" type="Node2D" parent="Maske" unique_id=2135385090]
 
-[node name="Untertasse" type="Sprite2D" parent="."]
+[node name="Untertasse" type="Sprite2D" parent="." unique_id=1545787398]
 z_index = 10
-texture = ExtResource("u1")
 position = Vector2(713, 591)
+texture = ExtResource("u1")
 
-[node name="Glueckwunsch" type="CanvasLayer" parent="."]
+[node name="Glueckwunsch" type="CanvasLayer" parent="." unique_id=1559721420]
 layer = 4
 
-[node name="Konfetti" type="CPUParticles2D" parent="Glueckwunsch"]
+[node name="Konfetti" type="CPUParticles2D" parent="Glueckwunsch" unique_id=586699345]
 position = Vector2(720, 270)
 emitting = false
 amount = 70
@@ -271,14 +272,14 @@ scale_amount_min = 9.0
 scale_amount_max = 18.0
 color_initial_ramp = SubResource("Gradient_konfetti")
 
-[node name="Text" type="Label" parent="Glueckwunsch"]
+[node name="Text" type="Label" parent="Glueckwunsch" unique_id=446190785]
 modulate = Color(1, 1, 1, 0)
 offset_left = 70.0
 offset_top = 130.0
 offset_right = 1370.0
 offset_bottom = 410.0
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(1, 1, 1, 1)
 theme_override_constants/outline_size = 18
 theme_override_fonts/font = ExtResource("schrift")
 theme_override_font_sizes/font_size = 104
@@ -287,26 +288,26 @@ you made it!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Ton" type="AudioStreamPlayer" parent="Glueckwunsch"]
+[node name="Ton" type="AudioStreamPlayer" parent="Glueckwunsch" unique_id=964008289]
 stream = ExtResource("glueck_ton")
 volume_db = -6.0
 bus = &"Effekte"
 
-[node name="Zelle" type="CanvasLayer" parent="."]
+[node name="Zelle" type="CanvasLayer" parent="." unique_id=1980626317]
 layer = 3
 visible = false
 
-[node name="Film" type="AnimatedSprite2D" parent="Zelle"]
+[node name="Film" type="AnimatedSprite2D" parent="Zelle" unique_id=770304284]
 visible = false
 sprite_frames = SubResource("SpriteFrames_zelle")
 animation = &"zuschlagen"
 centered = false
 
-[node name="Lichtpunkt" type="Sprite2D" parent="Zelle"]
-scale = Vector2(0, 0)
+[node name="Lichtpunkt" type="Sprite2D" parent="Zelle" unique_id=906205191]
+scale = Vector2(1e-05, 1e-05)
 texture = SubResource("GradientTexture2D_licht")
 
-[node name="Weiss" type="ColorRect" parent="Zelle"]
+[node name="Weiss" type="ColorRect" parent="Zelle" unique_id=740462502]
 modulate = Color(1, 1, 1, 0)
 offset_right = 1440.0
 offset_bottom = 1080.0

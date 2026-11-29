@@ -745,9 +745,10 @@ texture = ExtResource("43_kanone")
 [node name="Spitze" type="Marker2D" parent="Kanone/Figur/Schulter/Armbild/Bild" unique_id=1917775842]
 position = Vector2(1.5, -648)
 
-[node name="Ende" parent="Kanone" unique_id=920750349 node_paths=PackedStringArray("kanone") instance=ExtResource("ende_szene")]
+[node name="Ende" parent="Kanone" unique_id=920750349 node_paths=PackedStringArray("kanone", "erzaehler") instance=ExtResource("ende_szene")]
 position = Vector2(-720, -1060)
 kanone = NodePath("..")
+erzaehler = NodePath("../../Erzaehler")
 
 [node name="Bildrand" type="CanvasLayer" parent="." unique_id=1159730094]
 
@@ -1311,8 +1312,8 @@ offset_top = 900.0
 offset_right = 1370.0
 offset_bottom = 1070.0
 mouse_filter = 2
-theme_override_colors/default_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0.14, 0.11, 0.09, 1)
+theme_override_colors/default_color = Color(0.42, 0.29, 0.58, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.95, 0.9, 1)
 theme_override_constants/outline_size = 14
 theme_override_fonts/normal_font = ExtResource("schrift_freckle")
 theme_override_font_sizes/normal_font_size = 46

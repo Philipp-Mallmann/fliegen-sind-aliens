@@ -10536,3 +10536,25 @@ Mischa hat alle Stuecke einzeln geschickt, so benannt, wie sie eingesetzt werden
 Angeschaut: Schnellcheck PASS (`spiel.gd`, `musik.gd`), Verify PASS. Probe mit Protokoll, was wann laeuft: In der Totale das Menue mit -24 dB; Losgehen bei Menue-Sekunde 0,71, der Wechsel kam genau bei 1,60 (dem Taktschlag), das Menue klang in 0,4 s aus. Absturz: Fall-Ton von -20 auf +8 dB, nach dem Aufprall aus; die Musik klingt kurz vor dem Aufprall aus. Die Grillen waren in der Probe nicht zu hoeren: Ohne Stein im Bild stand er sofort wieder auf (das ist richtig so). Hoerbar abgehoert habe ich nichts (UNGEPRUEFT): Lautstaerken bitte am Ohr.
 
 **Fragen.** 1. Warum springt die Schleife auf Sekunde 128 zurueck und nicht auf 0? 2. Was passiert in `laut()`, wenn man genau auf einem Taktschlag losgeht?
+
+## Schrift und Erzaehler am Ende; deine Planeten-Orte (`skripte/erzaehler.gd`, `skripte/ende.gd`, `skripte/spiel.gd`, `szenen/ende.tscn`, `szenen/spiel.tscn`, 29.11.2026)
+
+Dein Wunsch: "Congratulations, you made it!" ganz schwarz mit weissem Rand. Die Erzaehlsaetze im Lila der Ueberschrift, die gesprochenen Woerter im Gruen der Ueberschrift. Der Schluss kommt erst, wenn die Untertasse wegfliegt, und erzaehlt weiter, waehrend der Rest laeuft. Die Planeten hast du selbst in `ende.tscn` gesetzt.
+
+**Glueckwunsch (`ende.tscn`, Knoten `Glueckwunsch/Text`).** `font_color` ist jetzt Schwarz (0, 0, 0), `font_outline_color` Weiss (1, 1, 1). Die Randbreite (18) bleibt.
+
+**Farben der Erzaehlung.** Die Ueberschrift malt ihre Farben mit dem Regenbogen-Shader (`ShaderMaterial_regenbogen` in `spiel.tscn`). Lila ist dort `farbe_1` (0,42 / 0,29 / 0,58), Gruen `farbe_3` (0,47 / 0,66 / 0,45). Genau diese Zahlen stehen jetzt:
+- im Knoten `Erzaehler/Satz` als `default_color`: die Grundfarbe des ganzen Satzes, Lila. Sein Rand ist jetzt hell (0,97 / 0,95 / 0,9, wie der Rand der Ueberschrift), vorher dunkel: Lila mit dunklem Rand waere im All kaum zu lesen.
+- in `erzaehler.gd` als `schluessel_farbe`: die Farbe der Woerter in geschweiften Klammern, also der gesprochenen. `farbig()` macht daraus `[color=...]`, wie vorher.
+
+**Wann der Schluss kommt.**
+- `spiel.gd`: Bei 100 Flugkraft wird nur noch `Ende.starten` gerufen, nicht mehr `Erzaehler.ende`.
+- `ende.gd`: neu `@export var erzaehler: CanvasLayer`. In `spiel.tscn` zeigt er auf den Knoten `Erzaehler` (`erzaehler = NodePath("../../Erzaehler")`, und `"erzaehler"` steht in `node_paths`, damit Godot den Pfad beim Laden in einen Knoten verwandelt).
+- In `starten()` kommt nach `await zittern()` `erzaehler.ende()`, ohne `await`: Die Untertasse fliegt sofort weg, der Erzaehler faengt dabei an und spricht durch Lichtsprung und Zelle weiter. `if erzaehler != null` schuetzt, falls der Pfad einmal fehlt.
+- `erzaehler.gd`: neu `ende_ebene` (4). In `ende()` setzt `layer = ende_ebene` den Erzaehler auf Bildebene 4. Die Zelle liegt auf Ebene 3; ohne das laege sie ueber dem Text. Die Vorgeschichte am Anfang bleibt auf Ebene 1, unter der Einstellungswand (Ebene 2).
+
+**Deine Planeten.** In `ende.tscn` stehen jetzt deine Orte: `PlanetLaura1` bei (1232, 280), etwa 1,54 mal so gross, `PlanetLaura2` bei (1005, 135), 1,3 mal. Der Editor hat beim Speichern die Datei neu geschrieben (eindeutige Nummern `uid` und `unique_id`, andere Reihenfolge der Zeilen). Das aendert am Spiel nichts.
+
+Angeschaut: Schnellcheck PASS (`ende.gd`, `erzaehler.gd`, `spiel.gd`), Verify PASS. In einer Aufnahme (Movie Maker): Glueckwunsch schwarz mit weissem Rand; "But in the end..." beginnt beim Wegfliegen; "and he was sent to space prison..." steht ueber der Zelle; die Vorgeschichte am Anfang in Lila und Gruen. Auf der Wiese sind die gruenen Woerter schwer zu lesen.
+
+**Fragen.** 1. Warum bekommt der Satz Lila als `default_color`, die gesprochenen Woerter aber ueber `[color=...]`? 2. Warum wird `erzaehler.ende()` ohne `await` gerufen? 3. Was passierte ohne `layer = ende_ebene`?

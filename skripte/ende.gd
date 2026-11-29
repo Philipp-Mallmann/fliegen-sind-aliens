@@ -7,6 +7,8 @@ extends Node2D
 
 # Die Kanone des Spiels. An ihr haengen der Forscher, die Fliegen und die Kanone selbst (Knoten Arm).
 @export var kanone: Node2D
+# Der Erzaehler (erzaehler.gd). Er erzaehlt den Schluss, sobald die Untertasse wegfliegt (Philipp, 29.11.).
+@export var erzaehler: CanvasLayer
 # Die vier Bilder der Untertasse (assets/untertasse/ende/) und wo ihre Mitte steht, aus Philipps Krita-Datei.
 @export var bilder: Array[Texture2D] = []
 @export var orte: Array[Vector2] = []
@@ -137,6 +139,9 @@ func starten() -> void:
 	$Untertasse.offset = Vector2.ZERO
 	bild_setzen(3)
 	await zittern()
+	# Ohne await: Der Erzaehler faengt an, waehrend sie wegfliegt, und erzaehlt durch Lichtsprung und Zelle weiter.
+	if erzaehler != null:
+		erzaehler.ende()
 	var weg: Tween = create_tween()
 	# EASE_IN: erst langsam, dann immer schneller in die Ferne. Sprite2D ist mittig, also schrumpft sie zu ihrer eigenen Mitte.
 	weg.tween_property($Untertasse, "scale", Vector2.ZERO, weg_dauer).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

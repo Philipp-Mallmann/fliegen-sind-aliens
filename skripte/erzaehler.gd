@@ -11,8 +11,12 @@ extends CanvasLayer
 # Die gesprochenen Schluesselwoerter, der Reihe nach, wie sie in den Saetzen vorkommen.
 @export var woerter_anfang: Array[AudioStream] = []
 @export var woerter_ende: Array[AudioStream] = []
-# Die Farbe der Schluesselwoerter.
-@export var schluessel_farbe: Color = Color("#ffd23f")
+# Die Farbe der Schluesselwoerter (die gesprochenen): das Gruen aus der Ueberschrift (farbe_3 im Regenbogen-Shader
+# des Titels, Philipp 29.11.). Der Rest des Satzes ist im Lila der Ueberschrift (Satz in spiel.tscn).
+@export var schluessel_farbe: Color = Color(0.47, 0.66, 0.45)
+# Auf dieser Bildebene steht der Schluss: ueber der Zelle (Ebene 3), damit er dort weitererzaehlt.
+# Die Vorgeschichte bleibt auf Ebene 1, unter der Einstellungswand (Ebene 2).
+@export var ende_ebene: int = 4
 # So lange wartet er, nachdem der Hauptbildschirm da ist, bevor er anfaengt, in Sekunden.
 @export var warten: float = 1.0
 # So lange dauert das Ein- und Ausblenden eines Satzes, und so lange ist Pause bis zum naechsten, in Sekunden.
@@ -123,9 +127,11 @@ func ausklingen() -> void:
 	leiser.tween_callback($Stimme.stop)
 
 
-# Im All (spiel.gd): der Schluss, mit der Stimme wieder in normaler Lautstaerke.
+# Der Schluss, wenn die Untertasse wegfliegt (ende.gd, Philipp 29.11.), mit der Stimme wieder in normaler Lautstaerke.
+# Er erzaehlt weiter, waehrend Lichtsprung und Zelle laufen.
 func ende() -> void:
 	ausklingen()
 	lauf += 1
+	layer = ende_ebene
 	$Stimme.volume_db = stimme_db
 	erzaehlen(saetze_ende, woerter_ende, lauf)
