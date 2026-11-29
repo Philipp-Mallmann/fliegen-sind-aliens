@@ -797,11 +797,11 @@ expand_mode = 1
 [node name="Bedienung" type="CanvasLayer" parent="." unique_id=1432991439]
 
 [node name="Joystick" type="Node2D" parent="Bedienung" unique_id=1901375340]
-position = Vector2(360, 910)
+position = Vector2(340, 720)
 script = ExtResource("26_joystick")
 
 [node name="TasteSchuss" type="TouchScreenButton" parent="Bedienung" unique_id=546598092]
-position = Vector2(1230, 880)
+position = Vector2(983, 748)
 scale = Vector2(0.85, 0.85)
 texture_normal = SubResource("GradientTexture2D_unsichtbar")
 action = "schiessen"
