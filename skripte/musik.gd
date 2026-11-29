@@ -19,6 +19,9 @@ extends Node
 # Wie lange ein Takt dauert, in Sekunden, und wie schnell das Menue beim Wechsel verklingt.
 @export var takt: float = 1.6
 @export var wechsel_blende: float = 0.4
+# Wo in "Ende" der Uebergang ins Leise beginnt (Takt 14) und wie lange der Sprung dorthin ueberblendet (ende_uebergang).
+@export var uebergang_ab: float = 22.4
+@export var sprung_blende: float = 0.15
 # Wie lange der Wechsel zwischen leise und laut dauert, in Sekunden (weiter, nach einem gefangenen Absturz).
 @export var blenddauer: float = 1.5
 # Wie schnell die Schleife verklingt, wenn das Ende einsetzt, in Sekunden.
@@ -111,9 +114,32 @@ func langsam_aus(dauer: float) -> void:
 
 # Aus der Zelle zurueck (ende.gd, zurueck): Die Endmusik klingt in dauer Sekunden aus und hoert auf.
 func ende_ausblenden(dauer: float) -> void:
-	var aus: Tween = create_tween()
-	aus.tween_property($Ende, "volume_linear", 0.0, dauer)
-	aus.tween_callback($Ende.stop)
+	# Nach dem Sprung in den Uebergang (ende_uebergang) spielt EndeSprung; es klingen beide aus, die laufen.
+	for spieler in [$Ende, $EndeSprung]:
+		if spieler.playing:
+			var aus: Tween = create_tween()
+			aus.tween_property(spieler, "volume_linear", 0.0, dauer)
+			aus.tween_callback(spieler.stop)
+
+
+# Im Finale: Die Endmusik springt vorzeitig an den Anfang ihres Uebergangs ins Leise (Philipp, 30.11.: "soll schon
+# beginnen, wenn die Untertasse auftaucht"). Der Uebergang beginnt bei Takt 14 (uebergang_ab, 22,4 s; gemessen: ab dort
+# nimmt die Musik ab, ab 27,2 s ist sie leise). Damit es nicht aus dem Takt faellt, wartet der Sprung bis zum naechsten
+# Taktschlag. Dann startet der zweite Spieler (EndeSprung, dasselbe Stueck) bei uebergang_ab, und in sprung_blende
+# Sekunden wird von Ende zu EndeSprung uebergeblendet. Ist die Musik schon so weit, passiert nichts.
+func ende_uebergang() -> void:
+	if not $Ende.playing or $Ende.get_playback_position() >= uebergang_ab - takt:
+		return
+	var bis_zum_takt: float = takt - fmod($Ende.get_playback_position(), takt)
+	await get_tree().create_timer(bis_zum_takt).timeout
+	$EndeSprung.stream = $Ende.stream
+	$EndeSprung.volume_linear = 0.0
+	$EndeSprung.play(uebergang_ab)
+	var blende_ende: Tween = create_tween()
+	blende_ende.set_parallel(true)
+	blende_ende.tween_property($EndeSprung, "volume_linear", db_to_linear(laut_db), sprung_blende)
+	blende_ende.tween_property($Ende, "volume_linear", 0.0, sprung_blende)
+	blende_ende.chain().tween_callback($Ende.stop)
 
 
 # Im All: Das Ende setzt ein, die Schleife verklingt schnell und hoert dann auf.

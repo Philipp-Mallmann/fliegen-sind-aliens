@@ -63,6 +63,9 @@ extends Node2D
 # Erzaehler (erzaehler.gd) zur selben Zeit seine Saetze.
 # Wie lange das Ein- und Ausblenden dauert und wie lange der Text dazwischen ganz zu sehen ist, in Sekunden.
 @export var glueck_blende: float = 0.25
+# true: Die Endmusik springt schon vor der Schrift in ihren Uebergang ins Leise, false: erst wenn die Untertasse
+# auftaucht (zwei Fassungen zum Vergleichen, Philipp 30.11.).
+@export var uebergang_vor_schrift: bool = false
 @export var glueck_dauer: float = 1.6
 
 @export_group("Abflug")
@@ -136,8 +139,16 @@ func starten() -> void:
 	# Ohne await: Die Planeten gleiten herein, waehrend der Forscher schon klein wird.
 	planeten_einfliegen()
 	await forscher_klein()
+	# Die Endmusik springt in ihren Uebergang ins Leise (musik.gd, ende_uebergang): vor der Schrift oder erst, wenn die
+	# Untertasse auftaucht (uebergang_vor_schrift). Vor der Schrift heisst: schon zu Beginn der Haenge-Pause, denn der
+	# Sprung wartet bis zum naechsten Taktschlag (bis 1,6 s), sonst kaeme er erst mitten in der Schrift.
+	var musik: Node = kanone.get_parent().get_node("Musik")
+	if uebergang_vor_schrift:
+		musik.ende_uebergang()
 	await get_tree().create_timer(haenge_dauer).timeout
 	await glueckwunsch()
+	if not uebergang_vor_schrift:
+		musik.ende_uebergang()
 	$Untertasse.visible = true
 	await anfliegen()
 	for nummer in [1, 2]:
