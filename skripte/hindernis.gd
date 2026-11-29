@@ -22,6 +22,8 @@ extends Node2D
 # So weit ragen Stein und Spalte ueber den Bildrand hinaus, in Pixeln: der Stein nach oben, die Spalte nach oben und unten.
 # Wackelt das Bild oder steigt die Kamera schnell, sieht man so nie das Ende der Spalte oder den wartenden Stein.
 @export var ueberstand: float = 150.0
+# Wie lange ein Stein, der beim Absturz auf den Boden noch warnt, mindestens zum Ausblenden braucht, in Sekunden (abbrechen).
+@export var ausblenden_mindestens: float = 0.8
 # Wie gross das Warnschild ist. 1 ist die Groesse des Bildes (120 Pixel breit). Es bleibt immer gleich gross
 # (Philipp, 28.11.: so gross wie frueher am Ende der Warnung, also 1,5).
 @export var groesse: float = 1.5
@@ -87,6 +89,8 @@ var kanone_vorher: float = 0.0
 # Die Unterkante des Steins, von links nach rechts: fuer jede Bildspalte (alle 4 Pixel) der unterste Punkt,
 # an dem der Stein nicht durchsichtig ist. In der Lage des Hindernisses. Wird in _ready aus dem Steinbild gemessen.
 var unterkante: PackedVector2Array = []
+# true heisst: Der Stein faellt nicht mehr, er blendet aus (abbrechen).
+var abgebrochen: bool = false
 # true heisst: Im letzten Bild hat das Schild geblinkt. Daran sieht warnen, wann das Blinken anfaengt.
 var blinkte: bool = false
 
@@ -108,10 +112,27 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if abgebrochen:
+		return
 	if gewarnt < warnzeit:
 		warnen(delta)
 	else:
 		fallen(delta)
+
+
+# Der Forscher stuerzt auf den Boden (spiel.gd, fliege_verlieren). Ein Stein, der noch warnt und nicht faellt, faellt dann nicht
+# mehr (Philipp, 29.11.): Schatten und Schild blenden in dauer Sekunden aus (so lange wie der Absturz), dann ist er weg.
+# Ein Stein, der schon faellt, faellt zu Ende. Er wird hier nicht angehalten.
+func abbrechen(dauer: float) -> void:
+	if gewarnt >= warnzeit:
+		return
+	abgebrochen = true
+	$TonWarnung.stop()
+	# modulate gilt fuer den Knoten und alles darunter: Schatten, Schild und den wartenden Stein ueber dem Bild.
+	# Ein kurzer Absturz (2 Flugkraft sind 600 Pixel, 0,25 Sekunden) waere zu schnell, darum mindestens ausblenden_mindestens.
+	var weg: Tween = create_tween()
+	weg.tween_property(self, "modulate:a", 0.0, maxf(dauer, ausblenden_mindestens))
+	weg.tween_callback(queue_free)
 
 
 func warnen(delta: float) -> void:
@@ -160,7 +181,8 @@ func warnen(delta: float) -> void:
 # Ist er ins Gras gefallen (z_index hinter_gras, siehe fallen), liegt er hinter der Wiese und ist weg.
 # Gefragt von spiel.gd (ausspielen): Erst dann steht der abgestuerzte Forscher auf.
 func noch_zu_sehen() -> bool:
-	return z_index != hinter_gras
+	# Ein abgebrochener Stein blendet nur noch aus, auf ihn wartet der liegende Forscher nicht.
+	return z_index != hinter_gras and not abgebrochen
 
 
 # true heisst: Die Kanone hat mindestens die halbe Flugkraft bis ins All (spiel.gd: flugkraft und ziel).

@@ -9711,3 +9711,18 @@ Angeschaut: Schnellcheck PASS, Verify PASS. Im Fenster, Bilder bei 0,2 bis 6 Sek
 - `Bedienung/Joystick`: `position` (340, 720) statt (360, 910). Die Position ist die Mitte des Joysticks.
 - `Bedienung/TasteSchuss`: `position` (983, 748) statt (1230, 880). Die Taste ist 200 x 200 gross und auf 0,85 verkleinert, ihre Mitte liegt also 85 Pixel rechts und unter der Position: bei (1068, 833).
 - Angeschaut: Verify PASS. Im Fenster (beide sichtbar geschaltet, sonst nur mit Touchscreen): Joystick und "Shoot" sitzen auf den umgerechneten Mitten. Nicht angeschaut: am Handy.
+
+## Beim Absturz auf den Boden: warnende Steine blenden aus (`skripte/hindernis.gd`, `skripte/spiel.gd`, 29.11.2026)
+
+Dein Wunsch (Z11): Oft kamen zwei Steine kurz nacheinander. Traf einen der erste, wartete der liegende Forscher noch, bis der zweite ganz gefallen war. Jetzt faellt beim Absturz auf den Boden ein Stein, der noch warnt, gar nicht mehr. Sein Schatten (und das Schild) blenden langsam aus. Ein Stein, der schon faellt, faellt zu Ende.
+
+**`spiel.gd`, `fliege_verlieren`.** Im Zweig "Absturz bis auf den Boden" neu: `get_tree().call_group("hindernisse", "abbrechen", strecke / falltempo)`. `call_group` ruft bei jedem Knoten der Gruppe "hindernisse" die Funktion `abbrechen` auf, mit der Dauer des Absturzes.
+
+**`hindernis.gd`.**
+- `abgebrochen` - neu: true, sobald der Stein ausblendet. `_process` macht dann nichts mehr (kein Warnen, kein Fallen).
+- `abbrechen(dauer)` - neu: Faellt der Stein schon (`gewarnt >= warnzeit`), passiert nichts. Sonst: `abgebrochen` true, Warnton aus, und `modulate:a` (die Deckkraft des ganzen Hindernisses mit Schatten, Schild und wartendem Stein) geht in einem Tween auf 0, danach wird es geloescht. Die Dauer ist die des Absturzes, aber mindestens `ausblenden_mindestens` (0,8 Sekunden): Ein Absturz von 2 Flugkraft dauert nur 0,25 Sekunden, das waere kein langsames Ausblenden.
+- `noch_zu_sehen()`: false auch fuer einen abgebrochenen Stein. Auf ihn wartet der liegende Forscher nicht.
+
+Angeschaut: Schnellcheck PASS (`hindernis.gd`, `spiel.gd`), Verify PASS. Probe ohne Fenster: Flugkraft 2, Stein A warnt (6 Sekunden), Stein B faellt schon, dann Absturz auf 0. A: Deckkraft 0,68 / 0,37 / 0,05 nach 0,25 / 0,5 / 0,75 Sekunden, nach 1 Sekunde weg. B faellt weiter, nach gut 3 Sekunden ist er im Gras, dann steht der Forscher auf. Nicht angeschaut: im Fenster.
+
+**Fragen.** 1. Warum faellt ein Stein, der schon faellt, trotzdem zu Ende? 2. Warum wird `modulate` des ganzen Hindernisses ausgeblendet und nicht nur der Schatten?

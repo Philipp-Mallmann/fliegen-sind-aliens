@@ -253,6 +253,9 @@ func fliege_verlieren(weg: int) -> void:
 	if flugkraft <= 0:
 		steigen.tween_callback(aufstehen)
 		fallen(strecke / falltempo)
+		# Steine, die noch warnen, fallen nicht mehr: Sie blenden waehrend des Absturzes aus (hindernis.gd, abbrechen).
+		# call_group ruft die Funktion bei jedem Knoten der Gruppe auf.
+		get_tree().call_group("hindernisse", "abbrechen", strecke / falltempo)
 		kamera_fahren(zoom_totale, versatz_totale, strecke / falltempo)
 		$Musik.leise()
 	else:
