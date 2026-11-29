@@ -139,15 +139,18 @@ func zeigen() -> void:
 	figur_setzen($Rechts, rechts[nummer], rechts_ende + abstand, mitte.y, -1.0)
 
 
-# Steht hinter dem Namen etwas in Klammern, wie "Mattis (pictures)", bekommt die Klammer die Welle (skripte/welle_effekt.gd):
+# Steht hinter dem Namen etwas in Klammern, wie "Mattis (pictures)", bekommt das Wort in der Klammer die Welle
+# (skripte/welle_effekt.gd); die Klammern selbst bleiben stehen (Philipp, 29.11.):
 # Alle zwei Sekunden geht jeder Buchstabe einmal hoch und runter, einer nach dem anderen (Philipp, 29.11.).
 # [welle] ... [/welle] ist dafuer der Befehl im Text eines RichTextLabels. find gibt -1, wenn keine Klammer da ist.
 func mit_welle(text: String) -> String:
-	var klammer: int = text.find("(")
-	if klammer < 0:
+	var auf: int = text.find("(")
+	var zu: int = text.rfind(")")
+	if auf < 0 or zu < auf:
 		return text
-	# left(n) sind die ersten n Zeichen, substr(n) alles ab Zeichen n.
-	return text.left(klammer) + "[welle]" + text.substr(klammer) + "[/welle]"
+	# left(n) sind die ersten n Zeichen, substr(start, laenge) ein Stueck ab start, substr(n) alles ab Zeichen n.
+	# auf + 1: das erste Zeichen nach "(". zu - auf - 1: so viele Zeichen liegen zwischen den Klammern.
+	return text.left(auf + 1) + "[welle]" + text.substr(auf + 1, zu - auf - 1) + "[/welle]" + text.substr(zu)
 
 
 # Raeumt den Platz platz leer und stellt dort die Figur hin (eine Szene oder ein Bild).

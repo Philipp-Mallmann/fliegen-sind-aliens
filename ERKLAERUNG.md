@@ -10052,3 +10052,5 @@ Angeschaut: Schnellcheck PASS (`dank.gd`, `einstellungen.gd`, `welle_effekt.gd`)
 
 **Fragen.** 1. Warum laeuft die Welle von links nach rechts und nicht alle Buchstaben gleichzeitig? 2. Warum musste `umrisse_zeigen` geaendert werden, obwohl am Rand selbst nichts neu ist?
 **Nachtrag Thanks to (29.11.2026):** Steffen ist jetzt auch verlinkt: `adressen` an erster Stelle (wie Steffen in `namen`) ist `https://www.instagram.com/fipps_the_monkey`, ohne den Anhang `?avpt=...`.
+
+**Nachtrag Welle (29.11.2026):** Die Klammern bewegen sich nicht mehr mit, nur das Wort darin (Philipp). `mit_welle` sucht jetzt die erste `(` (`find`) und die letzte `)` (`rfind`, sucht von hinten). `[welle]` steht hinter der `(`, `[/welle]` vor der `)`. `substr(auf + 1, zu - auf - 1)` ist das Stueck zwischen den Klammern: Start ein Zeichen hinter `(`, Laenge so viele Zeichen, wie dazwischen liegen. Fehlt eine Klammer oder steht `)` vor `(` (`zu < auf`), bleibt der Name ohne Welle. Angeschaut im Fenster: `(` und `)` bleiben stehen, `pi` und spaeter `tu` sind oben.
