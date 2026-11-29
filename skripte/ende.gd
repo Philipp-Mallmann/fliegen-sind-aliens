@@ -87,9 +87,9 @@ extends Node2D
 @export var licht_groesse: float = 30.0
 # Wie lange das Weiss braucht, um ueber dem Film der Zelle auszublenden.
 @export var zelle_blende: float = 0.35
-# Rueckweg: wie lange der Schwenk nach unten ins Schwarze dauert und wie lange danach das Schwarz ausblendet.
-@export var schwenk_dauer: float = 2.5
-@export var schwarz_blende: float = 1.0
+# Rueckweg: wie lange der Schwenk nach unten ins Weisse dauert und wie lange danach das Weiss langsam ausblendet.
+@export var schwenk_dauer: float = 4.0
+@export var weiss_blende: float = 2.5
 
 # true heisst: Die Untertasse wippt gerade (_process).
 var wippt: bool = false
@@ -177,19 +177,21 @@ func _input(ereignis: InputEvent) -> void:
 	zurueck()
 
 
-# Aus der Zelle zurueck: Die Kamera schwenkt nach unten. Dafuer faehrt der Knoten Schwenk (das Zellenbild, darunter
-# ein Verlauf von Weiss nach Schwarz und darunter Schwarz) zwei Bildhoehen nach oben, bis nur noch Schwarz zu sehen ist.
-# Dabei klingt die Endmusik aus. Dann beginnt in spiel.gd der Fall (aus_der_zelle), und das Schwarz blendet aus:
-# Dahinter ist wieder das All, und er faellt von oben herein bis zum Boden.
+# Aus der Zelle zurueck: Die Kamera schwenkt nach unten. Dafuer faehrt der Knoten Schwenk drei Bildhoehen nach oben.
+# Darin liegen untereinander: das Zellenbild (Film), die Wand darunter (Weiter, in Blender nach unten weitergerechnet),
+# ueber deren unterem Teil die Bleiche (ein Verlauf von durchsichtig zu weiss: Muster und Schatten werden immer weisser)
+# und darunter Weiss (Weissende). Am Ende ist das ganze Bild weiss (Philipp, 29.11.). Dabei klingt die Endmusik aus.
+# Dann beginnt in spiel.gd der Fall (aus_der_zelle), und das Weiss blendet langsam aus: Dahinter ist gleich das All mit
+# seiner Pappe, und er faellt von oben herein bis zum Boden.
 func zurueck() -> void:
 	var spiel: Node = kanone.get_parent()
 	spiel.get_node("Musik").ende_ausblenden(schwenk_dauer)
 	var schwenk: Tween = create_tween()
-	schwenk.tween_property($Zelle/Schwenk, "position:y", -2160.0, schwenk_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	schwenk.tween_property($Zelle/Schwenk, "position:y", -3240.0, schwenk_dauer).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await schwenk.finished
 	spiel.aus_der_zelle()
 	var auf: Tween = create_tween()
-	auf.tween_property($Zelle/Schwenk, "modulate:a", 0.0, schwarz_blende)
+	auf.tween_property($Zelle/Schwenk, "modulate:a", 0.0, weiss_blende)
 	await auf.finished
 	$Zelle.visible = false
 

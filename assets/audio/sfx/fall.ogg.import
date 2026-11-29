@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/fall.ogg-0aa0c88e0cc73a4667598c5ea5e624f9.ogg
 
 [params]
 
-loop=true
+loop=false
 loop_offset=0
 bpm=0
 beat_count=0
