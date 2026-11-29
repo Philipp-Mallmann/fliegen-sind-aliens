@@ -50,6 +50,9 @@ signal erste_fliege_getroffen
 
 # true heisst: Man steuert die Figur. false ab dem ersten Treffer.
 var aktiv: bool = true
+# Die Nadeln, die gerade noch Draht aus der Kanone ziehen (wie in kanone.gd). Solange es welche gibt, dreht sich
+# die Drahtrolle (Knoten Bild/Drahtrolle, ueber das Bild gelegt, die Tonne wieder darueber) und surrt (Philipp 29.11.).
+var ziehende: Array[Node2D] = []
 # true heisst: Die Wand mit den Einstellungen ist oben, die Figur wartet. Setzt einstellungen.gd.
 var wand_offen: bool = false
 # true heisst: Der Arm folgt dem Mauszeiger. Erst nach der ersten Mausbewegung, vorher zeigt er nach oben.
@@ -101,11 +104,32 @@ func _process(delta: float) -> void:
 		var spitze: Vector2 = $Schulter/Armbild/Bild/Spitze.global_position
 		var hand: Vector2 = haenger.get_node("Inhalt").global_position
 		haenger.drehpunkt_setzen(spitze.lerp(hand, erste_nadel.schwung))
+	draht_zeigen()
 	if not aktiv or wand_offen:
 		return
 	kippen(delta)
 	zielen()
 	schiessen(delta)
+
+
+# Wie draht_zeigen in kanone.gd: Rolle und Surren laufen, solange eine Nadel noch Draht zieht. Das An- und Auslaufen
+# des Tons macht die Kanone (kanone.gd, draht_anlaufen und draht_auslaufen); ihr eigenes _process laeuft hier noch nicht.
+func draht_zeigen() -> void:
+	var noch: Array[Node2D] = []
+	for nadel in ziehende:
+		if is_instance_valid(nadel) and not nadel.steckt and not nadel.abgerissen:
+			noch.append(nadel)
+	ziehende = noch
+	var rolle: AnimatedSprite2D = $Schulter/Armbild/Bild/Drahtrolle
+	if ziehende.is_empty():
+		rolle.pause()
+		if kanone.draht_laeuft:
+			kanone.draht_auslaufen()
+	else:
+		if not rolle.is_playing():
+			rolle.play()
+		if not kanone.draht_laeuft:
+			kanone.draht_anlaufen()
 
 
 func kippen(delta: float) -> void:
@@ -145,6 +169,7 @@ func schiessen(delta: float) -> void:
 		# Direkt vor die Kanone in die Liste: Nadel und Draht liegen unter Kanone und Forscher (wie in kanone.gd).
 		kanone.get_parent().move_child(nadel, kanone.get_index())
 		nadel.getroffen.connect(erster_treffer)
+		ziehende.append(nadel)
 		# Trifft sie das Gras, raschelt es (Philipp 29.11.). gras_ab ist die Oberkante der Wiese in der Totale.
 		nadel.gras_ab = gras_ab
 		nadel.ins_gras.connect(kanone.get_node("TonGras").play)

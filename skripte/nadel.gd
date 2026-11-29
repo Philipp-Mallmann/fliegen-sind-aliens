@@ -150,6 +150,8 @@ func fliegen_pruefen() -> bool:
 func abreissen() -> void:
 	abgerissen = true
 	anker = null
+	# Der Draht trennt sich von der Kanone (Philipps Ton, 29.11.).
+	$TonTrennen.play()
 
 
 # true heisst: Kein Punkt des Drahts ist mehr auf dem Bildschirm. get_global_transform_with_canvas() rechnet die Punkte
@@ -309,6 +311,8 @@ func bogen_jetzt(oben: Vector2, unten: Vector2) -> Vector2:
 # Der Draht sitzt fest in der Hand und loest sich vom Lauf. Bis jetzt lief er in einem Bogen von der Fliege durch die Hand
 # zur Kanone. Die obere Haelfte bleibt der Draht zur Fliege, die untere Haelfte wird zum Seilende, das unter der Hand faellt.
 func rest_abwerfen(hand: Node2D) -> void:
+	# Der Draht loest sich vom Lauf der Kanone: derselbe Ton wie beim Abreissen (Philipp 29.11.).
+	$TonTrennen.play()
 	var oben: Vector2 = $Oese.global_position
 	var unten: Vector2 = anker.global_position
 	var bogen: Vector2 = bogen_jetzt(oben, unten)

@@ -10505,6 +10505,14 @@ Angeschaut: Schnellcheck PASS (`spiel.gd`), Verify PASS. Gemessen nachher bei 8 
 
 
 
+## Ton, wenn der Draht von der Kanone getrennt wird (29.11.2026)
+
+Philipps Aufnahme `raw/draht-trennen.wav` (kurzer Schlag bei 2,85 s), geschnitten 2,845 bis 3,06 s: `assets/audio/sfx/draht_trennen.wav`.
+- `szenen/nadel.tscn`: neuer Knoten `TonTrennen`, -8 dB, Kanal Effekte.
+- `nadel.gd`: `$TonTrennen.play()` an beiden Stellen, an denen sich der Draht vom Lauf der Kanone loest: in `abreissen()` (Fehlschuss) und am Anfang von `rest_abwerfen(hand)` (nach einem Fang sitzt der Draht in der Hand, das Seilende faellt).
+Angeschaut: Probelauf: `abreissen` und `rest_abwerfen` starten beide `TonTrennen`. Gehoert: nein (UNGEPRUEFT).
+
+
 ## Mischas neue Musik, Fall-Ton und Grillen (29.11.2026)
 
 Mischa hat alle Stuecke einzeln geschickt, so benannt, wie sie eingesetzt werden (Alexandria, Eingang): "Menu LOOP", "Anfang+Main", "Main Loop", "Ende" und "Fall FX". Philipp: Uebergaenge weich, direkt im Anschluss weiter, und die bisherigen Regeln bleiben (Menue-Klang im Einstellungs-Menue, im Hauptbildschirm leise wegen des Erzaehlers). Dazu Grillen, wenn er am Boden liegt.
@@ -10558,3 +10566,11 @@ Dein Wunsch: "Congratulations, you made it!" ganz schwarz mit weissem Rand. Die 
 Angeschaut: Schnellcheck PASS (`ende.gd`, `erzaehler.gd`, `spiel.gd`), Verify PASS. In einer Aufnahme (Movie Maker): Glueckwunsch schwarz mit weissem Rand; "But in the end..." beginnt beim Wegfliegen; "and he was sent to space prison..." steht ueber der Zelle; die Vorgeschichte am Anfang in Lila und Gruen. Auf der Wiese sind die gruenen Woerter schwer zu lesen.
 
 **Fragen.** 1. Warum bekommt der Satz Lila als `default_color`, die gesprochenen Woerter aber ueber `[color=...]`? 2. Warum wird `erzaehler.ende()` ohne `await` gerufen? 3. Was passierte ohne `layer = ende_ebene`?
+
+**Nachtrag: leiser, und die Drahtrolle dreht sich auch im Hauptmenue (29.11.2026).** Philipp: Draht-Trennen "deutlich leiser", das Surren "ein bisschen leiser", und die Rolle soll sich schon in der Totale drehen und surren.
+- `nadel.tscn`, `TonTrennen`: -16 statt -8 dB. `spiel.tscn`, `Kanone/TonDraht`: -15 statt -11 dB.
+- Die Kanone in der Totale war ein einziges Bild (`kanone.png`), ohne Rolle zum Drehen. Jetzt ist sie wie im Spiel aus drei Teilen gebaut: `Kanone/Figur/Schulter/Armbild/Bild` zeigt `kanone-hinten.png` (`offset` (0, -253,3), damit es dort sitzt, wo es im alten Bild war), darueber die Kinder `Drahtrolle` (dieselben `SpriteFrames_drahtrolle` wie im Spiel, bei (-132,4, -99)) und `Tonne` (`kanone-tonne.png`, bei (2,2, 309,5)). Die Zahlen sind aus dem Aufbau der Spiel-Kanone umgerechnet (dort Massstab 0,315, `kanone.png` ist genau dieser Aufbau in einem Bild). Die Spitze (`Spitze`, (1,5, -648)) stimmt damit weiter. Optisch: Tonne ohne Henkel, wie im Spiel.
+- `start_totale.gd`: `ziehende` wie in `kanone.gd`, beim Schuss gefuellt. Neu `draht_zeigen()`, in `_process` vor der Abfrage `aktiv` gerufen: dreht die Rolle, solange eine Nadel zieht, und laesst den Ton ueber `kanone.draht_anlaufen()` / `draht_auslaufen()` an- und auslaufen (das eigene `_process` der Kanone laeuft in der Totale noch nicht).
+Angeschaut: Probelauf in der Totale: Schuss, Rolle dreht, Surren laeuft an (Tonhoehe 0,56, dann 0,85), nach dem Treffer aus. Bild: altes und neues Menue-Bild in gleicher Haltung verglichen, Lage und Groesse passen. Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Erzaehler: "research" (29.11.2026).** Philipp: Nach "researcher" soll die Stimme auch "research" sagen. `assets/audio/stimme/michael_research.wav` (aus "He loved his research on flies.", an der leisesten Stelle vor und nach dem Wort geschnitten). `spiel.tscn`, Knoten `Erzaehler`: Satz 2 ist jetzt "In his {research}, he thought {flies} were {strange}.", in `woerter_anfang` steht `michael_research` an zweiter Stelle. Am Code nichts geaendert. Probelauf: researcher 0,88 s, research 2,68 s, flies 3,14 s, strange 3,61 s, therefore had to be aliens 5,33 s. Gehoert: nein (UNGEPRUEFT).

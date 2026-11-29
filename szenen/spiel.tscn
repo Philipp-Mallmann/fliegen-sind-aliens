@@ -157,6 +157,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/music_on.wav" id="ansage_music_on"]
 [ext_resource type="Script" path="res://skripte/erzaehler.gd" id="erzaehler_skript"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_researcher.wav" id="michael_researcher"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_research.wav" id="michael_research"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_flies.wav" id="michael_flies"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_strange.wav" id="michael_strange"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_had_to_be_aliens.wav" id="michael_had_to_be_aliens"]
@@ -644,7 +645,7 @@ bus = &"Effekte"
 
 [node name="TonDraht" type="AudioStreamPlayer" parent="Kanone"]
 stream = ExtResource("draht_ton")
-volume_db = -11.0
+volume_db = -15.0
 bus = &"Effekte"
 
 [node name="TonGras" type="AudioStreamPlayer" parent="Kanone"]
@@ -740,10 +741,19 @@ position = Vector2(-38.1, 54.599976)
 [node name="Bild" type="Sprite2D" parent="Kanone/Figur/Schulter/Armbild" unique_id=1591095807]
 position = Vector2(-43.1, -438.4)
 scale = Vector2(0.21, 0.21)
-texture = ExtResource("43_kanone")
+texture = ExtResource("44_hinten")
+offset = Vector2(0, -253.3)
 
 [node name="Spitze" type="Marker2D" parent="Kanone/Figur/Schulter/Armbild/Bild" unique_id=1917775842]
 position = Vector2(1.5, -648)
+
+[node name="Drahtrolle" type="AnimatedSprite2D" parent="Kanone/Figur/Schulter/Armbild/Bild"]
+position = Vector2(-132.4, -99)
+sprite_frames = SubResource("SpriteFrames_drahtrolle")
+
+[node name="Tonne" type="Sprite2D" parent="Kanone/Figur/Schulter/Armbild/Bild"]
+position = Vector2(2.2, 309.5)
+texture = ExtResource("45_tonne")
 
 [node name="Ende" parent="Kanone" unique_id=920750349 node_paths=PackedStringArray("kanone", "erzaehler") instance=ExtResource("ende_szene")]
 position = Vector2(-720, -1060)
@@ -1301,9 +1311,9 @@ bus = &"Musik"
 
 [node name="Erzaehler" type="CanvasLayer" parent="."]
 script = ExtResource("erzaehler_skript")
-saetze_anfang = Array[String](["There once was a {researcher}.", "He thought {flies} were {strange}.", "So they {therefore had to be aliens}."])
+saetze_anfang = Array[String](["There once was a {researcher}.", "In his {research}, he thought {flies} were {strange}.", "So they {therefore had to be aliens}."])
 saetze_ende = Array[String](["But in the end, the {flies} {captured} the {researcher},", "and he was sent to {space prison} for {eternity}."])
-woerter_anfang = Array[AudioStream]([ExtResource("michael_researcher"), ExtResource("michael_flies"), ExtResource("michael_strange"), ExtResource("michael_had_to_be_aliens")])
+woerter_anfang = Array[AudioStream]([ExtResource("michael_researcher"), ExtResource("michael_research"), ExtResource("michael_flies"), ExtResource("michael_strange"), ExtResource("michael_had_to_be_aliens")])
 woerter_ende = Array[AudioStream]([ExtResource("michael_flies"), ExtResource("michael_captured"), ExtResource("michael_researcher"), ExtResource("michael_space_prison"), ExtResource("michael_eternity")])
 
 [node name="Satz" type="RichTextLabel" parent="Erzaehler"]
