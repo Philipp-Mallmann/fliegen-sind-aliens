@@ -55,6 +55,14 @@ extends Node2D
 @export var wippen_weite: float = 10.0
 @export var wippen_dauer: float = 1.4
 
+@export_group("Glueckwunsch")
+# Nachdem der Forscher klein ist und bevor die Untertasse kommt, erscheint kurz "Congratulations, you made it!"
+# mit Konfetti wie bei "Thanks to" und Philipps Stimme (Philipp, 29.11.). Der Text steht oben: Unten zeigt der
+# Erzaehler (erzaehler.gd) zur selben Zeit seine Saetze.
+# Wie lange das Ein- und Ausblenden dauert und wie lange der Text dazwischen ganz zu sehen ist, in Sekunden.
+@export var glueck_blende: float = 0.25
+@export var glueck_dauer: float = 1.6
+
 @export_group("Abflug")
 # Wie lange die Untertasse zittert und wie stark, in Pixeln.
 @export var zittern_dauer: float = 0.7
@@ -99,6 +107,7 @@ func starten() -> void:
 	$Untertasse.visible = false
 	await forscher_klein()
 	await get_tree().create_timer(haenge_dauer).timeout
+	await glueckwunsch()
 	$Untertasse.visible = true
 	await anfliegen()
 	for nummer in [1, 2]:
@@ -115,6 +124,22 @@ func starten() -> void:
 	weg.tween_property($Untertasse, "scale", Vector2.ZERO, weg_dauer).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await weg.finished
 	$Untertasse.visible = false
+
+
+# Der Glueckwunsch: Konfetti springt aus dem Text, Philipps Stimme sagt "Congratulations", der Text blendet ein,
+# steht glueck_dauer Sekunden und blendet wieder aus. Der Text, das Konfetti und der Ton liegen im Knoten Glueckwunsch
+# (eine eigene Bildebene, CanvasLayer): So stehen sie fest auf dem Bildschirm, egal wohin die Kanone faehrt.
+# modulate.a ist die Deckkraft: 0 unsichtbar, 1 ganz zu sehen.
+func glueckwunsch() -> void:
+	var text: Label = $Glueckwunsch/Text
+	text.modulate.a = 0.0
+	$Glueckwunsch/Konfetti.restart()
+	$Glueckwunsch/Ton.play()
+	var blende: Tween = create_tween()
+	blende.tween_property(text, "modulate:a", 1.0, glueck_blende)
+	blende.tween_interval(glueck_dauer)
+	blende.tween_property(text, "modulate:a", 0.0, glueck_blende)
+	await blende.finished
 
 
 # Bild 1 kommt klein von links oben, wird auf dem Weg in die Mitte gross und schwingt am Ende kurz aus.

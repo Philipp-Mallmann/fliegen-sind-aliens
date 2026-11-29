@@ -6,6 +6,13 @@
 [ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-3.png" id="u3"]
 [ext_resource type="Texture2D" path="res://assets/untertasse/ende/untertasse-4.png" id="u4"]
 [ext_resource type="Texture2D" path="res://assets/forscher/haengen/haengen-kopf-ende.png" id="kopf_ende"]
+[ext_resource type="FontFile" path="res://assets/schrift/FreckleFace-Regular.ttf" id="schrift"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/congratulations.wav" id="glueck_ton"]
+
+[sub_resource type="Gradient" id="Gradient_konfetti"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.17, 0.34, 0.51, 0.68, 0.85)
+colors = PackedColorArray(0.95, 0.22, 0.22, 1, 0.98, 0.78, 0.12, 1, 0.2, 0.55, 0.95, 1, 0.25, 0.8, 0.4, 1, 0.95, 0.4, 0.85, 1, 0.98, 0.55, 0.15, 1)
 
 [node name="Ende" type="Node2D"]
 script = ExtResource("1_ende")
@@ -22,3 +29,47 @@ clip_children = 1
 z_index = 10
 texture = ExtResource("u1")
 position = Vector2(713, 591)
+
+[node name="Glueckwunsch" type="CanvasLayer" parent="."]
+layer = 4
+
+[node name="Konfetti" type="CPUParticles2D" parent="Glueckwunsch"]
+position = Vector2(720, 270)
+emitting = false
+amount = 70
+lifetime = 3.6
+one_shot = true
+explosiveness = 0.95
+emission_shape = 3
+emission_rect_extents = Vector2(380, 40)
+direction = Vector2(0, -1)
+spread = 80.0
+gravity = Vector2(0, 420)
+initial_velocity_min = 260.0
+initial_velocity_max = 560.0
+angular_velocity_min = -320.0
+angular_velocity_max = 320.0
+scale_amount_min = 9.0
+scale_amount_max = 18.0
+color_initial_ramp = SubResource("Gradient_konfetti")
+
+[node name="Text" type="Label" parent="Glueckwunsch"]
+modulate = Color(1, 1, 1, 0)
+offset_left = 70.0
+offset_top = 130.0
+offset_right = 1370.0
+offset_bottom = 410.0
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 18
+theme_override_fonts/font = ExtResource("schrift")
+theme_override_font_sizes/font_size = 104
+text = "Congratulations,
+you made it!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ton" type="AudioStreamPlayer" parent="Glueckwunsch"]
+stream = ExtResource("glueck_ton")
+volume_db = -6.0
+bus = &"Effekte"

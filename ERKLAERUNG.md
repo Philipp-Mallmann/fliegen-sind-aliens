@@ -10054,3 +10054,22 @@ Angeschaut: Schnellcheck PASS (`dank.gd`, `einstellungen.gd`, `welle_effekt.gd`)
 **Nachtrag Thanks to (29.11.2026):** Steffen ist jetzt auch verlinkt: `adressen` an erster Stelle (wie Steffen in `namen`) ist `https://www.instagram.com/fipps_the_monkey`, ohne den Anhang `?avpt=...`.
 
 **Nachtrag Welle (29.11.2026):** Die Klammern bewegen sich nicht mehr mit, nur das Wort darin (Philipp). `mit_welle` sucht jetzt die erste `(` (`find`) und die letzte `)` (`rfind`, sucht von hinten). `[welle]` steht hinter der `(`, `[/welle]` vor der `)`. `substr(auf + 1, zu - auf - 1)` ist das Stueck zwischen den Klammern: Start ein Zeichen hinter `(`, Laenge so viele Zeichen, wie dazwischen liegen. Fehlt eine Klammer oder steht `)` vor `(` (`zu < auf`), bleibt der Name ohne Welle. Angeschaut im Fenster: `(` und `)` bleiben stehen, `pi` und spaeter `tu` sind oben.
+
+
+## Glueckwunsch im Finale: "Congratulations, you made it!" (29.11.2026)
+
+Philipp: Am Ende, nachdem der Forscher klein zu sehen ist und bevor die Untertasse kommt, kurz ein Glueckwunsch. Den Ton hat er im Laptop-Chat eingesprochen (`assets/audio/sfx/congratulations.wav`, dort bearbeitet wie bei "Thanks to").
+
+**`szenen/ende.tscn`.** Neuer Knoten `Glueckwunsch`, eine eigene Bildebene (`CanvasLayer`, `layer = 4`): Was darin liegt, steht fest auf dem Bildschirm, auch wenn die Kanone faehrt. Darin:
+- `Konfetti`: ein `CPUParticles2D` mit den Werten von "Thanks to" (Konfetti beim Dank, siehe weiter oben), nur 70 statt 44 Schnipsel, und sie kommen aus einem Rechteck so breit wie der Text (`emission_shape = 3` heisst Rechteck, `emission_rect_extents` ist seine halbe Breite und Hoehe).
+- `Text`: ein `Label` mit "Congratulations," und "you made it!" in zwei Zeilen, in FreckleFace, gelb wie die Kombo-Woerter (`1, 0.85, 0.2`) mit schwarzem Rand. Es steht oben (y 130 bis 410), weil unten zur selben Zeit der Erzaehler seine Saetze zeigt. `modulate = Color(1, 1, 1, 0)`: Am Anfang ist es unsichtbar.
+- `Ton`: ein `AudioStreamPlayer` mit Philipps Aufnahme, -6 dB, auf dem Kanal Effekte (folgt also dem SFX-Regler).
+
+**`skripte/ende.gd`.**
+- Neue Gruppe `Glueckwunsch` mit `glueck_blende` (0,25 s Ein- und Ausblenden) und `glueck_dauer` (1,6 s ganz zu sehen).
+- `starten()`: Nach `forscher_klein()` und der Haenge-Pause kommt jetzt `await glueckwunsch()`, erst danach die Untertasse.
+- `glueckwunsch()`: Konfetti neu starten (`restart`), Ton abspielen, dann ein Tween auf `modulate:a` (die Deckkraft): in 0,25 s auf 1, 1,6 s warten (`tween_interval`), in 0,25 s auf 0. `await blende.finished` wartet, bis das alles vorbei ist; so kommt die Untertasse erst danach.
+
+Angeschaut: Schnellcheck PASS (`ende.gd`), Verify PASS. Im Fenster (Ende von Hand gestartet): Nach 3,9 s steht der Text oben mit Konfetti, unten der Erzaehler; nach 5,2 s ist der Text weg, das Konfetti faellt noch. Den Ton selbst habe ich nicht abgehoert (UNGEPRUEFT).
+
+**Fragen.** 1. Warum liegt der Text in einem `CanvasLayer` und nicht einfach im Knoten `Ende`? 2. Was wuerde passieren, wenn in `starten()` das `await` vor `glueckwunsch()` fehlte?
