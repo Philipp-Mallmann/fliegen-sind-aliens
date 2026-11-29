@@ -10073,3 +10073,27 @@ Philipp: Am Ende, nachdem der Forscher klein zu sehen ist und bevor die Untertas
 Angeschaut: Schnellcheck PASS (`ende.gd`), Verify PASS. Im Fenster (Ende von Hand gestartet): Nach 3,9 s steht der Text oben mit Konfetti, unten der Erzaehler; nach 5,2 s ist der Text weg, das Konfetti faellt noch. Den Ton selbst habe ich nicht abgehoert (UNGEPRUEFT).
 
 **Fragen.** 1. Warum liegt der Text in einem `CanvasLayer` und nicht einfach im Knoten `Ende`? 2. Was wuerde passieren, wenn in `starten()` das `await` vor `glueckwunsch()` fehlte?
+
+
+## Space Prison: Lichtsprung und Zelle nach der Untertasse (29.11.2026)
+
+Philipp hat die Geschichte geaendert: Am Ende landet der Forscher im Space Prison. Die Zelle ist in Blender gebaut und gerechnet (Baukript `fliegen-blender/zelle.py` ausserhalb des Spielordners, WERKZEUGE.md P9); im Spiel sind es nur noch Bilder. Das spart Leistung. Wenn die Untertasse in der Ferne verschwindet, waechst aus diesem Punkt ein weisses Licht, als floege man ihr mit Lichtgeschwindigkeit nach; aus dem Weiss blendet die Zelle ein, die Tuer knallt zu, und durch das Gitterfenster sieht man ihn.
+
+**`assets/zelle/zelle-00.jpg` bis `zelle-45.jpg`.** 46 Bilder des Films (24 pro Sekunde, knapp 2 Sekunden). Im Import steht `compress/mode=1` (verlustbehaftet, Qualitaet 0,85): Verlustfrei waeren es ueber 50 MB im Browser-Spiel, so etwa 10.
+
+**`szenen/ende.tscn`.** Neue Bildebene `Zelle` (`CanvasLayer`, `layer = 3`, am Anfang unsichtbar). Darin:
+- `Film`: ein `AnimatedSprite2D`. Seine `SpriteFrames` (Unterressource `SpriteFrames_zelle`) haben eine Animation `zuschlagen` mit den 46 Bildern, 24 pro Sekunde, `loop: false`: Sie laeuft einmal und bleibt auf dem letzten Bild stehen. `centered = false`: Die linke obere Ecke liegt auf 0, 0.
+- `Lichtpunkt`: ein `Sprite2D` mit einem runden Verlauf (`GradientTexture2D`, `fill = 1` heisst rund): innen bis 55 Prozent weiss, nach aussen durchsichtig. 256 Pixel gross, am Anfang auf Groesse 0.
+- `Weiss`: eine weisse Flaeche ueber dem ganzen Bild, am Anfang durchsichtig (`modulate` Deckkraft 0).
+
+**`skripte/ende.gd`.**
+- Neue Gruppe `Zelle`: `sprung_dauer` (0,7 s), `licht_groesse` (30: 256 mal 30 Pixel deckt den Bildschirm von jedem Punkt aus), `zelle_blende` (0,35 s).
+- `starten()`: Nach dem Abflug (`$Untertasse.visible = false`) kommen `await lichtsprung()` und `await zelle_zeigen()`.
+- `lichtsprung()`: Der Lichtpunkt kommt dorthin, wo die Untertasse verschwunden ist (`$Untertasse.position`; sie schrumpft zu ihrer eigenen Mitte). Ein Tween vergroessert ihn auf 30 (`TRANS_EXPO` mit `EASE_IN`: erst kaum, dann sehr schnell, wie ein Sprung). Parallel blendet ab der Haelfte der Zeit die weisse Flaeche ein (`set_delay`), damit am Ende auch die Ecken weiss sind.
+- `zelle_zeigen()`: Lichtpunkt weg, Film sichtbar und abspielen (`play("zuschlagen")`), die weisse Flaeche blendet in 0,35 s aus. `await $Zelle/Film.animation_finished` wartet, bis das letzte Bild erreicht ist.
+
+Der Film beginnt 0,3 s vor dem Zuschlagen bei offener Tuer: Das Ausblenden des Weiss faellt so auf die offene Tuer, und das Zuschlagen ist ganz zu sehen (beim ersten Versuch begann der Film mitten im Schwung, und das Weiss verdeckte ihn).
+
+Angeschaut: Schnellcheck PASS (`ende.gd`), Verify PASS. Im Fenster (Ende von Hand gestartet), ein Bild alle 0,1 s: Bei 12,1 s erscheint der Lichtpunkt, bei 12,6 s ist alles weiss, bei 12,9 s die offene Tuer, bei 13,5 s ist sie zu, danach steht das Bild mit Kopf und Haenden im Fenster. Noch nicht gebaut: der Rueckweg per Klick (Schwenk nach unten, Fall ohne Fliegen, Neustart).
+
+**Fragen.** 1. Warum laeuft der Film nicht im Kreis, und was bliebe sonst am Ende zu sehen? 2. Warum blendet die weisse Flaeche zusaetzlich ein, obwohl der Lichtpunkt schon den ganzen Bildschirm bedeckt?

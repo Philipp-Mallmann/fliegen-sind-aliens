@@ -70,6 +70,14 @@ extends Node2D
 # Wie lange sie braucht, bis sie in der Ferne verschwunden ist.
 @export var weg_dauer: float = 1.0
 
+@export_group("Zelle")
+# Lichtsprung: wie lange das Licht waechst, bis alles weiss ist, und wie gross der Lichtpunkt am Ende ist
+# (256 Pixel Bild mal 30, das deckt den Bildschirm von jedem Punkt aus).
+@export var sprung_dauer: float = 0.7
+@export var licht_groesse: float = 30.0
+# Wie lange das Weiss braucht, um ueber dem Film der Zelle auszublenden.
+@export var zelle_blende: float = 0.35
+
 # true heisst: Die Untertasse wippt gerade (_process).
 var wippt: bool = false
 # Wie lange sie schon wippt, in Sekunden.
@@ -124,6 +132,33 @@ func starten() -> void:
 	weg.tween_property($Untertasse, "scale", Vector2.ZERO, weg_dauer).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await weg.finished
 	$Untertasse.visible = false
+	await lichtsprung()
+	await zelle_zeigen()
+
+
+# Wo die Untertasse verschwunden ist, beginnt ein weisses Licht und waechst, bis das ganze Bild weiss ist, als floege
+# man ihr mit Lichtgeschwindigkeit hinterher (Philipp, 29.11.). Lichtpunkt ist ein runder Verlauf (innen weiss, aussen
+# durchsichtig, GradientTexture2D in ende.tscn). EASE_IN: erst langsam, dann immer schneller.
+# Gegen Ende deckt die weisse Flaeche (Weiss) alles ab, damit kein Rand mehr durchschaut.
+func lichtsprung() -> void:
+	$Zelle.visible = true
+	$Zelle/Lichtpunkt.position = $Untertasse.position
+	$Zelle/Lichtpunkt.scale = Vector2.ZERO
+	var licht: Tween = create_tween()
+	licht.tween_property($Zelle/Lichtpunkt, "scale", Vector2.ONE * licht_groesse, sprung_dauer).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	licht.parallel().tween_property($Zelle/Weiss, "modulate:a", 1.0, sprung_dauer / 2.0).set_delay(sprung_dauer / 2.0)
+	await licht.finished
+
+
+# Die Zelle (Space Prison, gerechnet in Blender, assets/zelle/): Aus dem Weiss blendet der Film ein, die Tuer schlaegt zu.
+# Das letzte Bild bleibt danach stehen: Die Animation laeuft nicht im Kreis (loop false in ende.tscn).
+func zelle_zeigen() -> void:
+	$Zelle/Lichtpunkt.visible = false
+	$Zelle/Film.visible = true
+	$Zelle/Film.play("zuschlagen")
+	var blende: Tween = create_tween()
+	blende.tween_property($Zelle/Weiss, "modulate:a", 0.0, zelle_blende)
+	await $Zelle/Film.animation_finished
 
 
 # Der Glueckwunsch: Konfetti springt aus dem Text, Philipps Stimme sagt "Congratulations", der Text blendet ein,
