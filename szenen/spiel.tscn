@@ -158,6 +158,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/music_on.wav" id="ansage_music_on"]
 [ext_resource type="Script" path="res://skripte/erzaehler.gd" id="erzaehler_skript"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_researcher.wav" id="michael_researcher"]
+[ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_escape.wav" id="michael_escape"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_research.wav" id="michael_research"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_flies.wav" id="michael_flies"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/michael_strange.wav" id="michael_strange"]
@@ -1322,6 +1323,8 @@ saetze_anfang = Array[String](["There once was a {researcher} deep in his {resea
 saetze_ende = Array[String](["But in the end, the {flies} {captured} the {researcher},", "and he was sent to {space prison} for {eternity}."])
 woerter_anfang = Array[AudioStream]([ExtResource("michael_researcher"), ExtResource("michael_research"), ExtResource("michael_flies"), ExtResource("michael_strange"), ExtResource("michael_had_to_be_aliens")])
 woerter_ende = Array[AudioStream]([ExtResource("michael_flies"), ExtResource("michael_captured"), ExtResource("michael_researcher"), ExtResource("michael_space_prison"), ExtResource("michael_eternity")])
+saetze_flucht = Array[String](["The {researcher} managed to {escape}."])
+woerter_flucht = Array[AudioStream]([ExtResource("michael_researcher"), ExtResource("michael_escape")])
 
 [node name="Satz" type="RichTextLabel" parent="Erzaehler"]
 offset_left = 70.0

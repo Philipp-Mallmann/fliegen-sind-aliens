@@ -8,9 +8,12 @@ extends CanvasLayer
 # Die Saetze. Was in geschweiften Klammern steht, ist ein Schluesselwort: farbig, und die Stimme spricht es.
 @export var saetze_anfang: Array[String] = []
 @export var saetze_ende: Array[String] = []
+# Nach der Zelle, beim Fall zurueck auf die Wiese (Philipp, 29.11.: "the researcher managed to escape").
+@export var saetze_flucht: Array[String] = []
 # Die gesprochenen Schluesselwoerter, der Reihe nach, wie sie in den Saetzen vorkommen.
 @export var woerter_anfang: Array[AudioStream] = []
 @export var woerter_ende: Array[AudioStream] = []
+@export var woerter_flucht: Array[AudioStream] = []
 # Die Farbe der Schluesselwoerter (die gesprochenen): das Gruen aus der Ueberschrift (farbe_3 im Regenbogen-Shader
 # des Titels, Philipp 29.11.). Der Rest des Satzes ist im Lila der Ueberschrift (Satz in spiel.tscn).
 @export var schluessel_farbe: Color = Color(0.47, 0.66, 0.45)
@@ -171,6 +174,20 @@ func ende() -> void:
 	$Stimme.volume_db = stimme_db
 	beginnen(saetze_ende, woerter_ende)
 	await erzaehlen(saetze_ende, woerter_ende, meiner)
+	if noch_dran(meiner):
+		erzaehlt = false
+
+
+# Aus der Zelle zurueck (spiel.gd, aus_der_zelle): Er bricht ab, was er gerade erzaehlt (lauf += 1, die Stimme
+# verstummt), und erzaehlt die Flucht, ueber dem Fall auf derselben Ebene wie der Schluss.
+func flucht() -> void:
+	lauf += 1
+	var meiner: int = lauf
+	$Stimme.stop()
+	layer = ende_ebene
+	$Stimme.volume_db = stimme_db
+	beginnen(saetze_flucht, woerter_flucht)
+	await erzaehlen(saetze_flucht, woerter_flucht, meiner)
 	if noch_dran(meiner):
 		erzaehlt = false
 

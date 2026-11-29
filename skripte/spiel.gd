@@ -305,7 +305,13 @@ func fliege_verlieren(weg: int) -> void:
 	$Kanone.gesperrt = true
 	$Kanone.steigt = false
 	$Ton/Absturz.play()
-	ton_ein($Ton/Fall, fall_db, fall_ein)
+	# Welcher Fall-Ton: das Original (11 s) oder, wenn der Fall laenger dauert, der gedehnte (13 s, FallLang).
+	# Ab gut 88 Flugkraft dauert ein Absturz bis zum Boden laenger als 11 s (Philipp, 29.11.: "dass das Original nicht reicht").
+	# get_length ist die Laenge der Tondatei in Sekunden.
+	var fall_ton: AudioStreamPlayer = $Ton/Fall
+	if strecke / falltempo > $Ton/Fall.stream.get_length():
+		fall_ton = $Ton/FallLang
+	ton_ein(fall_ton, fall_db, fall_ein)
 	steigen = create_tween()
 	steigen.tween_property($Kanone, "position:y", neue_hoehe, strecke / falltempo)
 	wackeln(wackeln_fall, strecke / falltempo)
@@ -325,7 +331,7 @@ func fliege_verlieren(weg: int) -> void:
 		# Entsperrt wird hier nicht: Das macht die Kanone, wenn sie wieder oben steht (zwischenfall_ende).
 		zwischenfall(strecke / falltempo)
 		# Ist die Kanone unten angekommen, faellt man nicht mehr: Der Fall-Ton blendet aus. Bis zum Boden macht das aufstehen.
-		steigen.tween_callback(ton_aus.bind($Ton/Fall, fall_aus))
+		steigen.tween_callback(ton_aus.bind(fall_ton, fall_aus))
 
 
 # Ein Absturz, der nicht bis zum Boden geht: Der fallende Forscher kommt von unten ins Bild
@@ -475,6 +481,8 @@ func aus_der_zelle() -> void:
 	# Der lange Fall-Ton (FallLang): derselbe Ton, auf 13 s gedehnt, ohne tiefer zu werden (Philipp, 29.11., Hoerprobe 2).
 	# Der Fall dauert 30000 / 2400 = 12,5 s, so reicht er bis zum Aufprall. Das Original (11 s) hoerte vorher zu frueh auf.
 	ton_ein($Ton/FallLang, fall_db, fall_ein)
+	# Der Erzaehler sagt, dass er entkommen ist (erzaehler.gd, flucht).
+	$Erzaehler.flucht()
 
 
 func aufstehen() -> void:
@@ -558,6 +566,7 @@ func aufstehen_abbrechen() -> void:
 		$Musik.weiter()
 	# Er faellt nicht mehr und liegt nicht mehr: Fall-Ton und Grillen blenden aus (laufen sie nicht, passiert nichts).
 	ton_aus($Ton/Fall, fall_aus)
+	ton_aus($Ton/FallLang, fall_aus)
 	ton_aus($Ton/Grillen, grillen_aus)
 	koerper_zuruecksetzen()
 	kanone_halten()
