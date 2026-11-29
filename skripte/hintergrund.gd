@@ -32,8 +32,9 @@ var nummer: int = 0
 # (Median 153; mit 0,8 noch 124, das reichte nicht). Fehlt ein Eintrag, gilt 1.
 @export var helligkeiten: Array[float] = [1.0, 1.0, 1.0, 1.0, 0.65, 1.0, 1.0, 1.0]
 # Wie stark die Rillen jeder Pappe zu sehen sind (shader/blass.gdshader, rillen): 1 wie im Bild, kleiner heisst ruhiger.
-# Fehlt ein Eintrag, gilt 1.
-@export var rillen: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+# Ueberall 0,25 (Philipp, 29.11.: "ein bisschen angenehmer fuers Auge"), auf allen Pappen gleich, sonst kaemen die harten
+# Rillen beim Ueberblenden zur naechsten Pappe zurueck. Fehlt ein Eintrag, gilt 1.
+@export var rillen: Array[float] = [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25]
 
 
 func _ready() -> void:
