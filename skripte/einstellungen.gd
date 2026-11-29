@@ -25,10 +25,6 @@ extends CanvasLayer
 @export var umriss_hover: int = 16
 # Wie dick er bei den Pfeilen ist, die immer einen Rand haben (Gruppe "immer_umrandet").
 @export var umriss_immer: int = 22
-# Verlinkte Namen beim Dank (und ihr Pfeil) bekommen beim Drueberfahren einen blauen Rand statt einem weissen (Philipp, 29.11.).
-# Sie stehen in der Gruppe "verlinkt" (dank.gd, zeigen).
-# Die Farbe ist das klassische Link-Blau aus dem Browser, #0000EE.
-@export var link_farbe: Color = Color("#0000ee")
 
 # true heisst: Die Wand wurde in der Luft geoeffnet, ueber den Knopf oben rechts. Dann ist das Spiel angehalten.
 var in_der_luft: bool = false
@@ -141,14 +137,12 @@ func umrisse_zeigen(stelle: Vector2) -> void:
 		var dicke: int = 0
 		if schrift.is_in_group("immer_umrandet"):
 			dicke = umriss_immer
-		var farbe: Color = Color.WHITE
-		# Ein verlinkter Name leuchtet nur ueber der Flaeche, auf der ein Klick den Link oeffnet (Name und Pfeil),
-		# nicht ueber dem ganzen breiten Feld. Name und Pfeil leuchten dabei zusammen.
+		# Ein verlinkter Name (Gruppe "verlinkt", dank.gd) leuchtet nur ueber der Flaeche, auf der ein Klick den Link oeffnet
+		# (Name und Pfeil), nicht ueber dem ganzen breiten Feld. Name und Pfeil leuchten dabei zusammen.
 		var flaeche: Rect2 = schrift.get_global_rect()
 		if schrift.is_in_group("verlinkt"):
-			farbe = link_farbe
 			flaeche = $Wand/Dank/Liste.name_flaeche()
 		if schrift.is_visible_in_tree() and flaeche.has_point(stelle):
 			dicke = umriss_hover + dicke
-		schrift.add_theme_color_override("font_outline_color", farbe)
+		schrift.add_theme_color_override("font_outline_color", Color.WHITE)
 		schrift.add_theme_constant_override("outline_size", dicke)

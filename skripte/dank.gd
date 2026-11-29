@@ -15,6 +15,10 @@ extends Control
 @export var adressen: Array[String] = []
 # Wie viel Platz der Pfeil hinter dem Namen braucht, in Pixeln. Um so viel rueckt die rechte Figur weiter nach aussen.
 @export var pfeil_platz: float = 56.0
+# Ein verlinkter Name und sein Pfeil sind immer in dieser Farbe geschrieben, am PC und am Handy (Philipp, 29.11.):
+# das klassische Link-Blau aus dem Browser, #0000EE. Ohne Link bleibt die Schrift dunkel (schrift_farbe).
+@export var link_farbe: Color = Color("#0000ee")
+@export var schrift_farbe: Color = Color(0.14, 0.11, 0.09)
 # Ob sich die Figur auf der Stelle dreht, wie die normale Fliege im Spiel (Tim, Philipp 29.11.).
 @export var drehen: Array[bool] = []
 # Wie hoch eine Figur neben dem Namen ist, in Pixeln: etwa so hoch wie die Schrift.
@@ -102,13 +106,15 @@ func zeigen() -> void:
 	if $Pfeil.visible:
 		$Pfeil.position = Vector2(rechts_ende + pfeil_platz / 2.0, mitte.y - 18.0) - $Pfeil.pivot_offset
 		rechts_ende += pfeil_platz
-	# Name und Pfeil stehen in der Gruppe "verlinkt", solange es einen Link gibt: Dann bekommen sie beim Drueberfahren
-	# einen blauen Rand statt einem weissen (einstellungen.gd, umrisse_zeigen).
+	# Name und Pfeil stehen in der Gruppe "verlinkt", solange es einen Link gibt: Dann leuchtet ihr weisser Rand beim
+	# Drueberfahren genau ueber der Klickflaeche (einstellungen.gd, umrisse_zeigen). Geschrieben sind sie dann in Link-Blau.
 	for schrift in [$Name, $Pfeil]:
 		if $Pfeil.visible:
 			schrift.add_to_group("verlinkt")
+			schrift.add_theme_color_override("font_color", link_farbe)
 		else:
 			schrift.remove_from_group("verlinkt")
+			schrift.add_theme_color_override("font_color", schrift_farbe)
 	# Die Maus zeigt ueber einem verlinkten Namen eine Hand, wie bei Links im Browser.
 	if $Pfeil.visible:
 		$Name.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
