@@ -9772,3 +9772,24 @@ Gemeldet: Bei jemandem am Laptop ist der Arm "total hin und her gebuggt" und hin
 Angeschaut: Schnellcheck PASS, Verify PASS, die Zahlen oben. Nicht angeschaut: im Browser am Laptop.
 
 **Fragen.** 1. Warum hilft es, denselben Zeitraum in viele kleine Schritte zu teilen? 2. Was passiert ohne `laengstes_bild`, wenn das Spiel eine Sekunde haengt? 3. Warum wird `rotation` erst nach der Schleife gesetzt?
+
+
+### Nachtrag: Beim Absturz auf den Boden blenden auch fallende Steine aus (29.11.2026)
+
+Steine, die beim Absturz noch warnen, blendeten schon aus (`abbrechen`, aus einem frueheren Schritt). Ein Stein, der schon fiel, fiel aber weiter, und der liegende Forscher wartete auf ihn (`ausspielen` in `spiel.gd` wartet, bis kein Stein mehr zu sehen ist). Gemessen nach einem kurzen Absturz: 2,5 Sekunden Liegen.
+
+**`skripte/hindernis.gd`.** In `abbrechen` ist die Abfrage `if gewarnt >= warnzeit: return` weg. Jetzt wird jeder Stein abgebrochen und blendet aus (`modulate:a` auf 0, mindestens 0,8 Sekunden). Ein abgebrochener Stein zaehlt fuer den Forscher nicht mehr (`noch_zu_sehen` gibt false), darum steht er gleich auf.
+
+In `_process`:
+
+```gdscript
+	if abgebrochen and gewarnt < warnzeit:
+		return
+```
+Vorher stand hier nur `if abgebrochen`. Dann waere ein fallender Stein beim Ausblenden in der Luft stehen geblieben. Jetzt bleibt nur ein warnender stehen, ein fallender faellt beim Ausblenden weiter.
+
+In `spiel.gd` hat sich nur der Kommentar beim Aufruf von `abbrechen` geaendert.
+
+**So wurde es angeschaut.** Schnellcheck PASS (`hindernis.gd`, `spiel.gd`), Verify PASS. Probe: ein Stein warnt, einer faellt schon, dann Absturz um 4 Flugkraft. Vorher: 2,51 Sekunden gelegen. Nachher: beide Steine abgebrochen, 0,00 Sekunden gelegen, er steht sofort auf. Nicht angeschaut: wie das Ausblenden des fallenden Steins aussieht.
+
+**Frage.** Warum darf ein warnender Stein beim Ausblenden stehen bleiben, ein fallender aber nicht?

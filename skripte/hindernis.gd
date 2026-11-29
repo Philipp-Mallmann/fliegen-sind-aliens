@@ -112,7 +112,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if abgebrochen:
+	# Ein abgebrochener Stein, der noch warnt, bleibt stehen, waehrend er ausblendet. Einer, der schon faellt, faellt weiter.
+	if abgebrochen and gewarnt < warnzeit:
 		return
 	if gewarnt < warnzeit:
 		warnen(delta)
@@ -122,10 +123,9 @@ func _process(delta: float) -> void:
 
 # Der Forscher stuerzt auf den Boden (spiel.gd, fliege_verlieren). Ein Stein, der noch warnt und nicht faellt, faellt dann nicht
 # mehr (Philipp, 29.11.): Schatten und Schild blenden in dauer Sekunden aus (so lange wie der Absturz), dann ist er weg.
-# Ein Stein, der schon faellt, faellt zu Ende. Er wird hier nicht angehalten.
+# Ein Stein, der schon faellt, blendet genauso aus und faellt dabei weiter (Philipp, 29.11.): Sonst lag der Forscher
+# nach einem kurzen Absturz bis zu 2,5 Sekunden am Boden und wartete, bis der Stein im Gras war.
 func abbrechen(dauer: float) -> void:
-	if gewarnt >= warnzeit:
-		return
 	abgebrochen = true
 	$TonWarnung.stop()
 	# modulate gilt fuer den Knoten und alles darunter: Schatten, Schild und den wartenden Stein ueber dem Bild.
