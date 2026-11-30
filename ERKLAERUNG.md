@@ -11105,3 +11105,21 @@ Philipp (Kontext): "geh einfach davon aus, dass es die Speicherlast ist" (Neulad
 **Wie die 38 MB Rescaling-Ersparnis richtig ginge (falls spaeter gewuenscht):** Jede verkleinerte Textur zusammen mit allen referenzierenden Node-Scales aendern (neuer Scale = alter mal Originalgroesse/Neugroesse), inklusive Animation-Tracks und Scales, die Code setzt - ein Umbau ueber rund 15 Szenen mit dem Risiko, eine Stelle zu uebersehen. Der andere Hebel ist VRAM-Kompression (ETC2/ASTC): gleiche Texturgroesse und Position, 4- bis 8-fach weniger Speicher. Die Kompression aendert die Bildwiedergabe leicht (blockweise) und ist damit Philips Optik-Entscheidung.
 
 **Fragen.** 1. Warum zeichnet Sprite2D eine verkleinerte Textur kleiner, obwohl die Node-Scale gleich bleibt? 2. Warum passen Koerper, Fluegel und Umriss nicht mehr zueinander, wenn jede dieser Texturen einen eigenen Verkleinerungsfaktor bekommt? 3. Warum ist ETC2/ASTC von Anzeigegroesse und Position her ungefaehrlich, Textur-Rescaling ohne Szenen-Aenderung aber nicht?
+
+
+## Neulad-Logger raus, alle spielfreien Speicher-Hebel geprueft (30.11.2026)
+
+Philipp (woertlich): "nee logger raus einfach alles machen was helfen könnte ohne das es was am spiel ändert."
+
+**Was entfernt wurde:** Der `kit-neulad-log`-Block aus `export_presets.cfg` (`head_include`) - das Sitzungsprotokoll (JavaScript-Fehler, abgebrochene Versprechen, Sichtbarkeitswechsel und Speicher-Ticks alle 5 s in den Lokalspeicher, Anzeige beim naechsten Start). Damit ist kein Mess- oder Log-Skript mehr im Web-Build. **Bleibt drin** (beides hat eine Funktion und protokolliert nichts): der Wisch-Schutz (`overscroll-behavior:none`, `touch-action:none`, nicht-passives `preventDefault`; gegen den itch-Neulad-Bug #1943) und das AudioContext-Wecken (ohne das bleibt der Ton auf iOS stumm).
+
+**Welche Hebel es sonst noch gaebe - und warum keiner davon spielfrei ist (alles durchgerechnet, Zahlen in BEFUNDE.md):**
+1. **Mipmaps:** Alle 1468 Bild-Imports haben `mipmaps/generate=false` - der Hebel existiert nicht. (Waeren sie an, kosteten sie ein Drittel mehr Texturspeicher, ohne dass 2D sie nutzt.)
+2. **VRAM-Kompression ETC2/ASTC (Import `compress/mode=2`):** wuerde den Texturspeicher von 824 MB auf etwa 150-210 MB druecken - aber die ctex-Dateien im Pack wachsen von 20,5 MB auf rund 120-160 MB (159 Mio Pixel zu 4-8 Bit je Pixel), der Build also weit ueber Philipps Grenze "Web-Build unter 100 MB". Nur ein Teil (z.B. nur die Zellen, +36 MB ctex) reisst die Grenze knapp oder bringt kaum Speicher. Dazu aendert die blockweise Kompression die Wiedergabe der feinen Papierstruktur - eine Optik-Entscheidung, nicht spielfrei.
+3. **Bildmaterial erst bei Gebrauch laden:** Das Spiel haelt heute alles ab Start im Speicher (824 MB konstant, gemessen). Ende-Material bei Bedarf nachladen hiesse: beim ersten Ende ein Decode-Stopp (im Web kein Netzweg, aber rund 0,5-1 s Rechenzeit) - eine spuerbare Timing-Aenderung am Spiel.
+4. **Texturen verkleinern:** heute bewiesen zurueckgebaut (Sprite2D zeichnet Texturgroesse mal Scale; das Bild ware zu klein geworden, siehe vorheriger Abschnitt).
+5. **Import-Modi und Pack sind schon optimal:** alle 1468 Bilder `compress/mode=1`, alle WAV `compress/mode=2` (Memory/QOA), Audio gesamt 10 MB, Pack 34,5 MB, Build 72,5 MB.
+
+**Fazit:** Ohne eine Optik-Entscheidung (ETC2) oder Timing-Entscheidung (Nachladen) ist der Spielstand am spielfreien Speicherminimum. Die 824 MB stuetzen sich auf sichtbare Inhalte: Zellen 285 MB (Vollbilder, 1:1 angezeigt), Planeten 104 MB (im Ende 1,3-1,54-fach hochskaliert), Forscher 83 MB, Fliegen 60 MB, Wolken 32 MB, Riffel 21 MB.
+
+**Fragen.** 1. Warum sind Mipmaps bei einem 2D-Spiel reiner Speicherverschwendung? 2. Warum waechst bei VRAM-Kompression die Pack-Groesse, obwohl der Speicher im Geraet sinkt? 3. Warum zaehlt "beim ersten Ende kurz nachladen" als Spiel-Aenderung und nicht als Optimierung?
