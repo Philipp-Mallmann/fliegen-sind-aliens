@@ -61,6 +61,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/zellentuer.wav" id="zellentuer_ton"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/untertasse_weg.wav" id="untertasse_ton"]
 [ext_resource type="Shader" path="res://shader/strahlen.gdshader" id="strahlen_shader"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/untertasse_abflug.wav" id="abflug_ton"]
 
 [sub_resource type="Gradient" id="Gradient_konfetti"]
 interpolation_mode = 1
@@ -72,8 +73,10 @@ shader = ExtResource("strahlen_shader")
 shader_parameter/mitte = Vector2(720, 300)
 shader_parameter/groesse = Vector2(1440, 1080)
 shader_parameter/fortschritt = 0.0
-shader_parameter/strahlen = 26.0
-shader_parameter/spitz = 4.0
+shader_parameter/strahlen = 12.0
+shader_parameter/welligkeit = 0.18
+shader_parameter/wellen = 9.0
+shader_parameter/weich = 0.035
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_zelle"]
 animations = [{
@@ -102,28 +105,28 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("zelle_07")
 }, {
-"duration": 2.4,
+"duration": 2.6,
 "texture": ExtResource("zelle_08")
 }, {
-"duration": 2.0,
+"duration": 2.4,
 "texture": ExtResource("zelle_09")
 }, {
-"duration": 1.65,
+"duration": 2.2,
 "texture": ExtResource("zelle_10")
 }, {
-"duration": 1.35,
+"duration": 2.0,
 "texture": ExtResource("zelle_11")
 }, {
-"duration": 1.15,
+"duration": 1.8,
 "texture": ExtResource("zelle_12")
 }, {
-"duration": 1.0,
+"duration": 1.6,
 "texture": ExtResource("zelle_13")
 }, {
-"duration": 1.0,
+"duration": 1.4,
 "texture": ExtResource("zelle_14")
 }, {
-"duration": 1.0,
+"duration": 1.2,
 "texture": ExtResource("zelle_15")
 }, {
 "duration": 1.0,
@@ -266,6 +269,11 @@ texture = ExtResource("u1")
 
 [node name="TonUntertasse" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("untertasse_ton")
+volume_db = -6.0
+bus = &"Effekte"
+
+[node name="TonAbflug" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("abflug_ton")
 volume_db = -6.0
 bus = &"Effekte"
 

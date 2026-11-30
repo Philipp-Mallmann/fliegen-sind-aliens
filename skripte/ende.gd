@@ -74,6 +74,10 @@ extends Node2D
 @export var zittern_staerke: float = 5.0
 # Wie lange sie braucht, bis sie in der Ferne verschwunden ist.
 @export var weg_dauer: float = 1.0
+# Der Ton beim Wegfliegen (Knoten TonAbflug, Philipps Aufnahme) startet so viele Sekunden nach Beginn des Wegfliegens.
+# Seine lauteste Stelle liegt 0,45 s nach seinem Anfang, also bei 0,7 s: Dort ist die Untertasse nur noch halb so gross
+# und schrumpft auf einmal schnell (Bild fuer Bild gemessen, Philipp 30.11.: "genau in diesem Moment").
+@export var abflug_ton_ab: float = 0.25
 
 @export_group("Planeten")
 # Lauras zwei Planeten (szenen/planet_laura_1.tscn und _2) gleiten bei 100 Flugkraft von oben hinten ins Bild
@@ -168,6 +172,8 @@ func starten() -> void:
 	if erzaehler != null:
 		erzaehler.ende_satz(0)
 	var weg: Tween = create_tween()
+	# Der Ton laeuft nebenher: Ein Timer ruft play, ohne dass hier gewartet wird (connect statt await).
+	get_tree().create_timer(abflug_ton_ab).timeout.connect($TonAbflug.play)
 	# EASE_IN: erst langsam, dann immer schneller in die Ferne. Sprite2D ist mittig, also schrumpft sie zu ihrer eigenen Mitte.
 	weg.tween_property($Untertasse, "scale", Vector2.ZERO, weg_dauer).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await weg.finished

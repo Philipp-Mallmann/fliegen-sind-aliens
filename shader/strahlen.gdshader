@@ -1,28 +1,40 @@
 shader_type canvas_item;
 
-// Der Lichtsprung (Philipp, 30.11.): Statt einer weichen Blende schiessen zackige weisse Strahlen von einem Punkt
-// (mitte, in Bildschirm-Pixeln) ueber das Bild, wie ein Stern oder Speedlines, und eine weisse Mitte waechst mit,
-// bis bei fortschritt = 1 alles weiss ist. Liegt auf einem ColorRect ueber dem ganzen Bild (ende.tscn, Zelle/Strahlen).
+// Der Lichtsprung (Philipp, 30.11.): eine gemalte Sonne. Von einem Punkt (mitte, in Bildschirm-Pixeln) wachsen eine
+// runde weisse Mitte und wellige, spitz zulaufende Strahlen ueber das Bild, bis bei fortschritt = 1 alles weiss ist.
+// Die Raender sind weich (sie verblassen), nicht kantig. Liegt auf einem ColorRect ueber dem ganzen Bild
+// (ende.tscn, Zelle/Strahlen).
 
 uniform vec2 mitte = vec2(720.0, 300.0);
 uniform vec2 groesse = vec2(1440.0, 1080.0);
 uniform float fortschritt : hint_range(0.0, 1.0) = 0.0;
-// Wie viele Strahlen ungefaehr rundherum, und wie spitz sie sind (hoeher = duenner und laenger).
-uniform float strahlen = 26.0;
-uniform float spitz = 4.0;
+// Wie viele Strahlen rundherum.
+uniform float strahlen = 12.0;
+// Wie stark sich ein Strahl schlaengelt (in Strahlbreiten) und wie viele Wellen er nach aussen macht.
+uniform float welligkeit = 0.18;
+uniform float wellen = 9.0;
+// Wie breit der weiche, verblassende Rand ist, gemessen an der Bilddiagonale.
+uniform float weich = 0.035;
 
 void fragment() {
-	// p: dieser Bildpunkt, vom Lichtpunkt aus gesehen. r: Abstand, gemessen an der Bilddiagonale (0 bis etwa 1).
+	// p: dieser Bildpunkt vom Sonnenmittelpunkt aus. r: Abstand, gemessen an der Bilddiagonale (0 bis etwa 1).
 	vec2 p = UV * groesse - mitte;
 	float r = length(p) / length(groesse);
-	// a: der Winkel um den Lichtpunkt. Drei Wellen ueber dem Winkel ergeben unregelmaessige Zacken.
-	float a = atan(p.y, p.x);
-	float welle = 0.5 * sin(a * strahlen) + 0.3 * sin(a * strahlen * 2.37 + 1.3) + 0.2 * sin(a * strahlen * 0.61 + 4.1);
-	// welle liegt zwischen -1 und 1; auf 0 bis 1 bringen und mit pow spitz machen: nur die Spitzen reichen weit.
-	float zacke = pow(clamp(welle * 0.5 + 0.5, 0.0, 1.0), spitz);
-	// Wie weit ein Strahl in diese Richtung reicht, und wie gross die runde weisse Mitte schon ist.
-	float strahl = fortschritt * 1.5 * (0.15 + 1.4 * zacke);
-	float kern = fortschritt * fortschritt * 1.25;
-	// step(r, x) ist 1, wenn r kleiner als x ist: dort ist es weiss, sonst durchsichtig.
-	COLOR = vec4(1.0, 1.0, 1.0, step(r, max(strahl, kern)));
+	// a: der Winkel um die Sonne, als Anteil einer ganzen Umdrehung (0 bis 1).
+	float a = atan(p.y, p.x) / 6.2832 + 0.5;
+	// Wellig: Je weiter aussen, desto mehr wird der Winkel hin und her verschoben (sin ueber dem Abstand).
+	// So schlaengelt sich jeder Strahl nach aussen, wie gemalt.
+	float verschoben = a * strahlen + welligkeit * sin(r * wellen * 6.2832);
+	// Dreieckswelle: 1 in der Mitte eines Strahls, 0 zwischen zwei Strahlen. Damit laufen die Strahlen spitz zu.
+	float dreieck = 1.0 - abs(fract(verschoben) * 2.0 - 1.0);
+	// Jeder Strahl ist etwas anders lang (wie von Hand gemalt): floor zaehlt die Strahlen durch.
+	float laenge = 0.8 + 0.2 * sin(floor(verschoben) * 2.7);
+	// Wie weit der Strahl hier reicht und wie gross die runde Mitte ist. Beide wachsen mit fortschritt,
+	// die Mitte langsamer am Anfang (fortschritt * fortschritt), bis sie zum Schluss alles deckt.
+	float strahl = fortschritt * 1.4 * laenge * pow(dreieck, 1.6);
+	float kern = 0.06 * fortschritt + fortschritt * fortschritt * 1.25;
+	float reicht = max(strahl, kern);
+	// Weicher Rand: smoothstep blendet von 1 (innen) nach 0 (aussen) ueber die Breite weich aus.
+	float deckung = 1.0 - smoothstep(reicht - weich, reicht + weich, r);
+	COLOR = vec4(1.0, 1.0, 1.0, deckung);
 }

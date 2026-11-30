@@ -10803,3 +10803,17 @@ Philipp: Der Ton beim Wegfliegen gefaellt ihm nicht (er sucht einen neuen), also
 Angeschaut: Strahlen bei 25, 50, 70, 90 Prozent: duenne Zacken mit kleinem Kern, dann breiter, bei 70 fast, bei 90 ganz weiss. Tuer gerechnet: Bewegung ab 0,33 s, Haelfte (Bild 13) bei 0,69 s (vorher Bild 8 bis 13 in 0,21 s, jetzt 0,36 s), Knall bei 0,90 s (vorher 0,75), Tuer-Ton-Spitze 0,90 s. `ende.gd` laedt, Import ohne Fehler.
 
 **Fragen.** 1. Warum ist es bei `fortschritt` 1 sicher ueberall weiss? 2. Warum muss am Tuer-Ton nichts geaendert werden, obwohl die Tuer jetzt spaeter zuschlaegt?
+
+**Nachtrag Ende: Wegflug-Ton wieder drin, auf den Moment des Abhauens; Tuer langsam bis 90 Grad (30.11.2026).** Philipp: Am Ton stoerte das Timing; er kam, bevor die Untertasse richtig abhaut ("Davor ist es erstmal noch so ganz langsam ... dann ... auf einmal schneller"). Die Tuer soll bis 90 Grad zur Wand noch langsamer sein, ab da Fahrt aufnehmen.
+- **Wann sie abhaut, Bild fuer Bild gemessen:** Das Wegfliegen ist `scale` 1 -> 0 in `weg_dauer` (1 s) mit `TRANS_QUAD, EASE_IN`, also Groesse = 1 - t². Pro 50 ms schrumpft sie bis 0,45 s um weniger als 5 Prozent, bei 0,70 s ist sie halb so gross und schrumpft um 12 Prozent, danach immer schneller. Der Moment ist also 0,70 s.
+- **Ton:** Philipps Aufnahme war von vorn bis hinten gleich laut, ohne eine Stelle, die heraussticht. `untertasse_abflug.wav` ist darum neu geformt: von leise auf die lauteste Stelle bei 0,45 s (sin², weich), danach ausklingend bis zum Ende ((1 - x)^1,5). Gemessen: lauteste 30 ms bei 0,43 s.
+- `ende.tscn`: Knoten `TonAbflug` (-6 dB, Effekte) wieder da. `ende.gd`: neu `@export var abflug_ton_ab = 0.25`; beim Start des Tweens `weg` ruft `get_tree().create_timer(abflug_ton_ab).timeout.connect($TonAbflug.play)` den Ton nach 0,25 s, ohne zu warten (`connect` statt `await`). 0,25 + 0,45 = 0,70 s.
+- **Tuer:** In Bild 15/16 steht sie senkrecht zur Wand (in Bild 16 sieht man nur ihre Kante). Die Bilder 8 bis 15 sind jetzt gleichmaessig abgestuft langsamer (Dauer 2,6 / 2,4 / 2,2 / 2,0 / 1,8 / 1,6 / 1,4 / 1,2), ab Bild 16 wieder 1. Gerechnet: Bewegung ab 0,33 s, senkrecht bei 0,97 s, Knall bei 1,05 s (die letzten zwei Bilder in 0,08 s). Der Tuer-Ton haengt an Bild 16 und trifft weiter den Knall.
+Gehoert: nein (UNGEPRUEFT).
+
+**Nachtrag Lichtsprung: gemalte Sonne mit weichem Rand (30.11.2026).** Philipp hat es auf ein Bild gemalt: wie eine Sonne, "wie man oft so eine Sonne malt", mit welligen Strahlen, "nicht so kantig, sondern ... mit so verblassendem Uebergang". `shader/strahlen.gdshader` ist umgeschrieben:
+- `a` ist jetzt der Winkel als Anteil einer Umdrehung (0 bis 1). `verschoben = a * strahlen + welligkeit * sin(r * wellen * 2π)`: Je weiter aussen, desto mehr wird der Winkel hin und her geschoben, so schlaengelt sich jeder Strahl.
+- `dreieck = 1 - abs(fract(verschoben) * 2 - 1)` ist eine Dreieckswelle: 1 in der Mitte eines Strahls, 0 dazwischen. Hoch 1,6 macht die Strahlen spitz. `laenge` (aus `floor(verschoben)`, also je Strahl fest) macht jeden etwas anders lang.
+- `smoothstep(reicht - weich, reicht + weich, r)` statt `step`: Der Rand verblasst ueber die Breite `weich` (3,5 Prozent der Bilddiagonale), statt hart abzuschneiden.
+- Neue Werte in `ende.tscn` (`ShaderMaterial_strahlen`): 12 Strahlen, `welligkeit` 0,18, `wellen` 9, `weich` 0,035; `spitz` gibt es nicht mehr.
+Angeschaut: Bilder bei 20, 40, 60, 80 Prozent: kleine Mitte mit zwoelf geschlaengelten Strahlen, dann laengere Wellenstrahlen und weich verblassende Mitte, bei 60 fast, bei 80 ganz weiss.
