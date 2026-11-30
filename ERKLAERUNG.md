@@ -11051,3 +11051,21 @@ Philipp beobachtete am Handy: Nach einer Weile Spiel laedt die itch-Seite neu. S
 
 **Fragen.** 1. Warum reicht `touch-action: none` nicht allein, wenn der Browser den Wisch schon als Scroll beschlossen hat? 2. Warum darf ein `passive: true`-Rueckruf kein `preventDefault` rufen? 3. Warum ist die Trefferflaeche der Taste unsichtbar und nicht das Bild selbst?
 
+
+
+## Vorwaermen erweitert, Umhaengen beim Ende verteilt (30.11.2026)
+
+Philipp: "geh nochmal ueber alle kleinen Haenger ... schau ob du das mit vorladen der bilder waehrend das logo am anfang spielt fixen kannst ... am handy ist ja vor dem logo der spielname, den kannst du dann zum vorladen nutzen."
+
+**Was beim Messen rauskam (Philipp spielte 602 s am PC):** Kein einziges Bild war wegen des Spiels zu lang. Nur zwei Ausreisser (66,8 und 40,1 ms) blieben, und bei denen aenderte sich nichts am Spiel (kein neuer Knoten, gleiche Zeichenaufrufe): Das sind Staus im Grafik-Treiber bzw. Fenster-System, nicht vom Spiel. Neustart 22,5 ms, erster Fang, Boss, Ende: alles unter 25 ms.
+
+**Warum die Handy-Titelzeit schon genutzt wird.** Der Vorwaermen-Knoten hat `process_mode` 3 ("Always"). Die Einleitung pausiert den Spielbaum (intro.gd), aber Always-Knoten laufen trotzdem: Das Vorwaermen laeuft also die ganze Zeit, in der das Spiel steht - am Handy auch waehrend der Schriftzug-Phase vor dem Logo, am PC waehrend des Logos. Es war also schon so; die Zeit ist nicht ungenutzt.
+
+**Was jetzt zusaetzlich vorgewaermt wird** (`szenen/spiel.tscn`, Liste `knoten` am Knoten `Vorwaermen`): bisher nur `Kanone/Ende`. Neu dazu: `Kanone/Haenger` (der haengende Forscher, das erste Bild beim ersten Fang), `Kanone/Aufstehen` (Absturz-Bilder), `Kanone/Arm` (mit Feuer-Bildern und Drahtrolle). Sie werden wie bisher als Kopie ohne Skripte mit 2 % Deckkraft hinter dem Logo gezeichnet (nicht 0,01: Godot zeichnet erst ab 1 % Deckkraft, siehe BEFUNDE 30.11.). Nicht aufgenommen: `Steuerung` - es ist ein CanvasLayer, die 2 % Deckkraft des Vorwaermen-Knotens wuerden dort nicht greifen und das Brett wuerde aufblitzen.
+
+**Umhaengen beim Ende auf mehrere Bilder verteilt** (`ende.gd`, `forscher_klein`): Vier Knoten (Figur, Haenger, Faecher, Griff) werden fuer das Ende an eine gemeinsame Stelle umgehaengt (`reparent`). Bisher alle vier im selben Bild - am Laptop massen wir 34 bis 63 ms dafuer. Jetzt haengt jedes Bild genau einen Knoten um (`await get_tree().process_frame`): das alte Rezept, Arbeit zu verteilen, damit kein einzelnes Bild zu viel Arbeit hat (frueher bei alten Konsolen Pflicht, weil alles in die VBlank musste). Am Bild veraendert sich nichts - die Knoten behalten beim Umhaengen ihre Welt-Position, und der Arm ist in dieser Zeit schon auf dem Weg nach unten.
+
+**Was bewusst nicht geaendert wurde:** der Neustart (am Laptop 85 ms). Er besteht aus dem Aufbau der neuen Szene; das laesst sich nur schlecht auf mehrere Bilder verteilen. Am PC misst er sich mit 22,5 ms als unproblematisch, und er passiert nach einem Absturz, wo ein kurzer Ruck nicht stoert. Ein Umbau auf vorbereitete Szenen-Kopien waere ein grosser Eingriff mit Fehlerrisiko - erst wenn das Handy dort einen Hänger zeigt, lohnt er sich.
+
+**Fragen.** 1. Warum darf die Vorwaermen-Kopie nicht 1 % Deckkraft unterschreiten? 2. Warum verteilt man Umhaengungen auf mehrere Bilder, obwohl zusammen schneller waere? 3. Woran erkennt man im Mess-CSV einen Spiel-Fehler gegenueber einem Treiber-Stall?
+

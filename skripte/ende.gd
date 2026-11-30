@@ -332,8 +332,11 @@ func forscher_klein() -> void:
 	var haenger: Node2D = kanone.get_node("Haenger")
 	var figur: Node2D = kanone.get_node("Figur")
 	# reparent haengt einen Knoten um, ohne dass er auf dem Bildschirm springt. Die Figur kommt zuerst: Ihr Arm liegt hinter dem Koerper.
+	# Ein Umhaengen pro Bild (klassisches Rezept gegen Bild-Doppelpaesse): Ein einziges Bild hat dann nur eine Umhaengung
+	# zu tun. Gemessen am Laptop 30.11.: alle vier im selben Bild kosteten 34 bis 63 ms.
 	for knoten in [figur, haenger, kanone.get_node("Faecher"), kanone.get_node("Griff")]:
 		knoten.reparent(abflug)
+		await get_tree().process_frame
 	figur.ende_haengen(deg_to_rad(arm_winkel))
 	# Er schaut jetzt anders: der Kopf bekommt das Bild fuer das Ende.
 	if kopf_ende != null:
