@@ -11140,3 +11140,16 @@ Philipp: "okay mach" (nach dem Angebot, das Vorwaermen um den Ton-Dekodier zu er
 **Dass nichts am Spiel und am Sound anders ist** (Wegwerf-Probe `tools/probe_ton.gd`, Fenster, 45 s Bot-Fahrt, danach geloescht): 0 s Schleife playing=true mit -80 dB (stummes Vorwaermen), 1 s playing=false und Lautstaerke zurueck auf 0 dB. 3-27 s Menue-Musik laeuft ganz normal (Position laeuft). 28 s (erster Fang): Schleife startet richtig (playing=true, Position laeuft auf, -12 dB), Menue blendet wie vorgesehen aus (-60 dB, stop), Flugkraft steigt normal (5 auf 27 in 15 s). Verify PASS. **Nicht gehoert** (der Rechner hoert nicht): der Ton selbst - gemessen sind Zustaende, Positionen und Lautstaerken; am Geraet zaehlt Philipps Ohr.
 
 **Fragen.** 1. Warum dekodiert der Web-Build den Ton erst beim ersten `play()`, und warum faellt das nativ nicht auf? 2. Warum ist -80 dB stumm und nicht Lautstaerke 0? 3. Warum reicht die Schleife, und warum nicht auch der Menue-Ton und die Sound-Effekte?
+
+
+## Uebergang im Web ganz geleert: Wolken ins Vorwaermen; Freeze-Geburt am 29.11. erklaert (30.11.2026)
+
+Philipp: "kannst du den freeze noch mehr minimieren? ich hab das gefuehl vorher war der noch nicht bevor wir irgendwann angefangen haben zu optimieren."
+
+**Das Gefuehl ist belegt (git):** musik_schleife.ogg war am 25.11. 2281 KB (04dc566) und wurde am 29.11. auf 5774 KB verdoppert-plus (ede3269, "Mischas neue Musik"). Der Web-Build dekodiert die Schleife beim ersten Start - der Aufwand wuchs damit auf rund das 2,5-fache. Der Freeze am Uebergang wurde also am 29.11. mit der neuen Musik geboren, nicht durch die Optimierungs-Sessions. Das stumme Vorwaermen (voriger Abschnitt) hat ihn behoben.
+
+**Was dazukam:** `szenen/spiel.tscn`, Vorwaermen-Knoten, `knoten` um `NodePath("../Wolken")` erweitert. Die Vorwaermen-Kopie zeichnet damit einmal alle 150 Wolkenbilder samt dem Papier-Shader dahinter hinter dem Logo (gleicher Mechanismus wie bei Kanone/Haenger/Aufstehen/Arm). Frueher geschah das alles beim ersten Zoom (Wolken-Einblendung), im Web ein sichtbarer Ruckler.
+
+**Gemessen (Playwright, 4-fache CPU-Drossel, wie vorher):** Der Uebergang (28-33 s) hat jetzt **kein einziges Bild mehr ueber 33 ms** - Kette: 2183 ms -> 99,9 ms (nach Musik-Vorwaermen) -> 0 ueber 33 ms (mit Wolken-Vorwaermen). Dafuer kostet das Wolken-Vorwaermen einmalig 217 ms hinter dem Logo (bei 18,4 s, unsichtbar in der Standbild-Phase). Rest im Lauf: 100-ms-Bilder bei Mehrfachfaengen (45,6 s / 62,5 s - nativ 33 bis 50 ms, bekannt), und einmal 17,3 s Startblock beim Seitenload des frisch exportierten Builds (Virenscanner/Erststart, vor dem Spiel, kein Spielbild). Median 16,7 ms, p99 16,8 ms wie immer. Verify PASS.
+
+**Fragen.** 1. Warum fiel der Freeze erst nach dem 29.11. auf, obwohl der Uebergangs-Code aelter ist? 2. Warum darf das Wolken-Vorwaermen 217 ms kosten, ohne dass man es sieht? 3. Warum sind die 100-ms-Bilder bei Mehrfachfaengen kein Freeze?
