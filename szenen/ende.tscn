@@ -74,9 +74,10 @@ shader_parameter/mitte = Vector2(720, 300)
 shader_parameter/groesse = Vector2(1440, 1080)
 shader_parameter/fortschritt = 0.0
 shader_parameter/strahlen = 12.0
-shader_parameter/welligkeit = 0.18
-shader_parameter/wellen = 9.0
-shader_parameter/weich = 0.035
+shader_parameter/welligkeit = 0.12
+shader_parameter/wellen = 6.0
+shader_parameter/strahl_laenge = 0.9
+shader_parameter/weich = 0.04
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_zelle"]
 animations = [{

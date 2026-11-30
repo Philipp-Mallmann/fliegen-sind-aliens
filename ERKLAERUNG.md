@@ -10817,3 +10817,10 @@ Gehoert: nein (UNGEPRUEFT).
 - `smoothstep(reicht - weich, reicht + weich, r)` statt `step`: Der Rand verblasst ueber die Breite `weich` (3,5 Prozent der Bilddiagonale), statt hart abzuschneiden.
 - Neue Werte in `ende.tscn` (`ShaderMaterial_strahlen`): 12 Strahlen, `welligkeit` 0,18, `wellen` 9, `weich` 0,035; `spitz` gibt es nicht mehr.
 Angeschaut: Bilder bei 20, 40, 60, 80 Prozent: kleine Mitte mit zwoelf geschlaengelten Strahlen, dann laengere Wellenstrahlen und weich verblassende Mitte, bei 60 fast, bei 80 ganz weiss.
+
+**Nachtrag Lichtsprung: eine zusammenhaengende Sonnenform (30.11.2026).** Philipp: Die Strahlen sollen keine harten Kanten haben und "untereinander so kreisfoermig uebergehen ... nicht mit einem Ball in der Mitte, sondern ... verbunden ... ueber so eine runde Bruecke". `shader/strahlen.gdshader` ist darum noch einmal umgeschrieben: Es gibt nur noch EINE Form, deren Radius vom Winkel abhaengt.
+- `d` ist 1 in der Mitte eines Strahls und 0 genau zwischen zwei Strahlen. `rand_form = 1 - sqrt(1 - d*d)`: an der Strahlmitte spitz, zwischen den Strahlen flach und rund wie ein Kreisbogen (die runde Bruecke).
+- `radius = grund * (1 + strahl_laenge * rand_form)`: ein runder Grundteil, auf dem die Strahlen sitzen. `grund = 0,2 * fortschritt + 0,95 * fortschritt^3` waechst erst langsam (die Sonnenform ist laenger zu sehen) und zum Schluss schnell, bis er das ganze Bild deckt.
+- Der weiche Rand (`smoothstep`) gilt fuer die ganze Kontur, auch die Strahlen; er ist am Anfang schmal und waechst mit.
+- `ende.tscn`: `welligkeit` 0,12, `wellen` 6, neu `strahl_laenge` 0,9, `weich` 0,04.
+Angeschaut: Bilder bei 20, 40, 60, 80 Prozent: kleine Sonne mit Spitzen, dann grosse Sonne mit geschwungenen Strahlen und runden Boegen dazwischen, dann fast, dann ganz weiss; kein Ball, weiche Raender.
