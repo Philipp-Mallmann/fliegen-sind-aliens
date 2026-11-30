@@ -11069,3 +11069,20 @@ Philipp: "geh nochmal ueber alle kleinen Haenger ... schau ob du das mit vorlade
 
 **Fragen.** 1. Warum darf die Vorwaermen-Kopie nicht 1 % Deckkraft unterschreiten? 2. Warum verteilt man Umhaengungen auf mehrere Bilder, obwohl zusammen schneller waere? 3. Woran erkennt man im Mess-CSV einen Spiel-Fehler gegenueber einem Treiber-Stall?
 
+
+
+## Schuss-Taste groesser, Neulad-Protokoll (30.11.2026, zweite Meldung)
+
+Philipp (woertlich, gekuerzt): "DER SHOOT BUTTON AM HANDY MUSS NE WEITERE FLAECHE VOR ALLEM NACH OBEN HABEN UND DAS RANDOM RELOADEN PASSIERT IMMERNOCH RANDOME AM HANDY."
+
+**Schuss-Taste.** Die unsichtbare Trefferflaeche ist jetzt 420 x 440 Pixel (vorher 400 x 300), der Punkt der Taste liegt 10 Pixel hoeher, der Schriftzug bleibt, wo er war (der Wort-Knoten rueckt 10 Pixel mit). Bei `scale` 0,85 ist die Flaeche 357 x 374 Pixel: Sie reicht jetzt 197 Pixel ueber die Bildmitte des Schriftzugs (vorher rund 125), und vor allem NACH OBEN weit ueber den Schriftzug hinaus - dort landet der Daumen, der von unten antippt.
+
+**Neuladen am Handy - nachstellen statt raten.** Das ist die zweite Meldung desselben Symptoms, damit ist die Scroll-Theorie widerlegt: Der Scroll-Schutz war im Draft und das Neuladen kam trotzdem. Statt weiter zu raten, schreibt jetzt ein kleines Protokoll im Spiel mit (`export_presets.cfg`, `head_include`): JavaScript-Fehler, abgebrochene Versprechen (unhandledrejection), "Seite verlassen/sichtbar"-Wechsel und alle 5 Sekunden der Speicherverbrauch - alles in einer Zeile im Lokalspeicher des Browsers, die beim Start der naechsten Sitzung einmal gezeigt wird (nur wenn ein FEHLER/ABBRUCH drin war, sonst nur in der Konsole). Damit sieht man beim naechsten Neuladen, was unmittelbar davor passiert ist:
+- FEHLER/ABBRUCH kurz davor = Absturz im Spiel (wasm).
+- "verlassen hidden" als letzter Eintrag = Safari/App hat die Seite weggegeben (Speicher).
+- gar kein Eintrag = harter Abschuss mitten im Spiel (Speicherdruck), denn dann kommt nicht mal mehr das Abschieds-Ereignis.
+
+Was die Zeilen bedeuten: `tick mem=` ist der JS-Speicherverbrauch, wenn der Browser ihn meldet (Android ja, iPhone nein).
+
+**Fragen.** 1. Warum reicht es nicht, die Taste zu vergroessern, wenn man weiss, dass der Tipp daneben ging - was passiert bei einem Tipp NEBEN die Flaeche? 2. Warum zeigt das Protokoll nur bei FEHLER einen Kasten an und nicht bei jedem Start? 3. Was wuerde ein leeres Protokoll nach einem Neuladen bedeuten?
+
