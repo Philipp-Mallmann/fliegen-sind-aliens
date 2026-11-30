@@ -1,7 +1,8 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://skripte/stechfliege.gd" id="1_stechfliege"]
 [ext_resource type="PackedScene" path="res://szenen/stich.tscn" id="2_stich"]
+[ext_resource type="AudioStream" uid="uid://80lmfaiag847" path="res://assets/audio/sfx/fliege_summen.wav" id="summen_neu"]
 [ext_resource type="Texture2D" path="res://assets/fliegen/spiel/fliege-ruessel-orange.png" id="3_bild"]
 [ext_resource type="Texture2D" path="res://assets/fluegel/schlag/stech-vorn-1.png" id="f_vorn_1"]
 [ext_resource type="Texture2D" path="res://assets/fluegel/schlag/stech-vorn-2.png" id="f_vorn_2"]
@@ -83,3 +84,12 @@ libraries = {
 &"": SubResource("AnimationLibrary_fluegel")
 }
 autoplay = &"flattern"
+
+[node name="Summen" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("summen_neu")
+volume_db = -14.0
+pitch_scale = 1.5659
+autoplay = true
+max_distance = 2000.0
+panning_strength = 3.0
+bus = &"Summen"

@@ -273,20 +273,29 @@ func an_den_rand() -> void:
 # nicht mehr durchsichtig ist (Deckkraft ueber 0,5). Ganz links und ganz rechts ist das die breiteste Stelle
 # des Steins, dazwischen die runde Unterseite. Spalten, in denen gar nichts vom Stein ist, fallen weg.
 func unterkante_messen() -> void:
-	if unterkanten.has($Klotz.texture):
-		unterkante = unterkanten[$Klotz.texture]
-		return
-	var bild: Image = $Klotz.texture.get_image()
+	unterkante = kante_messen($Klotz.texture, ueberstand)
+
+
+# Misst die Unterkante eines Steinbilds einmal und merkt sie sich (unterkanten). Ist sie schon gemessen, gibt es sie sofort.
+# static: Das geht auch ohne einen Stein, so misst skripte/vorwaermen.gd alle Steinbilder schon waehrend des Logos.
+# Der Klotz sitzt im Hindernis bei y = -hoehe / 2 - ueberstand (siehe _ready), seine Oberkante also bei -hoehe - ueberstand.
+static func kante_messen(textur: Texture2D, ueberstand_px: float) -> PackedVector2Array:
+	if unterkanten.has(textur):
+		return unterkanten[textur]
+	var bild: Image = textur.get_image()
 	if bild.is_compressed():
 		bild.decompress()
-	unterkante.clear()
+	var kante: PackedVector2Array = []
+	var breite_px: float = bild.get_width()
+	var hoehe_px: float = bild.get_height()
 	for x in range(0, bild.get_width(), 4):
 		for y in range(bild.get_height() - 1, -1, -1):
 			if bild.get_pixel(x, y).a > 0.5:
-				# Bildpunkt (x, y) liegt im Hindernis bei: x links von der Mitte, y ueber dem Klotz-Mittelpunkt.
-				unterkante.append(Vector2(x - breite / 2.0, $Klotz.position.y - hoehe / 2.0 + y))
+				# Bildpunkt (x, y) liegt im Hindernis bei: x links von der Mitte, y unter der Oberkante des Klotzes.
+				kante.append(Vector2(x - breite_px / 2.0, -hoehe_px - ueberstand_px + y))
 				break
-	unterkanten[$Klotz.texture] = unterkante
+	unterkanten[textur] = kante
+	return kante
 
 
 # Wie tief die Unterkante des Steins an dieser Stelle liegt (x in der Lage des Hindernisses).

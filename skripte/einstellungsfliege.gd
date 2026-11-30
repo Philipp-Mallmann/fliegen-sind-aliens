@@ -15,5 +15,6 @@ func _process(_delta: float) -> void:
 	for nadel in get_tree().get_nodes_in_group("nadeln"):
 		var abstand: Vector2 = nadel.global_position - global_position
 		if absf(abstand.x) <= halbe_groesse and absf(abstand.y) <= halbe_groesse:
-			nadel.queue_free()
+			# Nagel und Draht blenden kurz aus, statt schlagartig zu verschwinden (Philipp 30.11.).
+			nadel.ausblenden()
 			angeschossen.emit()

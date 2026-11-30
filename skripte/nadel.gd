@@ -47,6 +47,8 @@ signal ins_gras
 @export var rest_takt: float = 0.0166
 # Wie schnell der Draht nach dem Loslassen aus seinem Bogen in den normalen Durchhang zurueckfindet. Groesser heisst schneller.
 @export var bogen_tempo: float = 8.0
+# Wie lange Nagel und Draht ausblenden, wenn die Nadel die Einstellungsfliege trifft (ausblenden), in Sekunden.
+@export var ausblend_dauer: float = 0.3
 
 # Wie viele Pixel die Nadel schon geflogen ist.
 var geflogen: float = 0.0
@@ -96,6 +98,8 @@ var im_gras: bool = false
 # true heisst: Sie hat nichts getroffen und ihre Reichweite erreicht. Der Draht ist von der Kanone abgerissen und fliegt
 # mit ihr weiter, bis er ganz aus dem Bild ist (Philipp 29.11.: vorher verschwand er mitten im Bild).
 var abgerissen: bool = false
+# Wie der Draht beim letzten Spannen lag (siehe faden_spannen, draht_stand). Leer heisst: noch nie gespannt.
+var letzter_stand: Array = []
 
 
 func _process(delta: float) -> void:
@@ -266,17 +270,22 @@ func stecken_in(grosse: Node2D) -> void:
 static var bilder_pixel: Dictionary = {}
 
 
+# Die Bildpunkte eines Fliegenbilds, beim ersten Mal ausgelesen und dann gemerkt (bilder_pixel).
+# static: skripte/vorwaermen.gd liest so die Bilder schon waehrend des Logos aus.
+static func pixel_von(textur: Texture2D) -> Image:
+	if not bilder_pixel.has(textur):
+		var neu: Image = textur.get_image()
+		if neu.is_compressed():
+			neu.decompress()
+		bilder_pixel[textur] = neu
+	return bilder_pixel[textur]
+
+
 # Wo die Unterkante des Bilds einer Fliege an der Stelle ort liegt (seitlich bei ort, Hoehe: der unterste deckende
 # Bildpunkt in dieser Spalte). Ist in der Spalte gar nichts, wird die naechste Spalte daneben genommen.
 func unterkante_an(fliege: Node2D, ort: Vector2) -> Vector2:
 	var bild: Sprite2D = fliege.get_node("Bild")
-	# Die Bildpunkte jedes Fliegenbilds werden nur einmal ausgelesen und dann gemerkt (bilder_pixel).
-	if not bilder_pixel.has(bild.texture):
-		var neu: Image = bild.texture.get_image()
-		if neu.is_compressed():
-			neu.decompress()
-		bilder_pixel[bild.texture] = neu
-	var pixel: Image = bilder_pixel[bild.texture]
+	var pixel: Image = pixel_von(bild.texture)
 	var groesse: Vector2 = bild.texture.get_size()
 	var lokal: Vector2 = bild.to_local(ort)
 	# Die Spalte im Bild. Ist das Bild gespiegelt (flip_h), zaehlt sie von der anderen Seite.
@@ -414,6 +423,18 @@ func rest_schritt() -> void:
 		rest_ruht = true
 
 
+# Nagel und Draht blenden in ausblend_dauer Sekunden aus, dann ist die Nadel weg. Sie bleibt dabei stehen, trifft nichts
+# mehr (raus aus der Gruppe "nadeln", die z. B. die Einstellungsfliege durchsucht) und zieht keinen Draht mehr aus der
+# Kanone (abgerissen, kanone.gd laesst die Rolle dann stehen). modulate gilt auch fuer alle Kinder: Faden, Seilende, Stuecke.
+func ausblenden() -> void:
+	remove_from_group("nadeln")
+	abgerissen = true
+	set_process(false)
+	var weg: Tween = create_tween()
+	weg.tween_property(self, "modulate:a", 0.0, ausblend_dauer)
+	weg.tween_callback(queue_free)
+
+
 func stecken_bleiben() -> void:
 	steckt = true
 	getroffen.emit(self)
@@ -442,6 +463,13 @@ func faden_spannen() -> void:
 		return
 	var oben: Vector2 = $Oese.global_position
 	var unten: Vector2 = anker.global_position
+	# Haengt der Draht ruhig, liegt er von der Nadel aus gesehen genau wie im letzten Bild: Dann ist nichts neu zu rechnen.
+	# Er wird nur neu gespannt, wenn sich etwas geaendert hat, das seine Form bestimmt (Philipp 30.11.: Rechenlast sparen;
+	# vorher rechnete jede Nadel im Faecher ihren Draht in jedem Bild neu, auch wenn er ruhig hing).
+	var stand: Array = draht_stand(oben, unten)
+	if rest_ruht and stand_gleich(stand, letzter_stand):
+		return
+	letzter_stand = stand
 	# Das Seilende haengt an der Hand (dem Anker): Jedes Glied steht an seinem Platz von der Hand aus.
 	if rest_punkte.size() > 0:
 		var glieder: PackedVector2Array = []
@@ -468,6 +496,35 @@ func faden_spannen() -> void:
 		fliege.global_position = faden_punkt(oben, unten, bogen, anteil)
 		var bis_zum_rand: float = rand_abstand(halbe_groessen[nummer] * global_scale.abs(), oben.direction_to(unten))
 		vorn_spannen(nummer, oben, unten, bogen, anteil, (bis_zum_rand + rand_zugabe) / laenge)
+
+
+# Alles, was die Form des Drahts bestimmt: Drehung und Groesse der Nadel (die beiden Achsen ihrer Lage), wo die Hand von
+# der Oese aus liegt, der zusaetzliche Bogen, der Schwung, ob sie haengt und wie viele Fliegen daran sind. Wo Nadel und
+# Hand gerade im Bild sind, zaehlt nicht: Fahren beide zusammen zur Seite, bleibt der Draht von der Nadel aus gleich.
+func draht_stand(oben: Vector2, unten: Vector2) -> Array:
+	var schwung_hand: Vector2 = Vector2.ZERO
+	if schwung_punkt != null:
+		schwung_hand = schwung_punkt.global_position - oben
+	return [global_transform.x, global_transform.y, unten - oben, bogen_extra, schwung, schwung_hand, haengt, aufgespiesste.size()]
+
+
+# true heisst: Zwei Lagen des Drahts sind gleich. Kommazahlen werden mit is_equal_approx verglichen, weil sie vom Rechnen
+# winzig abweichen koennen, auch wenn sich nichts bewegt hat.
+func stand_gleich(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for nummer in a.size():
+		var neu: Variant = a[nummer]
+		var alt: Variant = b[nummer]
+		if neu is Vector2:
+			if not neu.is_equal_approx(alt):
+				return false
+		elif neu is float:
+			if not is_equal_approx(neu, alt):
+				return false
+		elif neu != alt:
+			return false
+	return true
 
 
 # Wie weit es von der Fliegenmitte in Richtung des Drahts bis zu ihrem Rand ist, in Pixeln.

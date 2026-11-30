@@ -49,7 +49,7 @@ extends Node2D
 @export var grillen_db: float = 0.0
 # Er liegt nur, bis kein Stein mehr zu sehen ist, und das Aufstehen dauert 0,67 s: Darum kommen die Grillen schnell
 # und gehen in der Zeit des Aufstehens.
-@export var grillen_ein: float = 1.0
+@export var grillen_ein: float = 1.5
 @export var grillen_aus: float = 0.6
 # Wie gross der haengende Forscher im Flug ist. In der Totale ist er 0.935 gross. Im Flug ist auf seinen Arm herangezoomt:
 # Bei 1.9 sieht man nur Hand, Unterarm und ein Stueck Aermel, der Kopf liegt knapp unter dem unteren Bildrand.
@@ -564,7 +564,7 @@ func aufstehen() -> void:
 	# Er faellt nicht mehr, er liegt: Fall-Ton aus, die Grillen kommen langsam (Philipp 29.11.).
 	ton_aus($Ton/Fall, fall_aus)
 	ton_aus($Ton/FallLang, fall_aus)
-	ton_ein($Ton/Grillen, grillen_db, grillen_ein)
+	ton_ein($Ton/Grillen, grillen_db, grillen_ein, true)
 	wackeln(wackeln_aufprall, aufprall_dauer)
 	await ausspielen()
 	# Hat er waehrenddessen noch eine Fliege gefangen, ist er nicht mehr am Boden (aufstehen_abbrechen).
@@ -577,14 +577,18 @@ func aufstehen() -> void:
 # Blendet einen Ton weich ein: von still (volume_linear 0) auf ziel_db in dauer Sekunden. Laeuft er schon (zum Beispiel
 # mitten im Ausblenden), geht er an derselben Stelle weiter, sonst beginnt er von vorn. db_to_linear rechnet Dezibel in
 # den Faktor um, den volume_linear erwartet. Ueber den Faktor geblendet klingt es gleichmaessig (wie in musik.gd).
-func ton_ein(ton: AudioStreamPlayer, ziel_db: float, dauer: float) -> void:
+# weich true heisst: Er beginnt ganz langsam und wird erst gegen Ende schneller lauter (EASE_IN), so faellt der Anfang
+# nicht auf (Philipp 30.11. zu den Grillen: "ein weicher Tonanfang ... anstatt ein harter").
+func ton_ein(ton: AudioStreamPlayer, ziel_db: float, dauer: float, weich: bool = false) -> void:
 	if ton_blenden.has(ton):
 		ton_blenden[ton].kill()
 	if not ton.playing:
 		ton.volume_linear = 0.0
 		ton.play()
 	var blende: Tween = create_tween()
-	blende.tween_property(ton, "volume_linear", db_to_linear(ziel_db), dauer)
+	var fahrt: PropertyTweener = blende.tween_property(ton, "volume_linear", db_to_linear(ziel_db), dauer)
+	if weich:
+		fahrt.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	ton_blenden[ton] = blende
 
 

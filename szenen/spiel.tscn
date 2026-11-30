@@ -182,6 +182,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/name_tim.wav" id="name_tim"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/name_laura.wav" id="name_laura"]
 [ext_resource type="AudioStream" uid="uid://dui5d77uc28e1" path="res://assets/audio/sfx/fliege_chor.wav" id="fliege_chor"]
+[ext_resource type="Script" path="res://skripte/vorwaermen.gd" id="vorwaermen_skript"]
+[ext_resource type="PackedScene" path="res://szenen/matsch.tscn" id="vw_8"]
+[ext_resource type="PackedScene" path="res://szenen/blutfleck.tscn" id="vw_10"]
+[ext_resource type="PackedScene" path="res://szenen/draht_vorn.tscn" id="vw_11"]
+[ext_resource type="PackedScene" path="res://szenen/stich.tscn" id="vw_12"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blass"]
 shader = ExtResource("blass_shader")
@@ -480,6 +485,13 @@ texture = ExtResource("37_wiese")
 centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 640, 640)
+
+[node name="Vorwaermen" type="Node2D" parent="." node_paths=PackedStringArray("knoten")]
+process_mode = 3
+z_index = -100
+script = ExtResource("vorwaermen_skript")
+knoten = [NodePath("../Kanone/Ende")]
+szenen = Array[PackedScene]([ExtResource("3_fliege"), ExtResource("17_schnell"), ExtResource("18_scheu"), ExtResource("40_heuschrecke"), ExtResource("19_koeder"), ExtResource("20_teleport"), ExtResource("21_boss"), ExtResource("9_hindernis"), ExtResource("vw_8"), ExtResource("2_nadel"), ExtResource("vw_10"), ExtResource("vw_11"), ExtResource("vw_12"), ExtResource("41_stechfliege"), ExtResource("zahl_szene")])
 
 [node name="Chor" type="AudioStreamPlayer" parent="."]
 process_mode = 3
