@@ -10761,3 +10761,12 @@ Fuer den Schlusssatz (Satz und Woerter-Liste aendert ein anderer Chat): `assets/
 Angeschaut: Schnellcheck PASS (ende, erzaehler), Verify PASS. Protokoll im Fenster: Untertasse weg 17,55 s, erster Satz ausgeblendet 19,21, Licht 19,50, Tuerknall 20,88, Tuerton vorbei 22,38, zweiter Satz 22,90 bis 25,58, Schwenk 26,86.
 
 **Ton der Untertasse (30.11.2026).** Philipps Aufnahme (`assets/audio/sfx/untertasse_weg.wav`, 0,55 s, vom Laptop-Chat geschnitten): Knoten `TonUntertasse` in `ende.tscn` (-6 dB, Kanal Effekte); `ende.gd` spielt ihn in `starten()` direkt vor `zittern()`. Im Fenster: Ton von 15,80 bis 16,34 s, die Untertasse verschwindet bei 17,54 s.
+
+
+## Ton beim Wegfliegen der Untertasse (30.11.2026)
+
+Philipp: Nach dem Zittern fliegt die Untertasse nach hinten weg; dafuer ein eigener Ton, der aber am Anfang nicht knallen soll, sondern ganz leicht einsetzt.
+- `raw/untertasse-abflug.wav` (0,81 s) beginnt sofort am lautesten Punkt, das ist der Knall. `assets/audio/sfx/untertasse_abflug.wav`: die ersten 0,2 s weich eingeblendet (sin^2: beginnt und endet ohne Knick), die letzten 0,08 s ausgeblendet, sonst unveraendert, auf die Lautheit der Effekte gebracht.
+- `szenen/ende.tscn`: neuer Knoten `TonAbflug` (-6 dB, Effekte) neben `TonUntertasse`.
+- `ende.gd`, `starten()`: direkt nach `await zittern()` `$TonAbflug.play()`, also im Moment, in dem der Tween `weg` sie schrumpfen laesst.
+Angeschaut: Pegel je 50 ms: -40, -26, -20, dann gleichmaessig -18. Probelauf: `ende.gd` laedt, `TonAbflug` hat die Datei. Gehoert: nein (UNGEPRUEFT).

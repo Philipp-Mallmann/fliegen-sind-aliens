@@ -164,6 +164,8 @@ func starten() -> void:
 	# Philipps Ton: Die Untertasse zittert und fliegt weg (30.11.).
 	$TonUntertasse.play()
 	await zittern()
+	# Philipps zweiter Ton: Sie fliegt nach hinten weg (30.11.). Weich eingeblendet, damit es am Anfang nicht knallt.
+	$TonAbflug.play()
 	# Ohne await: Der Erzaehler faengt mit dem ersten Schlusssatz an, waehrend sie wegfliegt.
 	if erzaehler != null:
 		erzaehler.ende_satz(0)

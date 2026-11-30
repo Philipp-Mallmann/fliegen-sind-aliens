@@ -60,6 +60,7 @@
 [ext_resource type="Texture2D" path="res://assets/zelle/zelle-weiter.jpg" id="zelle_weiter"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/zellentuer.wav" id="zellentuer_ton"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/untertasse_weg.wav" id="untertasse_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/untertasse_abflug.wav" id="abflug_ton"]
 
 [sub_resource type="Gradient" id="Gradient_konfetti"]
 interpolation_mode = 1
@@ -269,6 +270,11 @@ texture = ExtResource("u1")
 
 [node name="TonUntertasse" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("untertasse_ton")
+volume_db = -6.0
+bus = &"Effekte"
+
+[node name="TonAbflug" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("abflug_ton")
 volume_db = -6.0
 bus = &"Effekte"
 
