@@ -11022,3 +11022,32 @@ Philipp: Ivan zuerst, dann Mattis, Steffen, Loki, Mischa, Alina, Lysann, Sophie,
 Geprueft: Verify ohne Fenster laedt ohne Fehler. Im Einstellungs-Menue steht nach dem Oeffnen Ivan mit dem Boss links und rechts (Bild aus dem Spiel angesehen).
 
 Fragen zur Selbstkontrolle: Warum reicht es nicht, nur `namen` umzusortieren? Was bedeutet ein `null` in `dazu`? Wer steht an Stelle 0, und was zeigt das Brett darum beim Oeffnen?
+
+
+## Schuss-Taste weiter rechts und groessere Trefferflaeche (30.11.2026)
+
+Philipp: Am Handy soll die Shoot-Taste "ein bischen weiter rechts" stehen.
+
+**Woher die Taste weiss, dass der Finger sie meint.** Ein `TouchScreenButton` trifft man nur dort, wo sein Bild liegt. Unser Bild ist unsichtbar (ein Farbverlauf ohne Deckkraft, `GradientTexture2D_unsichtbar`), aber Godot benutzt trotzdem seine Groesse als Flaeche. Bisher war es 200 x 200 Pixel, an der Stelle aber ein 400 Pixel breiter Schriftzug "Shoot" (Kind `Wort`, gedreht um 8 Grad): Wer auf das rechte Ende des Schriftzugs tippte, traf die Taste nicht, weil die unsichtbare Flaeche nur die obere linke Haelfte des Schriftzugs abdeckte.
+
+**Aenderung in `szenen/spiel.tscn` (kein Skript geändert):**
+- Die Taste steht jetzt bei (1183, 848) statt (983, 748). Der Schriftzug rutscht dadurch 100 Pixel nach rechts, in der Hoehe bleibt er, wo er war.
+- Das unsichtbare Bild ist 400 x 300 statt 200 x 200. Mit `scale` 0,85 ist die Trefferflaeche 340 x 255 Pixel und deckt den Schriftzug ganz ab, nicht nur die Haelfte.
+- Das Kind `Wort` sitzt jetzt mittig auf der Taste (offset -200/-100 bis 200/100 statt -100/0 bis 300/200). Der Drehpunkt (200, 100) bleibt die Mitte des Schriftzug-Kastens, die Neigung bleibt.
+
+Am Laptop sieht man nichts davon: `spiel.gd` blendet die Taste ohne Touchscreen aus (Zeile mit `DisplayServer.is_touchscreen_available()`).
+
+## Web-Export: Seite hinter dem Spiel nicht mitwischen (30.11.2026)
+
+Philipp beobachtete am Handy: Nach einer Weile Spiel laedt die itch-Seite neu. Seine Vermutung: Der Joystick wischt die Seite im Hintergrund mit.
+
+**Was die itch-Seite mit dem Spiel macht.** Das Spiel laeuft auf itch in einem Rahmen (iframe) mitten auf der Seite. Ein Finger, der im Spiel wischt, gehoert erst mal dem Spiel. Aber der Browser darf aus einem Wisch auch ein Scrollen der Seite machen. Dann schiebt der Wisch die itch-Seite unter dem Spiel hin und her, und auf manchen Geraeten laedt ein Wisch nach unten am oberen Seitenrand die ganze Seite neu (Pull-to-Refresh). Das Spiel selbst kann die itch-Seite nicht umbauen - es kann nur dafuer sorgen, dass Wischer im Spiel beim Browser als "beruehrt, aber nicht gescrollt" gelten.
+
+**Aenderung in `export_presets.cfg`, Zeile `html/head_include` (alles eine Zeile, Godot liest mehrzeilige Werte nicht).** Zwei Zusaetze ganz vorn:
+- `<style>html,body{overscroll-behavior:none}#canvas{touch-action:none}</style>`: `overscroll-behavior: none` sagt dem Browser: Wenn am Rand nichts mehr zu scrollen ist, gib es nicht an die Seite dahinter weiter (das nennt man Scroll-Chaining, itch-Bug #1943). `touch-action: none` auf der Zeichenflaeche sagt: Aus Beruehrungen auf dem Spiel wird nie ein Scroll- oder Zoom-Wisch. Godots eigene Vorlage setzt das schon auf den Seitenkoerper, aber nicht auf die Zeichenflaeche selbst.
+- Der Script-Block setzt einen Rueckruf auf jede Fingerbewegung ("touchmove"): Er ruft `preventDefault()` - "Bewegung erledigt, Browser, du musst nichts Standardmaessiges mehr tun", also nicht scrollen. `{passive: false}` noetig, sonst darf der Rueckruf das gar nicht sagen; `capture: true` heisst, er laeuft frueh, bevor jemand anderes etwas mit der Bewegung macht. Godot bekommt die Bewegungen trotzdem (Eingaben hoeren aufs Lesen, nicht aufs Scrollen), darum funktioniert die Steuerung weiter.
+
+**Was gemessen wurde und was nicht.** Nachgebaut: das Spiel in einem iframe auf einer langen Seite wie der von itch, ein gehaltener Wisch auf die Joystick-Stelle und auf den Randstreifen, gemessen, wie weit die Eltern-Seite mitlaeuft (Probe ausserhalb des Spielordners, wieder geloescht). In Chromium (dieselbe Maschinerie wie Chrome/Android): Die Seite laeuft nicht mit, auch nicht ohne den neuen Schutz (0,0 Pixel in 6 Versuchen). Auf dem iPhone gibt es Pull-to-Refresh in Safari ohnehin nicht; dort passt eher die andere bekannte Ursache: Safari ladt den Tab neu, wenn dem Geraet der Speicher ausgeht. Der neue Schutz richtet sich gegen die dokumentierte Luecke (itch-Bug #1943; Safari ignoriert `overscroll-behavior`, WebKit-Fehler 275947); ob er das Neuladen beendet, zeigt nur der Versuch am Geraet (UNGEPRUEFT). Handy-Probe danach: Chromium gruen (Joystick dreht den Arm, neuer Schuss-Tipp schiesst), WebKit meldet beim Schuss-Check rot mit dem bekannten Messfehler (Nadel schneller als der Screenshot, BEFUNDE.md 30.11.).
+
+**Fragen.** 1. Warum reicht `touch-action: none` nicht allein, wenn der Browser den Wisch schon als Scroll beschlossen hat? 2. Warum darf ein `passive: true`-Rueckruf kein `preventDefault` rufen? 3. Warum ist die Trefferflaeche der Taste unsichtbar und nicht das Bild selbst?
+

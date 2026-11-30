@@ -366,8 +366,8 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_unsichtbar"]
 gradient = SubResource("Gradient_unsichtbar")
-width = 200
-height = 200
+width = 400
+height = 300
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glanz"]
 shader = ExtResource("glanz_shader")
@@ -935,16 +935,17 @@ position = Vector2(340, 720)
 script = ExtResource("26_joystick")
 
 [node name="TasteSchuss" type="TouchScreenButton" parent="Bedienung" unique_id=546598092]
-position = Vector2(983, 748)
+position = Vector2(1183, 848)
 scale = Vector2(0.85, 0.85)
 texture_normal = SubResource("GradientTexture2D_unsichtbar")
 action = "schiessen"
 visibility_mode = 1
 
 [node name="Wort" type="Label" parent="Bedienung/TasteSchuss" unique_id=1487322037]
-offset_left = -100.0
-offset_right = 300.0
-offset_bottom = 200.0
+offset_left = -200.0
+offset_top = -100.0
+offset_right = 200.0
+offset_bottom = 100.0
 rotation = -0.139626
 pivot_offset = Vector2(200, 100)
 theme_override_colors/font_color = Color(1, 1, 1, 1)
