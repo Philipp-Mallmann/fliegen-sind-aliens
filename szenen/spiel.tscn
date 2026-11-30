@@ -410,9 +410,10 @@ interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.17, 0.34, 0.51, 0.68, 0.85)
 colors = PackedColorArray(0.95, 0.22, 0.22, 1, 0.98, 0.78, 0.12, 1, 0.2, 0.55, 0.95, 1, 0.25, 0.8, 0.4, 1, 0.95, 0.4, 0.85, 1, 0.98, 0.55, 0.15, 1)
 
-[node name="Spiel" type="Node2D" unique_id=218368046 node_paths=PackedStringArray("summen_leiser_bei")]
+[node name="Spiel" type="Node2D" unique_id=218368046 node_paths=PackedStringArray("summen_leiser_bei", "summen_stumm_bei")]
 script = ExtResource("5_spiel")
-summen_leiser_bei = [NodePath("Ton/Fall"), NodePath("Ton/FallLang"), NodePath("Ton/Aufprall")]
+summen_leiser_bei = [NodePath("Ton/Aufprall")]
+summen_stumm_bei = [NodePath("Ton/Fall"), NodePath("Ton/FallLang")]
 hoehenmesser_bilder = Array[Texture2D]([ExtResource("hm_000"), ExtResource("hm_005"), ExtResource("hm_010"), ExtResource("hm_015"), ExtResource("hm_020"), ExtResource("hm_025"), ExtResource("hm_030"), ExtResource("hm_035"), ExtResource("hm_040"), ExtResource("hm_045"), ExtResource("hm_050"), ExtResource("hm_055"), ExtResource("hm_060"), ExtResource("hm_065"), ExtResource("hm_070"), ExtResource("hm_075"), ExtResource("hm_080"), ExtResource("hm_085"), ExtResource("hm_090"), ExtResource("hm_095"), ExtResource("hm_100")])
 
 [node name="Hintergrund" type="CanvasLayer" parent="." unique_id=817190884 node_paths=PackedStringArray("kanone")]

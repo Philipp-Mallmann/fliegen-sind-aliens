@@ -174,7 +174,7 @@ func schiessen(delta: float) -> void:
 		nadel.gras_ab = gras_ab
 		nadel.ins_gras.connect(kanone.get_node("TonGras").play)
 		nachladen_noch = nachladezeit
-		kanone.get_node("TonSchuss").play()
+		kanone.schuss_ton()
 
 
 # Wird von der Nadel gerufen, sobald sie in einer Fliege steckt.

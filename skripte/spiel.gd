@@ -101,13 +101,17 @@ var griff_platz: Vector2 = Vector2.ZERO
 # Die Fahrt der Hand aus dem Bild und zurueck, und die Fahrt der Kanone von unten. null heisst: Es gab noch keine.
 var armfahrt: Tween = null
 var kanonenfahrt: Tween = null
-# Solange einer dieser Toene spielt (Fall-Toene), wird alles Summen leiser, ebenso solange der Erzaehler erzaehlt
+# Solange einer dieser Toene spielt (Aufprall), wird alles Summen leiser, ebenso solange der Erzaehler erzaehlt
 # (auch in den Pausen zwischen seinen Woertern, sonst ginge das Summen dauernd auf und ab) und im All (im_all).
 # Alles Summen laeuft ueber den Kanal (Bus) Summen, darum reicht es, dessen Lautstaerke zu aendern.
 @export var summen_leiser_bei: Array[AudioStreamPlayer] = []
 # Um so viele dB wird das Summen dann leiser.
 @export var summen_leiser_db: float = -14.0
-# So viele Sekunden braucht es, um ganz leiser oder wieder ganz laut zu werden.
+# Solange einer dieser Toene spielt (die Fall-Toene), ist das Summen ganz still, ebenso solange er auf den Boden
+# stuerzt (faellt) oder dort liegt und aufsteht (liegt). Philipp 30.11.: Summen beim Fallen "macht ... gar keinen Sinn".
+@export var summen_stumm_bei: Array[AudioStreamPlayer] = []
+@export var summen_stumm_db: float = -60.0
+# Wie schnell es leiser oder lauter wird: Bis ganz still braucht es 2 mal so viele Sekunden (1,2 s), bis -14 dB 0,3 s.
 @export var summen_blende: float = 0.6
 # true heisst: 100 Flugkraft sind erreicht, das Ende mit der Untertasse laeuft. Ab dann zaehlt kein Fang und kein Verlust mehr.
 var im_all: bool = false
@@ -130,7 +134,16 @@ var steig_ziel: float = 0.0
 var steig_tempo: float = 0.0
 
 
+# Die Spielszene selbst, einmal geladen und festgehalten. static heisst: Die Variable gehoert dem Skript, nicht der
+# Szene, und bleibt beim Neustart (reload_current_scene) erhalten. Solange sie die Szene haelt, bleiben auch alle Bilder
+# geladen, und der Neustart muss sie nicht neu von der Platte lesen. Gemessen 30.11.: Neustart 91 bis 137 ms ohne,
+# 22 bis 27 ms mit (ohne Fenster); im Fenster ruckelte es beim Neustart bis 250 ms.
+static var szene_behalten: PackedScene = null
+
+
 func _ready() -> void:
+	if szene_behalten == null:
+		szene_behalten = load(scene_file_path)
 	$Kanone/Uebergabe.gefangen.connect(fliege_zaehlen)
 	$Kanone/Figur.spielstart.connect(erster_fang)
 	$Kanone/Figur.erste_fliege_getroffen.connect($Erzaehler.ausklingen)
@@ -186,12 +199,19 @@ func summen_daempfen(delta: float) -> void:
 	for ton in summen_leiser_bei:
 		if ton.playing:
 			leiser = true
+	var stumm: bool = faellt or liegt
+	for ton in summen_stumm_bei:
+		if ton.playing:
+			stumm = true
 	var ziel: float = 0.0
 	if leiser:
 		ziel = summen_leiser_db
+	if stumm:
+		ziel = summen_stumm_db
 	var kanal: int = AudioServer.get_bus_index("Summen")
 	var jetzt: float = AudioServer.get_bus_volume_db(kanal)
-	var schritt: float = absf(summen_leiser_db) / summen_blende * delta
+	# Gleich schnell in dB pro Sekunde: bis ganz still (summen_stumm_db) in 2 mal summen_blende, leiser in einem Bruchteil davon.
+	var schritt: float = absf(summen_stumm_db) / (2.0 * summen_blende) * delta
 	AudioServer.set_bus_volume_db(kanal, move_toward(jetzt, ziel, schritt))
 
 

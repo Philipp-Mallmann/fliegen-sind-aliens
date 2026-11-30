@@ -34,6 +34,8 @@ var im_schwarm: bool = false
 # In der Totale am Boden ist sie 0,43, im All, wenn der Forscher klein wird, 0,145 und weniger.
 @export var klein_voll: float = 0.35
 @export var klein_stumm: float = 0.15
+# Ab dem Bildrand (1) wird sie leiser und ist bei draussen_stumm still: 1,5 heisst eine Viertel Bildbreite neben dem Bild.
+@export var draussen_stumm: float = 1.5
 # Wie schnell jede Fliege aus dem Bild flieht, in Pixeln pro Sekunde. Gilt fuer alle Arten gleich:
 # Wer auf der falschen Hoehe ist oder nicht zur Zone gehoert, ist schnell weg und laesst sich nicht mehr einholen.
 @export var flucht_tempo: float = 1800.0
@@ -112,7 +114,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if $Summen.playing:
+	# Gefangen stellt nur der Boss (summt_gefangen) sein Summen weiter. Bei den anderen blendet nadel.gd es gerade aus.
+	if $Summen.playing and (summt_gefangen or not gefangen):
 		summen_stellen()
 	# Auch eine gefangene Fliege im Faecher kann in Gefahr sein, darum steht das vor dem return.
 	gefahr_zeigen(delta)
@@ -132,12 +135,16 @@ func _process(delta: float) -> void:
 func summen_stellen() -> void:
 	var auf_schirm: Transform2D = get_global_transform_with_canvas()
 	var halbe_breite: float = get_viewport_rect().size.x / 2.0
-	# 0 heisst: in der Mitte, 1 heisst: am Bildrand oder weiter draussen.
-	var seitlich: float = clampf(absf(auf_schirm.origin.x - halbe_breite) / halbe_breite, 0.0, 1.0)
+	# 0 heisst: in der Mitte, 1 heisst: am Bildrand, 2: eine halbe Bildbreite neben dem Bild.
+	var weg: float = absf(auf_schirm.origin.x - halbe_breite) / halbe_breite
+	var seitlich: float = minf(weg, 1.0)
 	# Die eigene Groesse der Fliege (scale) zaehlt nicht mit, nur wie weit die Kamera herausgezoomt ist und wie klein ihr
 	# Eltern-Knoten ist.
 	var groesse: float = absf(auf_schirm.get_scale().x / scale.x)
 	var anteil: float = clampf((groesse - klein_stumm) / (klein_voll - klein_stumm), 0.0, 1.0)
+	# Ausserhalb des Bilds wird sie weiter leiser, bis draussen_stumm (in Bildbreiten-Haelften) still. So setzt eine
+	# hereinfliegende Fliege weich ein, und eine, die draussen geloescht wird (erzeuger.gd, aufraeumen), hoert man nicht abbrechen.
+	anteil *= clampf((draussen_stumm - weg) / (draussen_stumm - 1.0), 0.0, 1.0)
 	# linear_to_db rechnet einen Anteil in dB um: 1 -> 0 dB, 0,5 -> -6 dB. Bei 0 waere es minus unendlich, darum 0,001.
 	var mitte_db: float = summen_db
 	if gefangen:

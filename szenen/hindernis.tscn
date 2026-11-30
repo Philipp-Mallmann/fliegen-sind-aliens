@@ -39,5 +39,5 @@ bus = &"Effekte"
 [node name="TonFall" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("fall_ton")
 volume_db = -40.0
-pitch_scale = 0.6
+pitch_scale = 0.35
 bus = &"Effekte"

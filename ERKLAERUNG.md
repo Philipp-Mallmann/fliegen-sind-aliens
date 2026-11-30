@@ -10930,3 +10930,41 @@ Philipp: Den Chor der aufgespiessten Fliegen hat er auch mit mehr als zwei Flieg
 Angeschaut: nein (UNGEPRUEFT), ohne Fenster gibt es kein Bild. Gehoert: nein.
 
 **Frage.** Warum lag der vordere Draht ueber dem Schild, obwohl beide z_index 2 hatten?
+
+## Kein Summen beim Fallen und Aufstehen, Fall-Ton der Steine tiefer, Schuss- und Draht-Ton wechseln die Hoehe (30.11.2026)
+
+Philipp: "der Fallton von den Felsen, der muss noch tiefer." - "beim Fallen ist mir aufgefallen, dass da auch das Summen noch da war. Oder beim Aufstehen ... Das macht da ... gar keinen Sinn." - Schuss-Ton und Draht-Ton "sollen auch leicht unterschiedliche Pitches haben, wenn man die Kanone nacheinander abschiesst ... damit das nicht alles so gleichmaessig ist."
+
+**Summen still (`spiel.gd`, `summen_daempfen`).** Neu `summen_stumm_bei` (Ton/Fall, Ton/FallLang) und `summen_stumm_db` (-60). `stumm` ist true, wenn er auf den Boden stuerzt (`faellt`), dort liegt oder aufsteht (`liegt`) oder ein Fall-Ton spielt; dann ist das Ziel -60 statt 0 oder -14. In `summen_leiser_bei` bleibt nur Ton/Aufprall. Die Geschwindigkeit ist jetzt fest in dB pro Sekunde (`summen_stumm_db / (2 * summen_blende)`, 50 dB/s): ganz still in 1,2 s, -14 dB in 0,3 s.
+
+**Stein (`hindernis.tscn`).** `TonFall` `pitch_scale` 0,35 (vorher 0,6, dann 0,42, beide Male "noch tiefer").
+
+**Kanone (`kanone.gd`).** Neu `ton_streuung` (0,06, etwa ein Halbton), `schuss_hoehe`, `draht_hoehe`. `neue_hoehe(letzte)` wuerfelt eine Hoehe zwischen 0,94 und 1,06, die sich mindestens um die halbe Streuung von der letzten unterscheidet (die `while`-Schleife wuerfelt so lange neu). `schuss_ton()` setzt `pitch_scale` von TonSchuss und spielt ihn; `start_totale.gd` ruft beim Schuss in der Totale jetzt auch `kanone.schuss_ton()`. Der Draht laeuft in `draht_anlaufen` auf `draht_hoehe` statt auf 1 an und in `draht_auslaufen` auf `draht_tief * draht_hoehe` aus.
+
+Gehoert: nein (UNGEPRUEFT).
+
+**Frage.** Warum wuerfelt `neue_hoehe` neu, statt die erste Zahl zu nehmen?
+
+## Pruefrunde: Leistung und Logik nach dem Playtest (30.11.2026)
+
+Philipp: Logikluecken, Performancefehler und doppelte Rechenlast finden und beheben; die Leistung im ganzen Spiel messen, waehrend er spielt; es darf nirgends haken, auch nicht auf schwaecheren Geraeten, auch nicht im Ton.
+
+**Gemessen (Playtest im Fenster, `tools/messung.gd`, 348 s, 20 821 Bilder).** Bilddauer Median 16,7 ms (60 Bilder/s), 99 % unter 19,2 ms. 15 Bilder ueber 33 ms. Die vier groessten (230 bis 250 ms) waren jedes Mal der Neustart der Szene (nach Absturz und nach dem Ende). Dazu elf kleine (25 bis 52 ms), meist beim ersten Mal von etwas (erster Fang, Boss-Zone).
+
+**Neustart (`spiel.gd`).** Neu `static var szene_behalten`: In `_ready` haelt sie die geladene Spielszene fest. Eine static-Variable gehoert dem Skript und bleibt beim Neustart erhalten; solange sie die Szene haelt, bleiben deren Bilder geladen. Gemessen ohne Fenster: Neustart vorher 91 bis 137 ms, jetzt 41 bis 52 ms.
+
+**Steine (`hindernis.gd`).** `unterkante_messen` las bei jedem neuen Stein alle Bildpunkte aus (`get_image`, im Browser teuer). Neu `static var unterkanten` (Dictionary, je Steinbild die gemessene Unterkante): Jedes der fuenf Steinbilder wird nur einmal gemessen. Gemessen: erster Stein 0,46 ms, jeder weitere 0,04 ms.
+
+**Nadel (`nadel.gd`).** Genauso `static var bilder_pixel`: `unterkante_an` liest die Bildpunkte jedes Fliegenbilds nur beim ersten Mal aus. Das Summen der getroffenen Fliege blendet in 0,15 s aus (Tween der Fliege), statt hart zu stoppen; `fliege.gd` stellt die Lautstaerke einer gefangenen Fliege darum nicht mehr selbst (ausser beim Boss, `summt_gefangen`).
+
+**Hintergrund (`hintergrund.gd`).** Bild und Shaderwerte der Pappe wurden jedes Bild neu gesetzt. Neu `gesetzt`: nur noch, wenn die Pappe wechselt.
+
+**Ende (`ende.gd`).** Alle sechs `create_timer(..., false)`: Die Timer halten an, solange das Spiel angehalten ist. Vorher lief ihre Zeit im Menue weiter, und das Finale sprang danach vor.
+
+**Einstellungen (`einstellungen.gd`, `umrisse_zeigen`).** Schriften, die nicht zu sehen sind (Wand zu), werden uebersprungen. Vorher wurde bei jeder Mausbewegung im Spiel fuer jede Schrift der Wand die Flaeche ausgemessen.
+
+**Summen weicher.** `fliege.gd`: Ausserhalb des Bilds wird eine Fliege weiter leiser und ist bei `draussen_stumm` (1,5, eine Viertel Bildbreite neben dem Bild) still. Vorher summte sie draussen mit voller Rand-Lautstaerke weiter, setzte beim Hereinfliegen hart ein und brach beim Loeschen hart ab. `faecher.gd`: Der Chor an der Hand blendet mit `chor_blende` (40 dB/s) ein und aus (`move_toward`), `chor_ziel_db()` rechnet die Ziel-Lautstaerke. `intro.gd`: Statt den Kanal Summen stumm zu schalten, steht er im Intro auf -60 dB; `summen_daempfen` blendet ihn danach weich auf (vorher setzte der Chor nach dem Logo auf einen Schlag ein).
+
+Geprueft (ohne Fenster): nach dem Intro Bus -60 -> -14 dB in 1,3 s (Erzaehler spricht); Steine wie oben; Hand-Chor blendet ein (-57 -> -22 dB in 2 s) und nach dem Leeren aus (in 1,3 s still, dann gestoppt); keine Skriptfehler. Im Fenster nicht neu gemessen (UNGEPRUEFT).
+
+**Fragen.** 1. Warum hilft eine static-Variable beim Neustart, eine normale nicht? 2. Warum muss `fliege.gd` aufhoeren, die Lautstaerke einer gefangenen Fliege zu stellen, damit das Ausblenden in `nadel.gd` wirkt?

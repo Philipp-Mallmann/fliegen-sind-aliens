@@ -20,6 +20,8 @@ extends CanvasLayer
 # Die Nummer der Pappe, die gerade zu sehen ist: 0 ist die unterste (blau), 7 die oberste (fast schwarz).
 # Die Hindernisse lesen sie, um die Farbe ihres Schattens zu waehlen.
 var nummer: int = 0
+# Die Pappe, die zuletzt gesetzt wurde. -1 heisst: noch keine. Bild und Shaderwerte werden nur neu gesetzt, wenn sie wechselt.
+var gesetzt: int = -1
 
 
 # Die erste Pappe (blau) wird nicht blass gemacht (Philipp, 28.11.): In der ersten Zone sind zwei blau gezeichnete Fliegen,
@@ -68,10 +70,12 @@ func _process(_delta: float) -> void:
 	nummer = int(hoehe / flugkraft_je_bild)
 	nummer = clampi(nummer, 0, bilder.size() - 1)
 	var naechste: int = mini(nummer + 1, bilder.size() - 1)
-	$Pappe.texture = bilder[nummer]
-	$Naechste.texture = bilder[naechste]
-	blass_setzen($Pappe)
-	blass_setzen($Naechste)
+	if nummer != gesetzt:
+		gesetzt = nummer
+		$Pappe.texture = bilder[nummer]
+		$Naechste.texture = bilder[naechste]
+		blass_setzen($Pappe)
+		blass_setzen($Naechste)
 	var schon_geflogen: float = hoehe - nummer * flugkraft_je_bild
 	var beginn: float = flugkraft_je_bild - uebergang
 	$Naechste.modulate.a = clampf((schon_geflogen - beginn) / uebergang, 0.0, 1.0)

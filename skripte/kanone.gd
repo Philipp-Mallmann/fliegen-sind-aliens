@@ -34,6 +34,12 @@ var draht_laeuft: bool = false
 var draht_db: float = 0.0
 # Das An- oder Auslaufen, das gerade passiert.
 var draht_blende: Tween = null
+# Schuss-Ton und Draht-Ton klingen bei jedem Schuss etwas anders hoch, damit mehrere Schuesse nacheinander nicht gleich
+# klingen (Philipp 30.11.). streuung 0,06 heisst: bis 6 Prozent hoeher oder tiefer, etwa ein Halbton.
+@export var ton_streuung: float = 0.06
+# Die Tonhoehe des letzten Schusses und des Drahts gerade. 1 ist die Tonhoehe der Datei.
+var schuss_hoehe: float = 1.0
+var draht_hoehe: float = 1.0
 
 
 func _ready() -> void:
@@ -98,7 +104,8 @@ func draht_anlaufen() -> void:
 		$TonDraht.play()
 	# pitch_scale macht den Ton tiefer und langsamer (unter 1) oder normal (1). Beides gleichzeitig (set_parallel).
 	draht_blende = create_tween().set_parallel(true)
-	draht_blende.tween_property($TonDraht, "pitch_scale", 1.0, draht_anlauf)
+	draht_hoehe = neue_hoehe(draht_hoehe)
+	draht_blende.tween_property($TonDraht, "pitch_scale", draht_hoehe, draht_anlauf)
 	draht_blende.tween_property($TonDraht, "volume_db", draht_db, draht_anlauf)
 
 
@@ -107,7 +114,7 @@ func draht_auslaufen() -> void:
 	if draht_blende != null:
 		draht_blende.kill()
 	draht_blende = create_tween().set_parallel(true)
-	draht_blende.tween_property($TonDraht, "pitch_scale", draht_tief, draht_auslauf)
+	draht_blende.tween_property($TonDraht, "pitch_scale", draht_tief * draht_hoehe, draht_auslauf)
 	draht_blende.tween_property($TonDraht, "volume_db", -40.0, draht_auslauf)
 	# chain: das Folgende erst, wenn beides fertig ist.
 	draht_blende.chain().tween_callback($TonDraht.stop)
@@ -140,4 +147,20 @@ func schiessen(delta: float) -> void:
 		nadel.getroffen.connect($Uebergabe.starten)
 		ziehende.append(nadel)
 		nachladen_noch = nachladezeit
-		$TonSchuss.play()
+		schuss_ton()
+
+
+# Spielt den Schuss-Ton, jedes Mal etwas anders hoch. Auch start_totale.gd ruft das beim Schuss in der Totale.
+func schuss_ton() -> void:
+	schuss_hoehe = neue_hoehe(schuss_hoehe)
+	$TonSchuss.pitch_scale = schuss_hoehe
+	$TonSchuss.play()
+
+
+# Wuerfelt eine Tonhoehe zwischen 1 - ton_streuung und 1 + ton_streuung, die sich deutlich von der letzten unterscheidet
+# (mindestens um die halbe Streuung). Sonst klingen zwei Schuesse nacheinander manchmal doch fast gleich.
+func neue_hoehe(letzte: float) -> float:
+	var hoehe: float = 1.0 + randf_range(-ton_streuung, ton_streuung)
+	while absf(hoehe - letzte) < ton_streuung / 2.0:
+		hoehe = 1.0 + randf_range(-ton_streuung, ton_streuung)
+	return hoehe

@@ -221,6 +221,10 @@ func wort_geklopft(stumm: bool, ansage_an: AudioStream, ansage_aus: AudioStream)
 func umrisse_zeigen(stelle: Vector2) -> void:
 	var schriften: Array[Node] = find_children("*", "Label", true, false) + find_children("*", "RichTextLabel", true, false)
 	for schrift in schriften:
+		# Eine Schrift, die gerade nicht zu sehen ist (die Wand ist zu), braucht keinen Rand. So wird bei jeder
+		# Mausbewegung im Spiel nicht fuer jede Schrift der Wand die Flaeche ausgemessen.
+		if not schrift.is_visible_in_tree():
+			continue
 		var dicke: int = 0
 		if schrift.is_in_group("immer_umrandet"):
 			dicke = umriss_immer

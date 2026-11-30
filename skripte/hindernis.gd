@@ -35,7 +35,7 @@ extends Node2D
 @export var ton_leise: float = -30.0
 @export var ton_laut: float = -20.0
 # Der Fall-Ton des Forschers (fall.ogg) kommt auch, wenn der Stein faellt, aber viel tiefer (Knoten TonFall,
-# pitch_scale 0,6). Wie laut, wie lange er ein- und ausblendet, in Sekunden, und ab welcher Stelle der Datei er
+# pitch_scale 0,35; Philipp 30.11.: 0,6 und 0,42 "noch tiefer"). Wie laut, wie lange er ein- und ausblendet, in Sekunden, und ab welcher Stelle der Datei er
 # beginnt (vorher wird er erst lauter, das passt zu einem Stein, der sofort losfaellt, nicht).
 @export var fall_db: float = 2.0
 @export var fall_ein: float = 0.15
@@ -96,6 +96,10 @@ var kanone_vorher: float = 0.0
 # Die Unterkante des Steins, von links nach rechts: fuer jede Bildspalte (alle 4 Pixel) der unterste Punkt,
 # an dem der Stein nicht durchsichtig ist. In der Lage des Hindernisses. Wird in _ready aus dem Steinbild gemessen.
 var unterkante: PackedVector2Array = []
+# Die gemessenen Unterkanten aller Steinbilder, je Bild (Texture2D) eine. static: gehoert dem Skript, alle Steine teilen
+# sie. Es gibt nur fuenf Steinbilder, darum wird jedes nur beim ersten Stein gemessen. Vorher las jeder neue Stein die
+# Bildpunkte neu aus (get_image), das kostet und kann im Browser kurz haken.
+static var unterkanten: Dictionary = {}
 # true heisst: Der Stein faellt nicht mehr, er blendet aus (abbrechen).
 var abgebrochen: bool = false
 # true nur, waehrend dieser Stein gerade Fliegen aus dem Faecher nimmt. Fuehrt das zum Absturz auf den Boden,
@@ -269,6 +273,9 @@ func an_den_rand() -> void:
 # nicht mehr durchsichtig ist (Deckkraft ueber 0,5). Ganz links und ganz rechts ist das die breiteste Stelle
 # des Steins, dazwischen die runde Unterseite. Spalten, in denen gar nichts vom Stein ist, fallen weg.
 func unterkante_messen() -> void:
+	if unterkanten.has($Klotz.texture):
+		unterkante = unterkanten[$Klotz.texture]
+		return
 	var bild: Image = $Klotz.texture.get_image()
 	if bild.is_compressed():
 		bild.decompress()
@@ -279,6 +286,7 @@ func unterkante_messen() -> void:
 				# Bildpunkt (x, y) liegt im Hindernis bei: x links von der Mitte, y ueber dem Klotz-Mittelpunkt.
 				unterkante.append(Vector2(x - breite / 2.0, $Klotz.position.y - hoehe / 2.0 + y))
 				break
+	unterkanten[$Klotz.texture] = unterkante
 
 
 # Wie tief die Unterkante des Steins an dieser Stelle liegt (x in der Lage des Hindernisses).

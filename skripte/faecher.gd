@@ -22,6 +22,8 @@ signal verloren(flugkraft: int)
 @export var chor_wenig_db: float = -22.0
 @export var chor_viel_db: float = -12.0
 @export var chor_voll_ab: int = 20
+# Wie schnell er ein- und ausblendet, in dB pro Sekunde: 40 heisst von still auf -20 dB in einer Sekunde.
+@export var chor_blende: float = 40.0
 # Wie bei den Fliegen (fliege.gd): ab klein_voll ganz laut, bei klein_stumm und kleiner stumm. 1 = Kamera wie im Flug.
 @export var klein_voll: float = 0.35
 @export var klein_stumm: float = 0.15
@@ -81,13 +83,24 @@ func platz(nadel: Node2D) -> Vector2:
 # Schaltet den Chor an, sobald eine Fliege im Faecher haengt, und aus, wenn keine mehr da ist oder der Faecher nicht
 # zu sehen ist (nach dem Ende faellt er unsichtbar mit, spiel.gd, aus_der_zelle). Stellt die Lautstaerke
 # nach der Zahl der Fliegen und danach, wie klein der Faecher gerade auf dem Bildschirm ist.
-func _process(_delta: float) -> void:
-	if reihe.is_empty() or not is_visible_in_tree():
-		$Chor.stop()
-		return
+# Er blendet weich ein und aus (chor_blende dB pro Sekunde), statt hart zu beginnen oder abzubrechen.
+func _process(delta: float) -> void:
+	var ziel_db: float = -60.0
+	if not reihe.is_empty() and is_visible_in_tree():
+		ziel_db = chor_ziel_db()
+		if not $Chor.playing:
+			$Chor.volume_db = -60.0
+			$Chor.play(randf() * $Chor.stream.get_length())
 	if not $Chor.playing:
-		$Chor.play(randf() * $Chor.stream.get_length())
+		return
+	$Chor.volume_db = move_toward($Chor.volume_db, ziel_db, chor_blende * delta)
+	if ziel_db <= -60.0 and $Chor.volume_db <= -60.0:
+		$Chor.stop()
+
+
+# Wie laut der Chor gerade sein soll: nach der Zahl der Fliegen und danach, wie klein der Faecher zu sehen ist.
+func chor_ziel_db() -> float:
 	var anteil_zahl: float = minf(1.0, float(reihe.size() - 1) / float(maxi(1, chor_voll_ab - 1)))
 	var groesse: float = absf(get_global_transform_with_canvas().get_scale().x)
 	var anteil_gross: float = clampf((groesse - klein_stumm) / (klein_voll - klein_stumm), 0.0, 1.0)
-	$Chor.volume_db = lerpf(chor_wenig_db, chor_viel_db, anteil_zahl) + linear_to_db(maxf(anteil_gross, 0.001))
+	return maxf(-60.0, lerpf(chor_wenig_db, chor_viel_db, anteil_zahl) + linear_to_db(maxf(anteil_gross, 0.001)))

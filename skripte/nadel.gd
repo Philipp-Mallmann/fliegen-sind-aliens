@@ -217,7 +217,11 @@ func aufspiessen(getroffene: Node2D) -> void:
 		get_tree().call_group("punktanzeige", "boss_treffer", global_position, getroffene.leben_voll, getroffene.leben_voll)
 	# Gefangen summt sie nicht mehr selbst, das macht der Chor an der Hand (faecher.gd). Nur der Boss summt weiter.
 	if not getroffene.summt_gefangen:
-		getroffene.get_node("Summen").stop()
+		# Kurz ausblenden statt hart abbrechen (Philipp 29.11.: "nicht so hart ... enden"). Der Tween gehoert der Fliege.
+		var summen: AudioStreamPlayer2D = getroffene.get_node("Summen")
+		var aus: Tween = getroffene.create_tween()
+		aus.tween_property(summen, "volume_db", -60.0, 0.15)
+		aus.tween_callback(summen.stop)
 	$TonTreffer.play()
 	# Philipps Fang-Ton (29.11.): der Nachklang seiner Aufnahme, ohne den Knall am Anfang.
 	$TonFang.play()
@@ -258,13 +262,21 @@ func stecken_in(grosse: Node2D) -> void:
 	reparent(grosse)
 
 
+# Die ausgelesenen Bildpunkte der Fliegenbilder, je Bild eins. static: alle Nadeln teilen sie.
+static var bilder_pixel: Dictionary = {}
+
+
 # Wo die Unterkante des Bilds einer Fliege an der Stelle ort liegt (seitlich bei ort, Hoehe: der unterste deckende
 # Bildpunkt in dieser Spalte). Ist in der Spalte gar nichts, wird die naechste Spalte daneben genommen.
 func unterkante_an(fliege: Node2D, ort: Vector2) -> Vector2:
 	var bild: Sprite2D = fliege.get_node("Bild")
-	var pixel: Image = bild.texture.get_image()
-	if pixel.is_compressed():
-		pixel.decompress()
+	# Die Bildpunkte jedes Fliegenbilds werden nur einmal ausgelesen und dann gemerkt (bilder_pixel).
+	if not bilder_pixel.has(bild.texture):
+		var neu: Image = bild.texture.get_image()
+		if neu.is_compressed():
+			neu.decompress()
+		bilder_pixel[bild.texture] = neu
+	var pixel: Image = bilder_pixel[bild.texture]
 	var groesse: Vector2 = bild.texture.get_size()
 	var lokal: Vector2 = bild.to_local(ort)
 	# Die Spalte im Bild. Ist das Bild gespiegelt (flip_h), zaehlt sie von der anderen Seite.

@@ -139,6 +139,8 @@ func bild_setzen(nummer: int) -> void:
 # Wird von spiel.gd gerufen, wenn die Kanone bei 100 Flugkraft angekommen ist. Laeuft von oben nach unten durch,
 # await wartet jeweils, bis eine Fahrt fertig ist. Reihenfolge: Forscher wird klein, haengt kurz, Untertasse kommt
 # ueber ihn, kippt, er steigt hinein, sie fliegt weg.
+# Alle Timer hier mit false: Sie laufen nicht weiter, solange das Spiel angehalten ist (Einstellungs-Menue).
+# Ohne false (Godots Grundeinstellung) lief die Zeit im Menue weiter, und das Finale sprang danach vor.
 func starten() -> void:
 	visible = true
 	$Untertasse.visible = false
@@ -151,14 +153,14 @@ func starten() -> void:
 	var musik: Node = kanone.get_parent().get_node("Musik")
 	if uebergang_vor_schrift:
 		musik.ende_uebergang()
-	await get_tree().create_timer(haenge_dauer).timeout
+	await get_tree().create_timer(haenge_dauer, false).timeout
 	await glueckwunsch()
 	if not uebergang_vor_schrift:
 		musik.ende_uebergang()
 	$Untertasse.visible = true
 	await anfliegen()
 	for nummer in [1, 2]:
-		await get_tree().create_timer(bild_dauer).timeout
+		await get_tree().create_timer(bild_dauer, false).timeout
 		bild_setzen(nummer)
 	wippt = true
 	await forscher_hinein()
@@ -173,7 +175,7 @@ func starten() -> void:
 		erzaehler.ende_satz(0)
 	var weg: Tween = create_tween()
 	# Der Ton laeuft nebenher: Ein Timer ruft play, ohne dass hier gewartet wird (connect statt await).
-	get_tree().create_timer(abflug_ton_ab).timeout.connect($TonAbflug.play)
+	get_tree().create_timer(abflug_ton_ab, false).timeout.connect($TonAbflug.play)
 	# EASE_IN: erst langsam, dann immer schneller in die Ferne. Sprite2D ist mittig, also schrumpft sie zu ihrer eigenen Mitte.
 	weg.tween_property($Untertasse, "scale", Vector2.ZERO, weg_dauer).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await weg.finished
@@ -187,12 +189,12 @@ func starten() -> void:
 	# dann noch satz_pause Sekunden.
 	while $Zelle/TonTuer.playing:
 		await get_tree().process_frame
-	await get_tree().create_timer(satz_pause).timeout
+	await get_tree().create_timer(satz_pause, false).timeout
 	if erzaehler != null:
 		await erzaehler.ende_satz(1)
 	# Kein Klick (Philipp, 29.11.: "dass das dann automatisch kommt"): nach dem Satz noch zelle_stehen Sekunden,
 	# dann schwenkt die Kamera nach unten.
-	await get_tree().create_timer(zelle_stehen).timeout
+	await get_tree().create_timer(zelle_stehen, false).timeout
 	zurueck()
 
 
@@ -255,7 +257,7 @@ func lichtsprung() -> void:
 	# Ganz weiss: Das weisse Rechteck uebernimmt (es blendet in zelle_zeigen aus), die Strahlen werden nicht mehr gebraucht.
 	$Zelle/Weiss.modulate.a = 1.0
 	$Zelle/Strahlen.visible = false
-	await get_tree().create_timer(weiss_halten).timeout
+	await get_tree().create_timer(weiss_halten, false).timeout
 
 
 # Die Zelle (Space Prison, gerechnet in Blender, assets/zelle/): Aus dem Weiss blendet der Film ein, die Tuer schlaegt zu.
