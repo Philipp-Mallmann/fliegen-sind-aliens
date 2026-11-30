@@ -120,7 +120,10 @@ func uebergeben() -> void:
 		zurueck.parallel().tween_property(arm, "rotation", 0.0, dauer)
 		var draht: Tween = fahrt_anlegen()
 		draht.tween_interval(dauer * halte_anteil)
-		draht.tween_callback(vom_lauf_loesen.bind(nadel))
+		# Mitgegeben wird nicht die Nadel selbst, sondern ein schwacher Verweis (weakref): Trifft ein Stein die Nadel in dieser
+		# Zeit, ist sie beim Aufruf schon geloescht, und Godot meldete einen Fehler, bevor die Funktion pruefen konnte
+		# (gesehen 30.11. beim Bot-Lauf, BEFUNDE.md). get_ref() gibt dann einfach null.
+		draht.tween_callback(vom_lauf_loesen_verweis.bind(weakref(nadel)))
 		await zurueck.finished
 	laeuft = false
 
@@ -137,6 +140,13 @@ func schwung_setzen(anteil: float, nadel: Node2D) -> void:
 	else:
 		var rest: float = (anteil - schwung_ab) / (1.0 - schwung_ab)
 		nadel.schwung = rest * rest
+
+
+# Holt die Nadel aus dem schwachen Verweis. Gibt es sie nicht mehr (ein Stein hat sie getroffen), passiert nichts.
+func vom_lauf_loesen_verweis(verweis: WeakRef) -> void:
+	var nadel: Node2D = verweis.get_ref()
+	if nadel != null:
+		vom_lauf_loesen(nadel)
 
 
 # Der Draht sitzt fest in der Hand: Er loest sich vom Lauf, und sein Ende faellt als Seil unter die Hand (nadel.gd, rest_abwerfen).

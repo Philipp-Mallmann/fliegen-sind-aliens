@@ -10968,3 +10968,15 @@ Philipp: Logikluecken, Performancefehler und doppelte Rechenlast finden und behe
 Geprueft (ohne Fenster): nach dem Intro Bus -60 -> -14 dB in 1,3 s (Erzaehler spricht); Steine wie oben; Hand-Chor blendet ein (-57 -> -22 dB in 2 s) und nach dem Leeren aus (in 1,3 s still, dann gestoppt); keine Skriptfehler. Im Fenster nicht neu gemessen (UNGEPRUEFT).
 
 **Fragen.** 1. Warum hilft eine static-Variable beim Neustart, eine normale nicht? 2. Warum muss `fliege.gd` aufhoeren, die Lautstaerke einer gefangenen Fliege zu stellen, damit das Ausblenden in `nadel.gd` wirkt?
+
+## Fehler bei der Uebergabe, wenn ein Stein die Nadel trifft (30.11.2026)
+
+Gefunden beim Bot-Lauf fuer die itch-Bilder (BEFUNDE.md): `Error calling method from CallbackTweener: 'vom_lauf_loesen': Cannot convert argument 1 from Object to Object`.
+
+**Ursache.** `uebergabe.gd`, `uebergeben`: Nach der Rueckfahrt ruft der Draht-Tween nach `dauer * halte_anteil` die Funktion `vom_lauf_loesen` mit der Nadel. Trifft ein Stein die Nadel genau in dieser Zeit, wird sie geloescht (`hindernis.gd`). Beim Aufruf scheitert Godot dann schon daran, die geloeschte Nadel als Argument zu uebergeben; die Pruefung `is_instance_valid` in der Funktion kommt gar nicht mehr dran. Das kann auch im normalen Spiel passieren.
+
+**Aenderung.** Mitgegeben wird `weakref(nadel)`, ein schwacher Verweis: Er haelt die Nadel nicht fest und gibt mit `get_ref()` null zurueck, wenn es sie nicht mehr gibt. Neu `vom_lauf_loesen_verweis(verweis)`: holt die Nadel und ruft `vom_lauf_loesen` nur, wenn sie noch da ist.
+
+Geprueft: Gegenprobe mit einem geloeschten Knoten: alter Weg gibt genau diese Fehlermeldung, neuer Weg null und keine Meldung. `uebergabe.gd` laedt ohne Fehler. Im Spiel nicht nachgestellt (UNGEPRUEFT).
+
+**Frage.** Warum reicht `is_instance_valid` am Anfang von `vom_lauf_loesen` nicht?
