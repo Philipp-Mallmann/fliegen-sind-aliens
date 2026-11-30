@@ -10996,3 +10996,16 @@ Philipp: Kann man die Rechenlast beim ersten Mal (erster Stein usw.) "vorladen i
 **Einstellungsfliege (`einstellungsfliege.gd`, `nadel.gd`).** Statt `queue_free` ruft sie `nadel.ausblenden()`: Die Nadel verlaesst die Gruppe "nadeln" (trifft nichts mehr), gilt als `abgerissen` (die Drahtrolle bleibt stehen), steht still (`set_process(false)`) und blendet mit allem Draht in `ausblend_dauer` (0,3 s) aus, dann `queue_free`.
 
 **Fragen.** 1. Warum laeuft beim Vorwaermen das `_ready` der Fliegen nicht? 2. Warum zaehlt fuer `draht_stand` nicht, wo die Nadel im Bild ist?
+
+## Kanone in der Totale leiser (30.11.2026)
+
+Philipp: Schuss-Ton und Draht-Ton sollen "in dem grossen Screen, also am Anfang direkt" leiser sein, "relativ laut im Vergleich"; im Gameplay passt es; in der Totale darf es "ein bisschen lauter" sein, "aber jetzt nicht so laut wie aktuell".
+
+**`kanone.gd`.** Neu `totale_leiser_db` (-5) und `schuss_db` (die Lautstaerke von TonSchuss aus der Szene, in `_ready` gemerkt). `schuss_ton(leiser_db)` setzt `volume_db = schuss_db + leiser_db`, `draht_anlaufen(leiser_db)` laeuft auf `draht_db + leiser_db` an. Beide haben `leiser_db = 0.0` als Vorgabe, im Flug aendert sich also nichts. **`start_totale.gd`** gibt beim Schuss und beim Anlaufen der Drahtrolle `kanone.totale_leiser_db` mit.
+
+Gehoert: nein (UNGEPRUEFT), Philipp spielt.
+
+**Frage.** Warum muss `schuss_db` in `_ready` gemerkt werden, statt einfach `volume_db` zu nehmen?
+
+**Nachtrag Vorwaermen: Pappen und Hoehenmesser (30.11.2026).** Dritter Playtest mit Messung (170 s): Der Ruckler in der Boss-Zone (62 ms bei 86 Flugkraft) fiel mit der naechsten Pappe zusammen, die ab dort eingeblendet wird; ein Bild wird beim ersten Zeichnen erst richtig auf die Grafikkarte geladen. Neu in `vorwaermen.gd`: `bilder` (alle 8 Pappen und die 21 Bilder des Hoehenmessers, `spiel.tscn`) und `bilder_material` (das Material der Pappe, `ShaderMaterial_blass`). Als letzter Schritt zeichnet `bilder_zeichnen()` sie alle auf einmal, je als Sprite2D. Gemessen ohne Fenster: fertig nach 50 Bildern, noch waehrend des Logos. Im Fenster nicht nachgemessen (UNGEPRUEFT).
+Ausserdem gemessen: Beginn des Endes jetzt 38 ms (vorher 63); das ist Rechenzeit (`forscher_klein` haengt Forscher, Faecher mit allen Nadeln und Griff in die Untertasse um), kein Zeichnen. Neustart 65 bis 83 ms. In der Totale gab es kurze Ruckler (27 bis 47 ms), als die Einstellungen offen waren (der Dank baut dort Figuren aus Fliegen-Szenen).

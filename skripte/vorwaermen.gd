@@ -19,6 +19,12 @@ const NADEL: GDScript = preload("res://skripte/nadel.gd")
 # Knoten, die schon in der Szene sind, aber erst spaeter zu sehen (das Ende im All). Auch sie werden einmal als Kopie
 # gezeichnet. Gemessen im zweiten Playtest: Der Beginn des Endes dauerte einmal 63 ms.
 @export var knoten: Array[Node] = []
+# Bilder, die erst spaeter zum ersten Mal gezeichnet werden: die Pappen des Hintergrunds (alle 12,5 Flugkraft eine neue)
+# und die Bilder des Hoehenmessers. Gemessen im dritten Playtest: 62 ms, als bei 86 Flugkraft die naechste Pappe
+# eingeblendet wurde (und der Boss hereinkam). Sie werden zuletzt alle auf einmal gezeichnet, mit bilder_material
+# (dem Material der Pappe, damit auch ihr Shader schon uebersetzt ist).
+@export var bilder: Array[Texture2D] = []
+@export var bilder_material: Material
 # Diese Buchstaben schreibt die Zahl (zahl.tscn) einmal vor: Ziffern, Zeichen und die Kombo-Woerter (punktanzeige.gd).
 @export var zeichen: String = "+-0123456789/ Double Triple Quadra Mega Kill!"
 # Wie viele Bilder lang die Kopien gezeichnet werden, bevor sie wieder weg sind.
@@ -52,11 +58,13 @@ func _process(_delta: float) -> void:
 			return
 		for kopie in get_children():
 			kopie.queue_free()
-	if nummer >= szenen.size() + knoten.size():
+	if nummer > szenen.size() + knoten.size():
 		fertig = true
 		queue_free()
 		return
-	if nummer < szenen.size():
+	if nummer == szenen.size() + knoten.size():
+		bilder_zeichnen()
+	elif nummer < szenen.size():
 		vorwaermen(szenen[nummer].instantiate())
 	else:
 		vorwaermen(knoten[nummer - szenen.size()], false)
@@ -96,3 +104,12 @@ func alles_zeigen(knoten: Node) -> void:
 			alles_zeigen(kind)
 	if knoten is CanvasItem:
 		knoten.visible = true
+
+
+# Zeichnet alle Bilder aus bilder auf einmal, jedes als eigenes Sprite2D mit bilder_material.
+func bilder_zeichnen() -> void:
+	for bild in bilder:
+		var sprite: Sprite2D = Sprite2D.new()
+		sprite.texture = bild
+		sprite.material = bilder_material
+		add_child(sprite)

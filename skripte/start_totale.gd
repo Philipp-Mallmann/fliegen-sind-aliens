@@ -129,7 +129,7 @@ func draht_zeigen() -> void:
 		if not rolle.is_playing():
 			rolle.play()
 		if not kanone.draht_laeuft:
-			kanone.draht_anlaufen()
+			kanone.draht_anlaufen(kanone.totale_leiser_db)
 
 
 func kippen(delta: float) -> void:
@@ -174,7 +174,7 @@ func schiessen(delta: float) -> void:
 		nadel.gras_ab = gras_ab
 		nadel.ins_gras.connect(kanone.get_node("TonGras").play)
 		nachladen_noch = nachladezeit
-		kanone.schuss_ton()
+		kanone.schuss_ton(kanone.totale_leiser_db)
 
 
 # Wird von der Nadel gerufen, sobald sie in einer Fliege steckt.

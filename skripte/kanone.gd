@@ -37,6 +37,11 @@ var draht_blende: Tween = null
 # Schuss-Ton und Draht-Ton klingen bei jedem Schuss etwas anders hoch, damit mehrere Schuesse nacheinander nicht gleich
 # klingen (Philipp 30.11.). streuung 0,06 heisst: bis 6 Prozent hoeher oder tiefer, etwa ein Halbton.
 @export var ton_streuung: float = 0.06
+# Um so viele dB sind Schuss-Ton und Draht-Ton in der Totale am Anfang leiser als im Flug (Philipp 30.11.: dort "relativ
+# laut im Vergleich", im Flug passt es). start_totale.gd gibt den Wert beim Schiessen mit.
+@export var totale_leiser_db: float = -5.0
+# Wie laut TonSchuss normal ist (aus der Szene).
+var schuss_db: float = 0.0
 # Die Tonhoehe des letzten Schusses und des Drahts gerade. 1 ist die Tonhoehe der Datei.
 var schuss_hoehe: float = 1.0
 var draht_hoehe: float = 1.0
@@ -44,6 +49,7 @@ var draht_hoehe: float = 1.0
 
 func _ready() -> void:
 	draht_db = $TonDraht.volume_db
+	schuss_db = $TonSchuss.volume_db
 
 
 func _process(delta: float) -> void:
@@ -94,7 +100,8 @@ func draht_zeigen() -> void:
 		draht_auslaufen()
 
 
-func draht_anlaufen() -> void:
+# leiser_db: so viel leiser als normal (in der Totale totale_leiser_db, sonst 0).
+func draht_anlaufen(leiser_db: float = 0.0) -> void:
 	draht_laeuft = true
 	if draht_blende != null:
 		draht_blende.kill()
@@ -106,7 +113,7 @@ func draht_anlaufen() -> void:
 	draht_blende = create_tween().set_parallel(true)
 	draht_hoehe = neue_hoehe(draht_hoehe)
 	draht_blende.tween_property($TonDraht, "pitch_scale", draht_hoehe, draht_anlauf)
-	draht_blende.tween_property($TonDraht, "volume_db", draht_db, draht_anlauf)
+	draht_blende.tween_property($TonDraht, "volume_db", draht_db + leiser_db, draht_anlauf)
 
 
 func draht_auslaufen() -> void:
@@ -151,7 +158,8 @@ func schiessen(delta: float) -> void:
 
 
 # Spielt den Schuss-Ton, jedes Mal etwas anders hoch. Auch start_totale.gd ruft das beim Schuss in der Totale.
-func schuss_ton() -> void:
+func schuss_ton(leiser_db: float = 0.0) -> void:
+	$TonSchuss.volume_db = schuss_db + leiser_db
 	schuss_hoehe = neue_hoehe(schuss_hoehe)
 	$TonSchuss.pitch_scale = schuss_hoehe
 	$TonSchuss.play()
