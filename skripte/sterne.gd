@@ -116,19 +116,23 @@ func _draw() -> void:
 	if zeit < 0.0:
 		return
 	for nummer in ziele.size():
+		var groesse: float = groessen[nummer]
+		var seit: float = zeit - dauern[nummer]
+		# Gelandet: Ort und Farbe stehen fest (Ziel, Sternfarbe), nur die langsame Drehung wird noch gerechnet.
+		# Das spart jedes Bild die Wurfbahn und das Mischen der Farbe (Philipp 30.11.: nicht "performance-heavy").
+		if seit >= anlauf:
+			var gedreht: float = winkel[nummer] + drehungen[nummer] * dauern[nummer] + langsam[nummer] * (seit - anlauf / 2.0)
+			draw_set_transform(ziele[nummer], gedreht)
+			draw_rect(Rect2(-groesse / 2.0, -groesse / 2.0, groesse, groesse), stern_farbe)
+			continue
 		var u: float = minf(zeit / dauern[nummer], 1.0)
 		var anteil: float = 1.0 - (1.0 - u) * (1.0 - u)
-		var groesse: float = groessen[nummer]
 		# Die Drehung haengt am selben Anteil: Sie wird langsamer und steht, wenn das Stueck ankommt.
 		var drehung: float = winkel[nummer] + drehungen[nummer] * dauern[nummer] * anteil
-		# Am Platz: langsam weiterdrehen. seit ist die Zeit seit der Landung. In den ersten anlauf Sekunden waechst
-		# das Tempo gleichmaessig von 0 auf langsam (gedreht wird darum erst seit * seit / 2 / anlauf), danach gleichmaessig.
-		var seit: float = zeit - dauern[nummer]
+		# Gerade gelandet (seit zwischen 0 und anlauf): Die langsame Drehung setzt ein. Ihr Tempo waechst gleichmaessig
+		# von 0 auf langsam, gedreht wird darum seit * seit / 2 / anlauf. Danach dreht der schnelle Teil oben weiter.
 		if seit > 0.0:
-			if seit < anlauf:
-				drehung += langsam[nummer] * seit * seit / (2.0 * anlauf)
-			else:
-				drehung += langsam[nummer] * (seit - anlauf / 2.0)
+			drehung += langsam[nummer] * seit * seit / (2.0 * anlauf)
 		# Die Farbe verblasst auf dem Flug gleichmaessig mit der Zeit (u, nicht anteil: der Weg ist am Anfang schnell,
 		# dann waere sie schon nach einem Drittel fast weiss). lerp mischt; bei u = 1 (gelandet) ist sie ganz stern_farbe.
 		var farbe: Color = stueck_farben[nummer].lerp(stern_farbe, u)

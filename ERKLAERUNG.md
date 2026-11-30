@@ -10783,4 +10783,6 @@ Philipp: Das bunte Konfetti vom Glueckwunsch soll auf dem Weg zu seinem Platz zu
 
 Angeschaut: Bilder nach 0,3, 0,8, 1,4 und 6 s: erst bunt, dann blasser, am Platz alle weiss. Drehung in Zahlen: Stern mit 1,52 s Flug und 10 Grad/s: bei 2,0 s 1 Grad, 2,6 s 6 Grad, 3,5 s 14 Grad, 8 s 57 Grad zusaetzlich.
 
+**Leistung** (Philipp: "nicht performance-heavy"). Die 70 Sterne sind keine eigenen Knoten, ein einziges `_draw` malt sie als Quadrate. Weil sie sich drehen, laeuft es jetzt jedes Bild weiter. Darum gibt es einen kurzen Weg fuer gelandete Sterne: Ist `seit >= anlauf`, stehen Ort (`ziele`) und Farbe (`stern_farbe`) fest; gerechnet wird nur noch die Drehung, gemalt wird direkt, `continue` springt zum naechsten Stern. Gemessen auf dem Laptop: Rechnung fuer alle 70 Sterne vorher 0,28 ms pro Bild, gelandet jetzt 0,15 ms (ein Bild hat bei 60 Bildern pro Sekunde 16,7 ms).
+
 **Fragen.** 1. Warum haengt die Farbe an `u` und nicht an `anteil`?
