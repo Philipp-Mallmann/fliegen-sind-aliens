@@ -20,6 +20,20 @@ extends Node2D
 # true heisst: Die Fliege gehoert zum Schwarm am Anfang und summt nicht selbst. Fuer den Schwarm spielt der Chor
 # (Knoten Chor am Erzeuger). Setzt der Erzeuger, bevor die Fliege ins Spiel kommt.
 var im_schwarm: bool = false
+# Wie laut das Summen in der Bildmitte ist, in dB. Gemessen 30.11.: Bei -20 lag es in der Mitte 16 dB unter der Musik
+# (Godot teilt einen Ton in der Mitte auf beide Ohren, je -6 dB) und war im Spiel nicht zu hoeren. Zum Bildrand hin wird es um seitlich_leiser dB leiser.
+# Links oder rechts im Bild hoert man es vor allem auf dem einen Ohr: Das macht der Knoten Summen (panning_strength).
+@export var summen_db: float = -10.0
+# true heisst: Sie summt auch gefangen an der Hand weiter, in gefangen_db (Mitte). Nur der Boss (Philipp 30.11.):
+# Die anderen summen an der Hand im Chor (faecher.gd), der Boss ist nicht im Chor, weil er nicht im Schwarm war.
+@export var summt_gefangen: bool = false
+@export var gefangen_db: float = -20.0
+@export var seitlich_leiser: float = 12.0
+# Wie gross die Fliege auf dem Bildschirm ist, verglichen mit dem Flug (1 = Kamera wie im Flug). Darunter wird das Summen
+# leiser: Ab klein_voll ist es ganz laut, bei klein_stumm und kleiner hoert man es nicht mehr.
+# In der Totale am Boden ist sie 0,43, im All, wenn der Forscher klein wird, 0,145 und weniger.
+@export var klein_voll: float = 0.35
+@export var klein_stumm: float = 0.15
 # Wie schnell jede Fliege aus dem Bild flieht, in Pixeln pro Sekunde. Gilt fuer alle Arten gleich:
 # Wer auf der falschen Hoehe ist oder nicht zur Zone gehoert, ist schnell weg und laesst sich nicht mehr einholen.
 @export var flucht_tempo: float = 1800.0
@@ -98,6 +112,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if $Summen.playing:
+		summen_stellen()
 	# Auch eine gefangene Fliege im Faecher kann in Gefahr sein, darum steht das vor dem return.
 	gefahr_zeigen(delta)
 	if gefangen:
@@ -108,6 +124,28 @@ func _process(delta: float) -> void:
 	else:
 		fliegen(delta)
 	blick_richten()
+
+
+# Stellt die Lautstaerke des Summens nach dem Platz auf dem Bildschirm: in der Mitte am lautesten, zur Seite leiser,
+# und leiser, wenn alles klein zu sehen ist. get_global_transform_with_canvas rechnet die Kamera mit ein, gibt also
+# Lage und Groesse auf dem Bildschirm in Pixeln.
+func summen_stellen() -> void:
+	var auf_schirm: Transform2D = get_global_transform_with_canvas()
+	var halbe_breite: float = get_viewport_rect().size.x / 2.0
+	# 0 heisst: in der Mitte, 1 heisst: am Bildrand oder weiter draussen.
+	var seitlich: float = clampf(absf(auf_schirm.origin.x - halbe_breite) / halbe_breite, 0.0, 1.0)
+	# Die eigene Groesse der Fliege (scale) zaehlt nicht mit, nur wie weit die Kamera herausgezoomt ist und wie klein ihr
+	# Eltern-Knoten ist.
+	var groesse: float = absf(auf_schirm.get_scale().x / scale.x)
+	var anteil: float = clampf((groesse - klein_stumm) / (klein_voll - klein_stumm), 0.0, 1.0)
+	# linear_to_db rechnet einen Anteil in dB um: 1 -> 0 dB, 0,5 -> -6 dB. Bei 0 waere es minus unendlich, darum 0,001.
+	var mitte_db: float = summen_db
+	if gefangen:
+		mitte_db = gefangen_db
+	# Unsichtbar (nach dem Ende faellt der Faecher unsichtbar mit) hoert man sie nicht.
+	if not is_visible_in_tree():
+		anteil = 0.0
+	$Summen.volume_db = mitte_db - seitlich * seitlich_leiser + linear_to_db(maxf(anteil, 0.001))
 
 
 # Wird einmal aufgerufen, wenn die Fliege ins Spiel kommt. Hier leer, eine Art kann sie ueberschreiben.

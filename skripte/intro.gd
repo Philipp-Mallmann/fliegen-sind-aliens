@@ -38,6 +38,9 @@ func _ready() -> void:
 		get_node("../Titel").queue_free()
 	# Waehrend der Einleitung steht das Spiel still. Dieser Knoten laeuft trotzdem (process_mode "Always" in intro.tscn).
 	get_tree().paused = true
+	# Die Summer laufen auch angehalten weiter (process_mode "Always", damit man sie im Einstellungs-Menue gedaempft hoert).
+	# In der Einleitung sollen sie still sein: Der Kanal Summen ist so lange stumm.
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Summen"), true)
 	ablauf()
 
 
@@ -46,6 +49,7 @@ func ablauf() -> void:
 		await zeigen($Schriftzug, schriftzug_stehen, null, null)
 	await zeigen($Logo, logo_stehen, $TonAn, $TonAus)
 	get_tree().paused = false
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Summen"), false)
 	# Jetzt ist man im Hauptbildschirm: erst hier beginnt die Musik (musik.gd).
 	get_node("../Musik").starten()
 	# Und der Erzaehler beginnt (erzaehler.gd).
@@ -81,3 +85,9 @@ func zeigen(teil: CanvasItem, dauer: float, an: AudioStreamPlayer, aus: AudioStr
 func glitchen(staerke: float, teil: CanvasItem) -> void:
 	teil.material.set_shader_parameter("staerke", staerke)
 	teil.material.set_shader_parameter("zufall", randf() * 100.0)
+
+
+# Wird gerufen, wenn die Einleitung verschwindet. Die Stummschaltung gehoert zur Tonanlage, nicht zur Szene:
+# Endet die Einleitung irgendwie anders (Neustart), darf der Kanal Summen nicht stumm bleiben.
+func _exit_tree() -> void:
+	AudioServer.set_bus_mute(AudioServer.get_bus_index("Summen"), false)

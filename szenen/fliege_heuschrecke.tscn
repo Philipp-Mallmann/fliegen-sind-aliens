@@ -88,7 +88,7 @@ _data = {
 z_index = 1
 scale = Vector2(1.4468715, 1.4468715)
 script = ExtResource("1_fliege")
-tonhoehe = 0.783
+tonhoehe = 1.3951
 trefferflaeche = 166.0
 kopf_rechts = true
 blut_farbe = Color(0.33, 0.77, 0.75, 1)
@@ -153,10 +153,13 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Summen" type="AudioStreamPlayer2D" parent="." unique_id=1887246815]
+process_mode = 3
 stream = ExtResource("summen_neu")
 volume_db = -20.0
-max_distance = 760.0
-bus = &"Effekte"
+max_distance = 4000.0
+attenuation = 0.0
+panning_strength = 3.0
+bus = &"Summen"
 
 [node name="Loch" type="ColorRect" parent="." unique_id=242159156]
 visible = false

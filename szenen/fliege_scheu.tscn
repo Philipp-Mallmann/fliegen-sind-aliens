@@ -152,10 +152,13 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Summen" type="AudioStreamPlayer2D" parent="." unique_id=1635004579]
+process_mode = 3
 stream = ExtResource("summen_neu")
 volume_db = -20.0
-max_distance = 760.0
-bus = &"Effekte"
+max_distance = 4000.0
+attenuation = 0.0
+panning_strength = 3.0
+bus = &"Summen"
 
 [node name="Loch" type="ColorRect" parent="." unique_id=212551474]
 visible = false

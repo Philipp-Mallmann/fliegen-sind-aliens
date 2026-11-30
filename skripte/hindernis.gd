@@ -34,6 +34,13 @@ extends Node2D
 # Wie laut der Warnton am Anfang und am Ende der Warnung piept, in Dezibel. 0 ist die Lautstaerke der Datei.
 @export var ton_leise: float = -30.0
 @export var ton_laut: float = -20.0
+# Der Fall-Ton des Forschers (fall.ogg) kommt auch, wenn der Stein faellt, aber viel tiefer (Knoten TonFall,
+# pitch_scale 0,6). Wie laut, wie lange er ein- und ausblendet, in Sekunden, und ab welcher Stelle der Datei er
+# beginnt (vorher wird er erst lauter, das passt zu einem Stein, der sofort losfaellt, nicht).
+@export var fall_db: float = 2.0
+@export var fall_ein: float = 0.15
+@export var fall_aus: float = 0.6
+@export var fall_ab: float = 0.75
 # Wie weit der Stein unter dem unteren Bildrand sein muss, bevor er verschwindet, in Pixeln.
 # So gross, dass er auch dann nicht fehlt, wenn man abstuerzt und die Kamera weit herauszoomt:
 # In der Totale reicht das Bild 1840 Pixel unter die Kanone, im Flug nur 20.
@@ -96,6 +103,10 @@ var abgebrochen: bool = false
 var ausloesend: bool = false
 # true heisst: Im letzten Bild hat das Schild geblinkt. Daran sieht warnen, wann das Blinken anfaengt.
 var blinkte: bool = false
+# true heisst: Der Fall-Ton dieses Steins hat schon angefangen. Er kommt nur einmal.
+var fall_ton_an: bool = false
+# true heisst: Der Fall-Ton blendet schon aus (oder ist aus). So wird das Ausblenden nur einmal gestartet.
+var fall_ton_endet: bool = false
 
 
 func _ready() -> void:
@@ -134,6 +145,7 @@ func abbrechen(dauer: float) -> void:
 		return
 	abgebrochen = true
 	$TonWarnung.stop()
+	fall_ton_aus()
 	# modulate gilt fuer den Knoten und alles darunter: Schatten, Schild und den wartenden Stein ueber dem Bild.
 	# Ein kurzer Absturz (2 Flugkraft sind 600 Pixel, 0,25 Sekunden) waere zu schnell, darum mindestens ausblenden_mindestens.
 	var weg: Tween = create_tween()
@@ -206,6 +218,9 @@ func blink_takt(rest: float) -> float:
 
 func fallen(delta: float) -> void:
 	$Warnung.visible = false
+	if not fall_ton_an:
+		fall_ton_an = true
+		fall_ton_ein()
 	# Sinkt die Kanone (Absturz), faellt der Stein um dasselbe Stueck mehr. So bleibt er immer schneller als der Faecher.
 	var kanone_sinkt: float = maxf(kanone.position.y - kanone_vorher, 0.0)
 	kanone_vorher = kanone.position.y
@@ -213,6 +228,9 @@ func fallen(delta: float) -> void:
 	# Die Unterkante des Steins ist im Gras: Ab jetzt liegt das ganze Hindernis hinter der Wiese.
 	if global_position.y - ueberstand > gras_oben:
 		z_index = hinter_gras
+	# Im Gras oder unten aus dem Bild: Der Fall-Ton blendet aus.
+	if z_index == hinter_gras or position.y - hoehe > bildrand_unten():
+		fall_ton_aus()
 	for fliege in get_tree().get_nodes_in_group("fliegen"):
 		if im_klotz(fliege) and not unverwundbar(fliege):
 			zermatschen(fliege)
@@ -220,6 +238,24 @@ func fallen(delta: float) -> void:
 	# Gemessen wird am Bild, das die Kamera gerade zeigt, nicht an der Kanone.
 	if position.y - hoehe > bildrand_unten() + weg_abstand:
 		queue_free()
+
+
+# Der Fall-Ton beginnt leise an der Stelle fall_ab der Datei und wird in fall_ein Sekunden laut.
+func fall_ton_ein() -> void:
+	$TonFall.volume_db = -40.0
+	$TonFall.play(fall_ab)
+	var ein: Tween = create_tween()
+	ein.tween_property($TonFall, "volume_db", fall_db, fall_ein)
+
+
+# Der Fall-Ton wird in fall_aus Sekunden leise und hoert dann auf. Laeuft er nicht oder blendet er schon aus, passiert nichts.
+func fall_ton_aus() -> void:
+	if fall_ton_endet or not $TonFall.playing:
+		return
+	fall_ton_endet = true
+	var aus: Tween = create_tween()
+	aus.tween_property($TonFall, "volume_db", -40.0, fall_aus)
+	aus.tween_callback($TonFall.stop)
 
 
 # Solange gewarnt wird, steht das Hindernis genau am oberen Bildrand, so wie die Kamera ihn gerade zeigt.

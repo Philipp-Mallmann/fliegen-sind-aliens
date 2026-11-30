@@ -120,10 +120,12 @@ func neu_starten() -> void:
 # Schaltet den Daempfer auf dem Tonkanal Musik ein oder aus. Mit Daempfer klingt die Musik dumpf, wie durch eine Wand.
 # Alle Effekte des Kanals gehoeren zum Menue (default_bus_layout.tres): 0 Daempfer (dumpf), 1 MenueLauter (etwas lauter),
 # 2 MenueBass (mehr Bass). Neue Musik laeuft ueber denselben Kanal und klingt im Menue darum genauso.
+# Genauso der Kanal Summen (Philipp 30.11.): 0 SummenDumpf (Tiefpass 600 Hz), 1 SummenLeiser (-10 dB).
 func musik_daempfen(an: bool) -> void:
-	var kanal: int = AudioServer.get_bus_index("Musik")
-	for nummer in AudioServer.get_bus_effect_count(kanal):
-		AudioServer.set_bus_effect_enabled(kanal, nummer, an)
+	for kanal_name in ["Musik", "Summen"]:
+		var kanal: int = AudioServer.get_bus_index(kanal_name)
+		for nummer in AudioServer.get_bus_effect_count(kanal):
+			AudioServer.set_bus_effect_enabled(kanal, nummer, an)
 
 
 # Wird gerufen, wenn die Szene verschwindet, zum Beispiel beim Neustart. Der Daempfer gehoert zur Tonanlage, nicht zur Szene.

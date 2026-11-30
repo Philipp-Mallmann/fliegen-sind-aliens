@@ -15,6 +15,16 @@ signal verloren(flugkraft: int)
 # Wie weit die untere Reihe unter der oberen haengt, in Pixeln. Die Fliegen haengen im Zickzack: abwechselnd oben und unten.
 @export var reihen_abstand: float = 90.0
 
+# Das Summen der gefangenen Fliegen: Statt jeder einzelnen summt hier der Schwarm-Chor (Knoten Chor, fliege_chor.wav),
+# ein Abspieler fuer alle. Sehr leise, mit wenigen Fliegen noch leiser (Philipp 30.11.): eine Fliege chor_wenig_db,
+# ab chor_voll_ab Fliegen chor_viel_db, dazwischen gleichmaessig. Gemessen 30.11.: Mit -34 bis -20 lag er bei drei
+# Fliegen 21 dB unter der Musik und war nicht zu hoeren. Jetzt: eine Fliege 18 dB, zwanzig 8 dB unter der Musik.
+@export var chor_wenig_db: float = -22.0
+@export var chor_viel_db: float = -12.0
+@export var chor_voll_ab: int = 20
+# Wie bei den Fliegen (fliege.gd): ab klein_voll ganz laut, bei klein_stumm und kleiner stumm. 1 = Kamera wie im Flug.
+@export var klein_voll: float = 0.35
+@export var klein_stumm: float = 0.15
 # Die Nadeln mit Fliege, die im Faecher haengen, von links nach rechts.
 var reihe: Array[Node2D] = []
 # Fuer jede Nadel ihr eigener Hoehenunterschied. Wird einmal beim Aufnehmen ausgewuerfelt.
@@ -66,3 +76,18 @@ func platz(nadel: Node2D) -> Vector2:
 	if nummer % 2 == 1:
 		unten = reihen_abstand
 	return Vector2((nummer - mitte) * abstand / 2.0 * groesse(), unten + versatz[nadel])
+
+
+# Schaltet den Chor an, sobald eine Fliege im Faecher haengt, und aus, wenn keine mehr da ist oder der Faecher nicht
+# zu sehen ist (nach dem Ende faellt er unsichtbar mit, spiel.gd, aus_der_zelle). Stellt die Lautstaerke
+# nach der Zahl der Fliegen und danach, wie klein der Faecher gerade auf dem Bildschirm ist.
+func _process(_delta: float) -> void:
+	if reihe.is_empty() or not is_visible_in_tree():
+		$Chor.stop()
+		return
+	if not $Chor.playing:
+		$Chor.play(randf() * $Chor.stream.get_length())
+	var anteil_zahl: float = minf(1.0, float(reihe.size() - 1) / float(maxi(1, chor_voll_ab - 1)))
+	var groesse: float = absf(get_global_transform_with_canvas().get_scale().x)
+	var anteil_gross: float = clampf((groesse - klein_stumm) / (klein_voll - klein_stumm), 0.0, 1.0)
+	$Chor.volume_db = lerpf(chor_wenig_db, chor_viel_db, anteil_zahl) + linear_to_db(maxf(anteil_gross, 0.001))

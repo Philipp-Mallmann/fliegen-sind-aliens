@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://skripte/hindernis.gd" id="1_hindernis"]
 [ext_resource type="PackedScene" path="res://szenen/matsch.tscn" id="2_matsch"]
@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" path="res://assets/hintergrund/hindernisse/spiel/stein-4.png" id="7_stein4"]
 [ext_resource type="Texture2D" path="res://assets/hintergrund/hindernisse/spiel/stein-5.png" id="8_stein5"]
 [ext_resource type="Texture2D" path="res://assets/hintergrund/hindernisse/spiel/steinschlag.png" id="9_warnschild"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fall.ogg" id="fall_ton"]
+[ext_resource type="AudioStream" uid="uid://b7iq3dqq15tk3" path="res://assets/audio/sfx/warnung_steinschlag.wav" id="warnung_klopfen"]
 
 [node name="Hindernis" type="Node2D" groups=["hindernisse"]]
 script = ExtResource("1_hindernis")
@@ -25,10 +27,17 @@ position = Vector2(0, -60)
 texture = ExtResource("4_stein1")
 
 [node name="Warnung" type="Sprite2D" parent="."]
-z_index = 2
+z_index = 5
 position = Vector2(0, 80)
 texture = ExtResource("9_warnschild")
 
 [node name="TonWarnung" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("warnung_klopfen")
 volume_db = -30.0
+bus = &"Effekte"
+
+[node name="TonFall" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fall_ton")
+volume_db = -40.0
+pitch_scale = 0.6
 bus = &"Effekte"

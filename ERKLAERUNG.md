@@ -10856,3 +10856,77 @@ normal A2 (1,0451), schnell E3 (1,5659), scheu H2 (1,1731), heuschrecke E2 (0,78
 Geprueft (ohne Fenster): nach dem Intro 28 Schwarmfliegen, keine summt selbst, Chor spielt; nach dem Aufloesen Chor aus; nachfliegende Fliegen spielen mit 1,0451 / 1,5659 / 2,0903. Naht der Schleife: kein Sprung (626 gegen typisch 479 zwischen zwei Samples), Pegel davor und danach gleich. Gehoert im Spiel: nein (UNGEPRUEFT), Hoerprobe auf dem Schreibtisch.
 
 **Fragen.** 1. Warum klingen zwei Fliegen derselben Art nicht wie eine, obwohl sie denselben Ton haben? 2. Warum gibt es fuer den Schwarm einen eigenen Abspieler statt der Summer der Fliegen?
+
+## Summen: nach Lage im Bild, an der Hand, leiser bei Erzaehler und im All; Klopfen am Warnschild (30.11.2026)
+
+Philipp: Das Summen soll auch an der Hand zu hoeren sein, leiser werden, wenn erzaehlt wird, bei bestimmten Toenen und im All, und nicht zu hoeren sein, wenn alles sehr klein ist. Im Spiel in der Bildmitte am lautesten, zur Seite leiser und dann vor allem auf einem Ohr. Der Chor soll aus der echten Aufstellung vom Anfang aufgenommen sein und loopen. Seine neue Aufnahme soll beim Warnschild "Achtung Steinschlag" kommen, bei jedem Aufblinken (Z12). An der Hand: "Der Chor soll abgespielt werden, aber sehr leise und vor allem, wenn man noch nicht so viele hat, dann besonders leise."
+
+**Kanal Summen.** `default_bus_layout.tres`: neuer Bus `Summen`, er schickt weiter an `Effekte` (der Effekte-Regler gilt also weiter). Alle Summer (die sieben `fliege_*.tscn`, `Chor`, `Kanone/Faecher/Chor`) laufen darueber.
+
+**Lage im Bild (`fliege.gd`, `summen_stellen`).** In jedem Bild, solange sie summt: `get_global_transform_with_canvas()` gibt Lage und Groesse auf dem Bildschirm (die Kamera ist eingerechnet). `seitlich` ist 0 in der Mitte und 1 am Rand; das Summen wird dabei um `seitlich_leiser` (12 dB) leiser als `summen_db` (-20). `groesse` ist die Bildschirmgroesse geteilt durch die eigene `scale`, also nur Kamera-Zoom und Eltern: 1 im Flug, 0,43 in der Totale, ab 0,145 im All, wenn der Forscher klein wird. Zwischen `klein_voll` (0,35) und `klein_stumm` (0,15) wird es leiser bis stumm, `linear_to_db` rechnet den Anteil in dB um. Am Knoten Summen: `attenuation = 0` (Godots eigene Entfernungsdaempfung aus, das macht jetzt `summen_stellen`), `max_distance = 4000` (damit nichts abgeschnitten wird) und `panning_strength = 3`: Am Bildrand kommt der Ton dann zu 7/8 aus dem einen Ohr und zu 1/8 aus dem anderen (Godot: Seite = Lage / Bildbreite x Staerke x 0,25).
+
+**An der Hand (`faecher.gd`, `_process`, Knoten `Kanone/Faecher/Chor`).** Die gefangenen Fliegen summen nicht einzeln (`nadel.gd` stoppt ihr Summen wie bisher). Stattdessen spielt der Chor als ein Abspieler am Faecher, sobald eine Fliege darin haengt, und stoppt, wenn keine mehr da ist oder der Faecher unsichtbar ist. Lautstaerke: eine Fliege `chor_wenig_db` (-44), ab `chor_voll_ab` (20) Fliegen `chor_viel_db` (-30), dazwischen gleichmaessig (`lerpf`). Dazu dieselbe Groessen-Regel wie bei den Fliegen, damit er im All mit dem Forscher verstummt.
+
+**Leiser (`spiel.gd`, `summen_daempfen`).** In jedem Bild: Ist man im All (`im_all`), erzaehlt der Erzaehler (`$Erzaehler.erzaehlt`, auch in den Pausen zwischen den Woertern, sonst ginge das Summen dauernd auf und ab) oder spielt ein Ton aus `summen_leiser_bei` (Ton/Fall, Ton/FallLang, Ton/Aufprall; weitere zieht man im Inspector dazu), geht der Bus Summen auf `summen_leiser_db` (-14 dB), sonst auf 0. `move_toward` geht dabei in `summen_blende` (0,6 s) gleichmaessig hin und zurueck.
+
+**Chor aus der echten Aufstellung.** `tools/schwarm_aufzeichnen.gd` startet das Spiel ohne Fenster und schreibt nach dem Intro 15 s lang fuer jede Schwarm-Fliege in jedem Bild Lage und Groesse auf dem Bildschirm nach `tools/summen_schwarm.json` (31 Fliegen). `tools/summen_bauen.py` laesst daraus jede Fliege in ihrem Ton summen, mit genau den Regeln oben (seitlich leiser, links/rechts wie Godot), 10 s, die letzten 1,5 s in den Anfang ueberblendet. Das ist `fliege_chor.wav` fuer den Anfang und fuer die Hand.
+
+**Warnschild (`hindernis.tscn`).** `TonWarnung` hat jetzt Philipps Klopfen `warnung_steinschlag.wav` (aus `raw/warnung-steinschlag.wav`, 2,135 bis 2,40 s). Der Code ist unveraendert: Bei jedem Angehen des blinkenden Schilds spielt es, von `ton_leise` (-30) bis `ton_laut` (-20) lauter.
+
+Geprueft (ohne Fenster): Erzaehler erzaehlt -> Bus Summen -14 dB, im All -14 dB. Fliegen: Mitte (x 772 von 1440) -20,6 dB, x 340 -26,4 dB, x 1021 -25 dB. Hand: 1 Fliege Chor an mit -44 dB, 25 Fliegen -30 dB. Naht des Chors: kein Sprung (2022, ueblich bis 3694), Pegel davor und danach gleich. Gehoert im Spiel: nein (UNGEPRUEFT), Hoerprobe auf dem Schreibtisch.
+
+**Fragen.** 1. Warum teilt `summen_stellen` die Bildschirmgroesse durch `scale`? 2. Warum wird beim Erzaehler auf `erzaehlt` geschaut und nicht darauf, ob seine Stimme gerade spielt?
+
+## Summen: Boss sehr tief und auch gefangen zu hoeren, Toene nach Charakter (30.11.2026)
+
+Philipp: "der Boss zum Beispiel soll einen sehr tiefen Ton haben. Am besten sollen die Tonhoehen auch so ein bisschen charakteristisch sein. Der Boss-Ton ist der einzige, der dann einzeln nochmal zu diesem Chor dazukommen soll, wenn man den gefangen hat."
+
+**Toene.** Boss A1 (55 Hz, `tonhoehe` 0,5226, vorher D2): sehr tief, zwei Oktaven unter der Teleport-Fliege, mit der er auf einer Ebene fliegt. Heuschrecke und Koeder getauscht: Heuschrecke D3 (1,3951, springt schnell herum, hell), Koeder E2 (0,783, langsam und dick, tief). Die anderen bleiben: normal A2, schnell E3, scheu H2, teleport A3. Weiter nur E, A, H, D. `tools/summen_bauen.py` nimmt die Toene fuer den Chor jetzt aus `TOENE`, nicht aus der Aufzeichnung; der Chor ist neu gerechnet.
+
+**Boss an der Hand.** `fliege.gd`: neu `@export var summt_gefangen` (nur in `fliege_boss.tscn` true) und `gefangen_db` (-30, so laut wie der volle Chor an der Hand). `nadel.gd`, `aufspiessen`: Das Summen wird nur gestoppt, wenn `summt_gefangen` false ist. `summen_stellen` nimmt gefangen `gefangen_db` statt `summen_db` als Lautstaerke in der Mitte und macht die Fliege stumm, wenn sie unsichtbar ist (nach dem Ende faellt der Faecher unsichtbar mit).
+
+Geprueft (ohne Fenster): Boss frei pitch 0,5226 und -20 dB, gefangen spielt er weiter mit -30,9 dB. Gehoert im Spiel: nein (UNGEPRUEFT), Hoerprobe auf dem Schreibtisch.
+
+**Frage.** Warum braucht der Boss eine eigene Lautstaerke fuer gefangen, statt einfach `summen_db` zu behalten?
+
+## Summen im Einstellungs-Menue leiser und dumpf (30.11.2026)
+
+Philipp: "Das Summen soll im Settings-Menue auch leiser und dumpfer werden."
+
+**Kanal Summen.** `default_bus_layout.tres`: zwei Effekte am Bus `Summen`, beide aus: 0 `SummenDumpf` (Tiefpass 600 Hz, wie die Musik im Menue), 1 `SummenLeiser` (Amplify -10 dB). `einstellungen.gd`, `musik_daempfen`: Die Schleife geht jetzt ueber beide Kanaele, `["Musik", "Summen"]`, und schaltet jeweils alle Effekte an oder aus. Damit wird das Summen dumpf und leiser, wenn die Wand hochfaehrt, und wieder normal bei `zu()`.
+
+**Weiter summen, auch wenn das Spiel steht.** Oeffnet man das Menue in der Luft, haelt `get_tree().paused` das Spiel an, und damit hielten auch alle Abspieler an. Darum haben die Summer (`Summen` in den sieben `fliege_*.tscn`, `Chor`, `Kanone/Faecher/Chor`) jetzt `process_mode = 3` (Always): Sie spielen weiter, waehrend die Fliegen stillstehen. Ihre Lautstaerke bleibt dabei stehen, weil `summen_stellen` angehalten nicht laeuft.
+
+**Intro.** Weil die Summer jetzt auch angehalten laufen, haette man sie in der Einleitung (Logo) gehoert. `intro.gd` schaltet darum den Kanal Summen stumm, solange die Einleitung laeuft (`AudioServer.set_bus_mute`), und danach wieder an; `_exit_tree` hebt das Stummschalten auf jeden Fall wieder auf.
+
+Geprueft (ohne Fenster): Intro: angehalten, Summen stumm. Danach: nicht stumm, Chor spielt. Menue in der Luft: angehalten, Chor spielt weiter, Dumpf und Leiser an (Musik-Daempfer auch). Nach `zu()`: beides aus. Gehoert im Spiel: nein (UNGEPRUEFT), Hoerprobe mit drei Staerken auf dem Schreibtisch.
+
+**Frage.** Warum muss die Einleitung den Kanal Summen stumm schalten, obwohl sie das Spiel ohnehin anhaelt?
+
+## Fall-Ton beim Stein, Summen lauter (30.11.2026)
+
+Philipp: Der Fall-Ton soll bei den Felsen auch kommen, "deutlich dunkler, also deutlich tiefer im Ton". Und: "ich hoere das Summen der Fliegen, wenn die da an mir vorbeifliegen, im richtigen Spielmodus ... gar nicht, kein bisschen."
+
+**Gemessen.** Musik: Datei -17,4 dBFS, Abspieler -12 dB, also etwa -29 dBFS. Fliege in der Mitte: Datei -19,1, `summen_db` -20, dazu teilt Godot einen Ton in der Bildmitte auf beide Ohren auf (je -6 dB): etwa -45 dBFS, 16 dB unter der Musik, am Rand 28 dB darunter. Darum war sie nicht zu hoeren.
+
+**Lauter.** `fliege.gd`: `summen_db` -10 (vorher -20), `gefangen_db` -20 (vorher -30). `faecher.gd`: `chor_wenig_db` -34, `chor_viel_db` -20 (je 10 dB lauter). Eine Fliege in der Mitte liegt jetzt etwa 6 dB unter der Musik.
+
+**Stein (`hindernis.gd`, `hindernis.tscn`).** Neuer Knoten `TonFall`: `fall.ogg` (der Fall-Ton des Forschers) mit `pitch_scale` 0,6, also tiefer und langsamer. Neu `fall_db` (2), `fall_ein` (0,15 s), `fall_aus` (0,6 s), `fall_ab` (0,75 s: vorher wird die Datei erst lauter, ein Stein faellt aber sofort). `fallen()` startet ihn beim ersten Bild des Fallens (`fall_ton_an`, nur einmal) mit `fall_ton_ein`: leise ab `fall_ab`, in `fall_ein` laut. Ist der Stein im Gras oder unten aus dem Bild, blendet `fall_ton_aus` ihn in `fall_aus` aus und stoppt ihn; `fall_ton_endet` sorgt dafuer, dass das nur einmal passiert, obwohl `fallen()` jedes Bild laeuft. `abbrechen()` (Absturz) blendet ihn ebenso aus.
+
+Geprueft (ohne Fenster, Stein in der Totale): Warnen ohne Fall-Ton, ab dem Fallen spielt er mit 2 dB und pitch 0,6, im Gras blendet er aus und ist 0,6 s spaeter aus. Gehoert im Spiel: nein (UNGEPRUEFT), Hoerprobe mit Musik auf dem Schreibtisch.
+
+**Fragen.** 1. Warum klang die Fliege in der Mitte 6 dB leiser, als `volume_db` sagt? 2. Warum braucht es `fall_ton_endet`, wenn `fall_ton_aus` doch schon prueft, ob der Ton laeuft?
+
+## Warnschild ueber Naegeln und Faeden, Chor an der Hand lauter (30.11.2026)
+
+Philipp: Den Chor der aufgespiessten Fliegen hat er auch mit mehr als zwei Fliegen nicht gehoert. Die Naegel und vielleicht die Faeden lagen ueber den Warnschildern; das Schild soll darueber liegen, der Stein nicht ("nur schild nach oben stein nicht"), ohne dass sonst etwas durcheinanderkommt.
+
+**Ebenen vorher (z_index):** Schatten (`Spalte`) -2 (hinter der Wiese, mit Absicht), Wiese 0, Nagel und Faden 0 (spaeter im Baum als die Steine, also darueber), Fliegen 1, Stein und Schild 2, vorderer Draht (`draht_vorn.tscn`) 2 (spaeter im Baum, also ueber dem Schild), halber Nagel vor der Fliege (`NagelHalb`) 3, Blut (`stich.tscn`) 3, Stechfliege 4.
+
+**Aenderung.** `hindernis.tscn`, Knoten `Warnung`: `z_index` 5 statt 2. Damit liegt nur das Schild ueber allem im Spielbild (Naegel, Faeden, Fliegen, Stechfliege 4). Stein, Schatten und alles andere bleiben, wie sie waren. Menue und Erzaehler sind eigene Bildebenen (CanvasLayer) und liegen weiter darueber. Faellt der Stein ins Gras, ist das Schild schon aus.
+
+**Chor an der Hand.** `faecher.gd`: `chor_wenig_db` -22 (vorher -34), `chor_viel_db` -12 (vorher -20). Gemessen: bei drei Fliegen lag er 21 dB unter der Musik. Jetzt: eine Fliege etwa 18 dB, zwanzig etwa 8 dB unter der Musik.
+
+Angeschaut: nein (UNGEPRUEFT), ohne Fenster gibt es kein Bild. Gehoert: nein.
+
+**Frage.** Warum lag der vordere Draht ueber dem Schild, obwohl beide z_index 2 hatten?

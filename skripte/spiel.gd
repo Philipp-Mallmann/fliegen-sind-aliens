@@ -101,6 +101,14 @@ var griff_platz: Vector2 = Vector2.ZERO
 # Die Fahrt der Hand aus dem Bild und zurueck, und die Fahrt der Kanone von unten. null heisst: Es gab noch keine.
 var armfahrt: Tween = null
 var kanonenfahrt: Tween = null
+# Solange einer dieser Toene spielt (Fall-Toene), wird alles Summen leiser, ebenso solange der Erzaehler erzaehlt
+# (auch in den Pausen zwischen seinen Woertern, sonst ginge das Summen dauernd auf und ab) und im All (im_all).
+# Alles Summen laeuft ueber den Kanal (Bus) Summen, darum reicht es, dessen Lautstaerke zu aendern.
+@export var summen_leiser_bei: Array[AudioStreamPlayer] = []
+# Um so viele dB wird das Summen dann leiser.
+@export var summen_leiser_db: float = -14.0
+# So viele Sekunden braucht es, um ganz leiser oder wieder ganz laut zu werden.
+@export var summen_blende: float = 0.6
 # true heisst: 100 Flugkraft sind erreicht, das Ende mit der Untertasse laeuft. Ab dann zaehlt kein Fang und kein Verlust mehr.
 var im_all: bool = false
 # true heisst: Die Linie, unter der in der Startszene keine Wolken sind, steht fest in der Welt (ab losgehen).
@@ -168,6 +176,23 @@ func _process(delta: float) -> void:
 		wolken_linie_setzen()
 	if faellt:
 		koerper_folgen()
+	summen_daempfen(delta)
+
+
+# Macht das Summen leiser, solange erzaehlt wird, ein Ton aus summen_leiser_bei spielt oder man im All ist,
+# und danach wieder laut. move_toward geht in jedem Bild ein Stueck auf das Ziel zu, ohne darueber hinaus.
+func summen_daempfen(delta: float) -> void:
+	var leiser: bool = im_all or $Erzaehler.erzaehlt
+	for ton in summen_leiser_bei:
+		if ton.playing:
+			leiser = true
+	var ziel: float = 0.0
+	if leiser:
+		ziel = summen_leiser_db
+	var kanal: int = AudioServer.get_bus_index("Summen")
+	var jetzt: float = AudioServer.get_bus_volume_db(kanal)
+	var schritt: float = absf(summen_leiser_db) / summen_blende * delta
+	AudioServer.set_bus_volume_db(kanal, move_toward(jetzt, ziel, schritt))
 
 
 # Rechnet die Linie wolken_intro_ab (ein Anteil der Bildhoehe) in eine Hoehe in der Welt um und gibt sie dem Wolken-Shader.

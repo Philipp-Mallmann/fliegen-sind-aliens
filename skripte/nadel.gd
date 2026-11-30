@@ -215,7 +215,9 @@ func aufspiessen(getroffene: Node2D) -> void:
 	if getroffene.leben_voll > 1:
 		# Der letzte Treffer auf den Boss: "3/3".
 		get_tree().call_group("punktanzeige", "boss_treffer", global_position, getroffene.leben_voll, getroffene.leben_voll)
-	getroffene.get_node("Summen").stop()
+	# Gefangen summt sie nicht mehr selbst, das macht der Chor an der Hand (faecher.gd). Nur der Boss summt weiter.
+	if not getroffene.summt_gefangen:
+		getroffene.get_node("Summen").stop()
 	$TonTreffer.play()
 	# Philipps Fang-Ton (29.11.): der Nachklang seiner Aufnahme, ohne den Knall am Anfang.
 	$TonFang.play()

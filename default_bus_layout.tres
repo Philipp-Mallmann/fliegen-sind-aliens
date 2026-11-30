@@ -15,6 +15,12 @@ band_db/100_hz = 6.0
 [sub_resource type="AudioEffectLowPassFilter" id="GanzDumpf"]
 cutoff_hz = 300.0
 
+[sub_resource type="AudioEffectLowPassFilter" id="SummenDumpf"]
+cutoff_hz = 600.0
+
+[sub_resource type="AudioEffectAmplify" id="SummenLeiser"]
+volume_db = -10.0
+
 [resource]
 bus/0/effect/0/effect = SubResource("Begrenzer")
 bus/0/effect/0/enabled = true
@@ -44,3 +50,13 @@ bus/3/volume_db = 0.0
 bus/3/send = &"Master"
 bus/3/effect/0/effect = SubResource("GanzDumpf")
 bus/3/effect/0/enabled = true
+bus/4/name = &"Summen"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = 0.0
+bus/4/send = &"Effekte"
+bus/4/effect/0/effect = SubResource("SummenDumpf")
+bus/4/effect/0/enabled = false
+bus/4/effect/1/effect = SubResource("SummenLeiser")
+bus/4/effect/1/enabled = false
