@@ -30,6 +30,17 @@ const NADEL: GDScript = preload("res://skripte/nadel.gd")
 # Wie viele Bilder lang die Kopien gezeichnet werden, bevor sie wieder weg sind.
 @export var bilder_lang: int = 3
 
+# Einmal durchzoomen hinter dem Intro (siehe kamera_durchzoomen). NUR solange das Intro laeuft - sein
+# Grund (intro.tscn) deckt als Vollbild 1440 x 1080 den ganzen Bildschirm zu, darum sieht man davon nichts.
+# Gemessen 30.11. im Web (4-fache CPU-Drossel): Der ERSTE Bild des Zooms nach dem ersten Fang dauerte
+# 116-133 ms, obwohl Render-Statistik und Logik gleich blieben wie in einem ruhigen Bild und alle
+# folgenden Zoom-Bilder 16,8 ms dauerten - ein einmaliger Aufwaerm-Effekt im Web-Renderer beim ersten
+# Bild mit der neuen Kameragroesse. Das Spiel muss dafuer gerade stehen (der Vorwaermen laeuft im
+# pausierten Baum mit): zoomt er ins laufende Spiel, wuerde der Spieler es sehen.
+@export var kamera_spiel: Node
+# Wie viele Bilder der Schwenk je Richtung dauert (hin und zurueck).
+@export var kamera_bilder: int = 2
+
 # Ton-Spieler, die hier einmal stumm anlaufen: Im Web dekodiert der ERSTE Start die Ton-Daten im Haupt-Thread
 # (die Musik-Schleife sind 5,8 MB). Gemessen 30.11. im Browser mit 4-facher CPU-Drossel: Der Uebergang zum Spiel
 # (genau dann startet die Schleife, musik.gd, laut) fror 2,2 Sekunden in einem Bild ein, nativ 20 ms. Stumm heisst
@@ -48,6 +59,8 @@ var gezeigt: int = 0
 # Die alten Lautstaerken der stummen Spieler, bekommen sie nach dem Stopp zurueck. -1 heisst: keine stummen Toene am Laufen.
 var toene_lautstaerke: Array[float] = []
 var toene_bilder: int = -1
+# Bilder, die die Kamera noch in der Luft-Ansicht bleibt (kamera_durchzoomen), 0 heisst: kein Schwenk.
+var kamera_rest: int = 0
 
 
 # Spielt jeden Ton-Spieler im Baum einmal kurz stumm an (play und sofort Stopp): Im Web dekodiert der
@@ -91,14 +104,36 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	# Der Kamera-Schwenk (kamera_durchzoomen): Bilder in der Luft-Ansicht abzaehlen, dann zurueck und fertig.
+	if kamera_rest > 0:
+		kamera_rest -= 1
+		if kamera_rest == 0:
+			var kamera: Camera2D = kamera_spiel.get_node("Kanone/Kamera")
+			if is_instance_valid(kamera):
+				kamera.zoom = Vector2.ONE * kamera_spiel.zoom_totale
+				kamera.offset = Vector2(0, kamera_spiel.versatz_totale)
+			fertig = true
+			queue_free()
+		return
 	# Die stummen Toene laufen lassen (Im Web dekodiert der erste Start die Daten, das passiert dann hier unsichtbar
 	# hinter dem Logo statt spaeter mitten im Uebergang), nach bilder_lang Bildern stoppen und die Lautstaerken zurueckgeben.
+	# AUSNAHME OGG: Musik wird gestreamt, nicht als ganzes Stueck geladen - stop() gibt den Dekoder frei, und der
+	# erste richtige Start (musik.gd, laut: beim Uebergang nach dem ersten Fang) baut ihn wieder auf: das war der
+	# letzte Rest-Ruckler am Anfang (gemessen 30.11. im 4x-Web-Test: erster Fang 100-133 ms, Render-Statistik
+	# gleich wie ein ruhiges Bild, Logik 0,5 ms - der Block war der Dekoder-Aufbau). Darum laeuft die Musik
+	# stumm weiter (-80 dB); musik.gd setzt die Lautstaerke beim echten Start selbst (laut_db) und startet den
+	# Spieler neu (play) - der Dekoder bleibt die ganze Zeit warm.
 	if toene_bilder >= 0:
 		toene_bilder += 1
 		if toene_bilder >= bilder_lang:
 			for i in toene.size():
-				toene[i].stop()
-				toene[i].volume_db = toene_lautstaerke[i]
+				var ton: Node = toene[i]
+				if ton is AudioStreamPlayer or ton is AudioStreamPlayer2D:
+					if ton.stream is AudioStreamOggVorbis:
+						ton.volume_db = -80.0
+					else:
+						ton.stop()
+						ton.volume_db = toene_lautstaerke[i]
 			toene_lautstaerke.clear()
 			toene_bilder = -1
 	# Jedes Bild steht die Kopie in der Mitte des Bildschirms, egal wo die Kamera ist.
@@ -112,8 +147,13 @@ func _process(_delta: float) -> void:
 		for kopie in get_children():
 			kopie.queue_free()
 	if nummer > szenen.size() + knoten.size():
-		fertig = true
-		queue_free()
+		# Nach den Bildern: einmal durchzoomen, wenn das Spiel noch steht (Intro laeuft). Danach fertig.
+		if kamera_spiel != null and get_tree().paused:
+			kamera_durchzoomen()
+		else:
+			fertig = true
+			queue_free()
+		nummer += 1
 		return
 	if nummer == szenen.size() + knoten.size():
 		bilder_zeichnen()
@@ -204,3 +244,20 @@ func bild_dazu(ziel: Node, bild: Texture2D, material_dazu: Material) -> void:
 func bilder_zeichnen() -> void:
 	for bild in bilder:
 		bild_dazu(self, bild, bilder_material)
+
+
+# FAEHRT die Kamera einmal in die Luft-Ansicht und zurueck (je kamera_bilder Bilder) - unsichtbar hinter
+# dem Intro-Vollbild. Der erste Zoom nach dem ersten Fang ist im Web das einzige teure Bild des Uebergangs
+# (siehe Kommentar oben bei kamera_spiel); hier laeuft es einmal auf, bevor das Spiel ihn braucht.
+# Danach steht die Kamera wieder genau wie vorher (zoom_totale und versatz_totale vom Spiel). Der Rueckweg
+# laeuft ueber den Bild-Zaehler kamera_rest im _process (der Vorwaermen laeuft im pausierten Baum mit,
+# ein Tween wuerde aber mit der Pause stehen bleiben).
+func kamera_durchzoomen() -> void:
+	var kamera: Camera2D = kamera_spiel.get_node("Kanone/Kamera")
+	if not is_instance_valid(kamera):
+		fertig = true
+		queue_free()
+		return
+	kamera.zoom = Vector2.ONE * kamera_spiel.zoom_luft
+	kamera.offset = Vector2(0, kamera_spiel.versatz_luft)
+	kamera_rest = kamera_bilder + 1

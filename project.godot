@@ -59,3 +59,7 @@ fenster_massstab={
 "type": "float",
 "value": 1.0
 }
+
+[audio]
+
+driver/output_latency=60

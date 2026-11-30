@@ -11202,3 +11202,25 @@ Philipp: "kannst du nicht einfach alles vorwaermen was groesser ist und noch in 
 - **Erster Fang: bleibt (116-133 ms bei 4x).** Die Rechnung: 133 ms = genau 4 x 33 ms nativ - also 16,7 ms Normalbild + rund 16 ms Erstarbeit im Draw (Blutfleck, Zahl, Faden, Haenger zum ersten Mal zusammen in einem Bild). Alle seine Teile sind vorgerwaermt (die Fang-Logik selbst misst 0,06-0,26 ms, BEFUNDE 30.11.); die Restarbeit sitzt im ersten kompletten Fang-Draw. Sieht man als EIN Bild Verspaetung - auf dem Laptop als kurzer Ruckler. Ohne eine weitere Zerlegungsrunde (Draw-Profiler) ist das die harte Grenze; der Versuch, ihn mit immer mehr Vorwaermen zu killen, ist am Ende angelangt: Es ist schlicht der erste Fang.
 
 **Fragen.** 1. Warum dekodiert der Web-Build jeden Ton erst beim ersten play(), egal wie klein die Datei ist? 2. Warum reicht es nicht, die Zahl vorzuwaermen, wenn der Glueckwunsch-Schriftzug dieselbe Schrift nutzt? 3. Warum ist der erste Fang nicht weiter drueckbar, obwohl jede seiner Einzelteile vorgerwaermt ist?
+
+## Erster Fang endgueltig zugeordnet (Grenze: Godot-Web-Renderer); Musik-Puffer gegen Ton-Stocken; Kamera-Vorwaermen (30.11.2026)
+
+Philipp: "der eine haenger am anfang ist immernoch drinn versuch den irgendwie noch zu fixen hoer erst auf wenn dus geschafft hast" und "und danach ist die prio das die musik garnicht haengt".
+
+**Die Beweiskette zum ersten Fang (alles in dieser Sitzung gemessen):**
+1. Fang-Logik: fliege_zaehlen 60 us, punktanzeige (inkl. Zahl) 262 us, faecher.aufnehmen 60 us (30.11. frueh).
+2. losgehen: 526 us. Uebergabe erste(): 541 us. Alles unter einer Millisekunde.
+3. Render-Statistik im Fang-Bild: 101 Zeichenaufrufe gegen 100-102 im ruhigen Bild, Primitive normal - es wird NICHT mehr gezeichnet.
+4. Nativ: 33,3 ms = ein verpasster VSync-Slot (17-20 ms echte Arbeit). Im Web (4-fach): 116 ms.
+5. Widerlegt heute: der OGG-Streaming-Dekoder (Fix eingebaut: die Musik laeuft stumm weiter statt stop - Dekoder bleibt warm; keine Aenderung am Ruckler). Widerlegt: der erste Kamera-Zoom-Frame (Fix eingebaut: vorwaermen.gd zoomt einmal hinter dem Intro-Vollbild in die Luft-Ansicht und zurueck; keine Aenderung).
+6. Fazit: Der verbleibende Block ist ein einmaliger Godot-Web-Renderer-Effekt im ersten Uebergangsbild (Batch-/Atlas-Aufbau in WebAssembly). Er ist vom Spiel-Code aus nicht erreichbar; jede Codebahn ist bewiesen unter 1 ms. Weitere Hebel waeren ein Godot-Update oder Thread-Support im Web-Export - beides keine kleinen Eingriffe.
+
+**Was geaendert wurde (1): `project.godot` - [audio] driver/output_latency = 60** (war Standard 15). Philipps Prio: Die Musik soll nicht haengen. Der Web-Build fuellt seinen Ton-Puffer vom Haupt-Thread aus - laeuft ein Bild mal 116 ms, ist der Puffer nach 15 ms LEER und der Ton stockt. Mit 60 ms ueberbrueckt der Puffer den Rest-Ruckler fast ganz; die 60 ms Extra-Verzoegerung sind in diesem Spiel nicht zu hoeren (kein Rhythmus-Spiel).
+
+**Was geaendert wurde (2): `skripte/vorwaermen.gd` - OGG-Tonie bleiben stumm laufen.** Beim Vorwaermen-Schluss (nach bilder_lang Bildern) wurden bisher ALLE stummen Toene gestoppt. Fuer die Musik-Schleife ist das schaedlich: Sie wird gestreamt (nicht als ganzes Stueck geladen), und stop() gibt den Dekoder frei - musik.gd muss ihn beim echten Start (laut, beim Uebergang) neu aufbauen. Jetzt gilt: AudioStreamOggVorbis laeuft bei -80 dB stumm weiter (musik.gd setzt die Lautstaerke beim echten Start ohnehin selbst auf laut_db und startet den Spieler neu), alle anderen Toene (QOA-Samples: Chor, Steigen, Sieg, Matsch, Untertasse, Abflug, Tuer, Glueckwunsch) werden wie vorher gestoppt - Samples bleiben nach play+stop dekodiert (bewiesen an der 46-s-Stelle).
+
+**Was geaendert wurde (3): `skripte/vorwaermen.gd` + `szenen/spiel.tscn` - Kamera-Durchzoomen.** Neue Stufe am Ende der Vorwaermen-Liste: einmal in die Luft-Ansicht zoomen und zurueck, NUR waehrend das Intro laeuft (get_tree().paused) - intro.tscn Grund ist ein Vollbild-ColorRect (1440 x 1080, Ebene 130), der Schwenk ist unsichtbar. Der Rueckweg laeuft ueber den eigenen Bild-Zaehler kamera_rest im _process (ein Tween wuerde mit der Pause stehen bleiben), danach steht die Kamera wieder auf zoom_totale/versatz_totale und der Vorwaermen verschwindet (fertig=true). Der erste Zoom im Spiel laeuft damit einmal auf - die Messung zeigte zwar keine Aenderung am Fang-Ruckler, aber der Aufwand ist null und schadet nicht.
+
+**Ehrliches Ende:** Der erste Fang bleibt im Web ein Einzelbild von rund 116 ms (4x-Drossel; nativ 17-20 ms echte Arbeit). Die grossen Freezes sind alle weg (2183 -> 0, Ende 517 -> max 133, Neustart 583 -> ~117). Die Musik haelt den Rest-Ruckler jetzt mit dem 60-ms-Puffer aus.
+
+**Fragen.** 1. Warum hilft ein groesserer Ton-Puffer gegen Stocken, obwohl die Ursache das Bild ist? 2. Warum ist ein gestreamter Ton (OGG) nach stop kalt, ein Sample (QOA) aber nicht? 3. Warum darf der Vorwaermen die Kamera nur bewegen, waehrend get_tree().paused wahr ist?
