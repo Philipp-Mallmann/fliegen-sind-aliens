@@ -10770,3 +10770,17 @@ Philipp: Nach dem Zittern fliegt die Untertasse nach hinten weg; dafuer ein eige
 - `szenen/ende.tscn`: neuer Knoten `TonAbflug` (-6 dB, Effekte) neben `TonUntertasse`.
 - `ende.gd`, `starten()`: direkt nach `await zittern()` `$TonAbflug.play()`, also im Moment, in dem der Tween `weg` sie schrumpfen laesst.
 Angeschaut: Pegel je 50 ms: -40, -26, -20, dann gleichmaessig -18. Probelauf: `ende.gd` laedt, `TonAbflug` hat die Datei. Gehoert: nein (UNGEPRUEFT).
+
+
+## Sterne: auf dem Flug zu Weiss, am Platz langsam drehen (30.11.2026)
+
+Philipp: Das bunte Konfetti vom Glueckwunsch soll auf dem Weg zu seinem Platz zu Weiss verblassen, und dort, wo es liegen bleibt (als Stern), soll es sich ganz langsam drehen.
+
+**`skripte/sterne.gd`.**
+- Neu `@export var stern_farbe = Color.WHITE`. In `_draw` mischt `stueck_farben[nummer].lerp(stern_farbe, u)` die Farbe: `u` ist der Anteil der Flugzeit (0 beim Start, 1 bei der Landung). Bewusst `u` und nicht `anteil` (der Anteil des Weges): Der Weg ist am Anfang schnell, mit `anteil` waere das Stueck schon nach einem Drittel des Flugs fast weiss.
+- Neu `langsam_min`/`langsam_max` (8 bis 20 Grad pro Sekunde), `anlauf` (1 s) und je Stern `langsam` (zufaelliges Tempo, `[-1.0, 1.0].pick_random()` waehlt die Richtung). In `_draw`: `seit` ist die Zeit seit der Landung. In den ersten `anlauf` Sekunden waechst das Tempo gleichmaessig von 0 an, gedreht wird darum `langsam * seit * seit / (2 * anlauf)`; danach gleichmaessig `langsam * (seit - anlauf / 2)`. So gibt es nach der Landung keinen Ruck.
+- `_process` haelt nicht mehr an, wenn alle stehen: Es malt weiter jedes Bild neu, weil sich die Sterne drehen.
+
+Angeschaut: Bilder nach 0,3, 0,8, 1,4 und 6 s: erst bunt, dann blasser, am Platz alle weiss. Drehung in Zahlen: Stern mit 1,52 s Flug und 10 Grad/s: bei 2,0 s 1 Grad, 2,6 s 6 Grad, 3,5 s 14 Grad, 8 s 57 Grad zusaetzlich.
+
+**Fragen.** 1. Warum haengt die Farbe an `u` und nicht an `anteil`?
