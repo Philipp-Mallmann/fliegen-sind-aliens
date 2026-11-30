@@ -50,6 +50,22 @@ var toene_lautstaerke: Array[float] = []
 var toene_bilder: int = -1
 
 
+# Spielt jeden Ton-Spieler im Baum einmal kurz stumm an (play und sofort Stopp): Im Web dekodiert der
+# ERSTE Start die Ton-Daten im Haupt-Thread. So liegt jede Datei bereit, egal welcher Ton spaeter im
+# Spiel zuerst gebraucht wird - Stimmen, Steine, Toeren, alles (Philipp 30.11.: "kannst du nicht einfach
+# alles vorwaermen was groesser ist und noch in das logo passt von der zeit her"). Wer schon spielt,
+# wird nicht angefasst (Menue-Musik), die Lautstaerke bekommt jeder zurueck.
+func toene_stumm_anstupsen(knoten: Node) -> void:
+	for kind in knoten.get_children():
+		toene_stumm_anstupsen(kind)
+	if (knoten is AudioStreamPlayer or knoten is AudioStreamPlayer2D) and knoten.is_inside_tree() and not knoten.playing:
+		var lautstaerke: float = knoten.volume_db
+		knoten.volume_db = -80.0
+		knoten.play()
+		knoten.stop()
+		knoten.volume_db = lautstaerke
+
+
 func _ready() -> void:
 	if fertig:
 		queue_free()
@@ -65,6 +81,13 @@ func _ready() -> void:
 			ton.volume_db = -80.0
 			ton.play()
 		toene_bilder = 0
+	# Ausserdem: JEDEM Ton-Spieler im Spiel einmal kurz stumm anstossen (Philipp 30.11.: "kannst du nicht
+	# einfach alles vorwaermen was groesser ist und noch in das logo passt"). Im Web dekodiert der ERSTE
+	# Start die Ton-Daten - ob Stimme, Stein-Matsch oder Tuer-Knall, egal wo der Spieler haengt, auch tief
+	# im Spielbaum. play() dekodiert (gemessen 30.11.: Der erste Start der Musik fror das Bild ein), ein
+	# sofortiger Stopp beendet ihn, ohne dass etwas zu hoeren ist (-80 dB). Wer schon spielt (Menue-Musik),
+	# bleibt unangetastet. Szenen-Spieler werden unten in vorwaermen() gestossen, bevor alles_zeigen sie loescht.
+	toene_stumm_anstupsen(get_parent())
 
 
 func _process(_delta: float) -> void:
@@ -112,6 +135,9 @@ func vorwaermen(echt: Node, loeschen: bool = true) -> void:
 			HINDERNIS.kante_messen(stein, echt.ueberstand)
 	if "leben" in echt and echt.leben > 1 and echt.has_node("Bild"):
 		NADEL.pixel_von(echt.get_node("Bild").texture)
+	# Die Toene der Szene einmal stumm anstossen, solange ihre Spieler noch da sind (alles_zeigen unten
+	# loescht sie in der Kopie, das Original wird bei loeschen frei gegeben - hier ist der letzte Moment).
+	toene_stumm_anstupsen(echt)
 	# duplicate(0): eine Kopie ohne Skripte, Gruppen und Verbindungen. Ihr _ready und _process laufen also nicht.
 	var kopie: Node = echt.duplicate(0)
 	if loeschen:
@@ -140,6 +166,13 @@ func alles_zeigen(knoten: Node) -> void:
 			alles_zeigen(kind)
 	if knoten is CanvasItem:
 		knoten.visible = true
+		# Was ganz durchsichtig ist (Deckkraft 0), laesst Godot beim Zeichnen weg - so wie unter 1 Prozent
+		# ueberhaupt alles. Der Glueckwunsch-Schriftzug zum Beispiel startet unsichtbar und blendet spaeter erst
+		# ein: Ohne diese Zeile wuerde seine Kopie nie gezeichnet und seine Buchstaben (andere Schriftgroesse
+		# als die Zahl, darum eigene Bildpunkte im Schriftspeicher) blieben kalt (gemessen 30.11. im Web-Test:
+		# Der Uebergang fror beim ersten Mal, als die Zelle und der Schriftzug erstmals gezeichnet wurden).
+		if knoten.modulate.a < 0.02:
+			knoten.modulate.a = 0.02
 	if knoten is AnimatedSprite2D and knoten.sprite_frames != null:
 		for name in knoten.sprite_frames.get_animation_names():
 			for nummer in knoten.sprite_frames.get_frame_count(name):
