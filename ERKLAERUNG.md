@@ -11123,3 +11123,20 @@ Philipp (woertlich): "nee logger raus einfach alles machen was helfen könnte oh
 **Fazit:** Ohne eine Optik-Entscheidung (ETC2) oder Timing-Entscheidung (Nachladen) ist der Spielstand am spielfreien Speicherminimum. Die 824 MB stuetzen sich auf sichtbare Inhalte: Zellen 285 MB (Vollbilder, 1:1 angezeigt), Planeten 104 MB (im Ende 1,3-1,54-fach hochskaliert), Forscher 83 MB, Fliegen 60 MB, Wolken 32 MB, Riffel 21 MB.
 
 **Fragen.** 1. Warum sind Mipmaps bei einem 2D-Spiel reiner Speicherverschwendung? 2. Warum waechst bei VRAM-Kompression die Pack-Groesse, obwohl der Speicher im Geraet sinkt? 3. Warum zaehlt "beim ersten Ende kurz nachladen" als Spiel-Aenderung und nicht als Optimierung?
+
+
+## Musik-Schleife hinter dem Logo stumm vorgewaermt: Uebergang im Web frei (30.11.2026)
+
+Philipp: "okay mach" (nach dem Angebot, das Vorwaermen um den Ton-Dekodier zu erweitern) und "teste danach ob irgendwas am game anders ist auch am sound".
+
+**Worum es ging:** Im Browser fror der Uebergang vom Grossbild ins Spiel (erster Fang, losgehen, Zoom) in einem Bild ein: 633 ms am PC-Chromium, 2183 ms bei 4-facher CPU-Drossel (BEFUNDE 30.11.). Nativ war derselbe Uebergang bei 20,8 ms - darum sah die native Messung nichts. Ursache: In genau dieser Sekunde startet die Musik-Schleife (musik.gd, `laut()`: `$Schleife.play()`, musik_schleife.ogg 5,8 MB), und im Web dekodiert der ERSTE Start die Ton-Daten im Haupt-Thread. Der letzte Build hatte das nicht verursacht - der Stall war vorher genauso drin, nur neu gemessen.
+
+**Was geaendert wurde (1): `skripte/vorwaermen.gd`.** Neue Export-Liste `toene: Array[AudioStreamPlayer]`. Im `_ready` startet jeder Ton darin einmal stumm (-80 dB, nichts hoerbar), und `_process` stoppt ihn nach `bilder_lang` (3) Bildern und setzt die Lautstaerke zurueck (die alten Werte stehen in `toene_lautstaerke`, der Zaehler in `toene_bilder`, -1 heisst fertig). Der Dekodier-Aufwand liegt damit hinter dem Logo (der Vorwaermen-Knoten laeuft mit process_mode "Always" waehrend des Intros), nicht mehr mitten im Uebergang.
+
+**Was geaendert wurde (2): `szenen/spiel.tscn`, Knoten `Vorwaermen`.** `toene = [NodePath("../Musik/Schleife")]` - nur die Musik-Schleife: Der Menue-Ton laeuft schon vor dem Spiel (ist laengst dekodiert), die Sound-Effekte sind klein (alle zusammen 1,3 MB als Samples).
+
+**Der Nachher-Beweis** (Playwright, Chromium, CPU 4x gedrosselt, DPR 1,5, gleiche Fahrweise wie vorher): Vorher 2183 ms bei 29,8 s; **nachher kein Bild ueber 100 ms, am Uebergang 99,9 ms bei 28,2 s** (Median 16,7 ms, p99 16,8 ms). Messwerte in BEFUNDE.md.
+
+**Dass nichts am Spiel und am Sound anders ist** (Wegwerf-Probe `tools/probe_ton.gd`, Fenster, 45 s Bot-Fahrt, danach geloescht): 0 s Schleife playing=true mit -80 dB (stummes Vorwaermen), 1 s playing=false und Lautstaerke zurueck auf 0 dB. 3-27 s Menue-Musik laeuft ganz normal (Position laeuft). 28 s (erster Fang): Schleife startet richtig (playing=true, Position laeuft auf, -12 dB), Menue blendet wie vorgesehen aus (-60 dB, stop), Flugkraft steigt normal (5 auf 27 in 15 s). Verify PASS. **Nicht gehoert** (der Rechner hoert nicht): der Ton selbst - gemessen sind Zustaende, Positionen und Lautstaerken; am Geraet zaehlt Philipps Ohr.
+
+**Fragen.** 1. Warum dekodiert der Web-Build den Ton erst beim ersten `play()`, und warum faellt das nativ nicht auf? 2. Warum ist -80 dB stumm und nicht Lautstaerke 0? 3. Warum reicht die Schleife, und warum nicht auch der Menue-Ton und die Sound-Effekte?

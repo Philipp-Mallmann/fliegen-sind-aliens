@@ -30,6 +30,12 @@ const NADEL: GDScript = preload("res://skripte/nadel.gd")
 # Wie viele Bilder lang die Kopien gezeichnet werden, bevor sie wieder weg sind.
 @export var bilder_lang: int = 3
 
+# Ton-Spieler, die hier einmal stumm anlaufen: Im Web dekodiert der ERSTE Start die Ton-Daten im Haupt-Thread
+# (die Musik-Schleife sind 5,8 MB). Gemessen 30.11. im Browser mit 4-facher CPU-Drossel: Der Uebergang zum Spiel
+# (genau dann startet die Schleife, musik.gd, laut) fror 2,2 Sekunden in einem Bild ein, nativ 20 ms. Stumm heisst
+# hier -80 dB (nichts hoerbar), nach bilder_lang Bildern wieder gestoppt: Die Daten liegen dann bereit.
+@export var toene: Array[AudioStreamPlayer] = []
+
 # true heisst: Es wurde schon einmal vorgewaermt. Beim Neustart (reload_current_scene) ist alles noch da, das reicht.
 static var fertig: bool = false
 
@@ -37,6 +43,9 @@ static var fertig: bool = false
 var nummer: int = 0
 # Wie viele Bilder die letzte Kopie schon zu sehen ist.
 var gezeigt: int = 0
+# Die alten Lautstaerken der stummen Spieler, bekommen sie nach dem Stopp zurueck. -1 heisst: keine stummen Toene am Laufen.
+var toene_lautstaerke: Array[float] = []
+var toene_bilder: int = -1
 
 
 func _ready() -> void:
@@ -47,9 +56,26 @@ func _ready() -> void:
 	# Nicht 0,01: Was weniger als 1 Prozent deckt, laesst Godot beim Zeichnen ganz weg (0,01 liegt als Kommazahl knapp
 	# darunter). Gemessen 30.11. im Fenster: mit 0,01 ruckelte der erste Boss weiter (29 ms), mit 0,02 nicht (17 ms).
 	modulate.a = 0.02
+	# Die stummen Toene gleich mit loslassen (stehen in toene, im Spiel nur die Musik-Schleife).
+	if not toene.is_empty():
+		for ton in toene:
+			toene_lautstaerke.append(ton.volume_db)
+			ton.volume_db = -80.0
+			ton.play()
+		toene_bilder = 0
 
 
 func _process(_delta: float) -> void:
+	# Die stummen Toene laufen lassen (Im Web dekodiert der erste Start die Daten, das passiert dann hier unsichtbar
+	# hinter dem Logo statt spaeter mitten im Uebergang), nach bilder_lang Bildern stoppen und die Lautstaerken zurueckgeben.
+	if toene_bilder >= 0:
+		toene_bilder += 1
+		if toene_bilder >= bilder_lang:
+			for i in toene.size():
+				toene[i].stop()
+				toene[i].volume_db = toene_lautstaerke[i]
+			toene_lautstaerke.clear()
+			toene_bilder = -1
 	# Jedes Bild steht die Kopie in der Mitte des Bildschirms, egal wo die Kamera ist.
 	var kamera: Camera2D = get_viewport().get_camera_2d()
 	if kamera != null:
