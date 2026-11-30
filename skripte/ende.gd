@@ -84,10 +84,10 @@ extends Node2D
 @export var planeten_abstand: float = 0.6
 
 @export_group("Zelle")
-# Lichtsprung: wie lange das Licht waechst, bis alles weiss ist, und wie gross der Lichtpunkt am Ende ist
-# (256 Pixel Bild mal 30, das deckt den Bildschirm von jedem Punkt aus).
-@export var sprung_dauer: float = 0.7
-@export var licht_groesse: float = 30.0
+# Lichtsprung: wie lange die Strahlen brauchen, bis alles weiss ist, in Sekunden.
+@export var sprung_dauer: float = 0.45
+# Wie lange das Bild danach ganz weiss bleibt, bevor der Film der Zelle einblendet (Philipp 30.11.: "dass da noch weiss ist").
+@export var weiss_halten: float = 0.25
 # Wie lange das Weiss braucht, um ueber dem Film der Zelle auszublenden.
 @export var zelle_blende: float = 0.35
 # Rueckweg: wie lange das Bild der Zelle noch steht, nachdem der Erzaehler fertig ist, wie lange der Schwenk nach unten
@@ -164,8 +164,6 @@ func starten() -> void:
 	# Philipps Ton: Die Untertasse zittert und fliegt weg (30.11.).
 	$TonUntertasse.play()
 	await zittern()
-	# Philipps zweiter Ton: Sie fliegt nach hinten weg (30.11.). Weich eingeblendet, damit es am Anfang nicht knallt.
-	$TonAbflug.play()
 	# Ohne await: Der Erzaehler faengt mit dem ersten Schlusssatz an, waehrend sie wegfliegt.
 	if erzaehler != null:
 		erzaehler.ende_satz(0)
@@ -235,23 +233,28 @@ func planeten_einfliegen() -> void:
 
 
 # Wo die Untertasse verschwunden ist, beginnt ein weisses Licht und waechst, bis das ganze Bild weiss ist, als floege
-# man ihr mit Lichtgeschwindigkeit hinterher (Philipp, 29.11.). Lichtpunkt ist ein runder Verlauf (innen weiss, aussen
-# durchsichtig, GradientTexture2D in ende.tscn). EASE_IN: erst langsam, dann immer schneller.
-# Gegen Ende deckt die weisse Flaeche (Weiss) alles ab, damit kein Rand mehr durchschaut.
+# man ihr mit Lichtgeschwindigkeit hinterher (Philipp, 29.11.).
 func lichtsprung() -> void:
 	$Zelle.visible = true
-	$Zelle/Lichtpunkt.position = $Untertasse.position
-	$Zelle/Lichtpunkt.scale = Vector2.ZERO
+	# Statt eines weich wachsenden Lichtpunkts schiessen zackige weisse Strahlen von der Untertasse aus ueber das Bild,
+	# wie ein Stern oder Speedlines (shader/strahlen.gdshader, Philipp 30.11.). Der Shader bekommt den Ort in Pixeln,
+	# und fortschritt laeuft in sprung_dauer von 0 bis 1: Bei 1 ist alles weiss. EASE_IN: erst langsam, dann schiesst es.
+	var strahlen: ShaderMaterial = $Zelle/Strahlen.material
+	strahlen.set_shader_parameter("mitte", $Untertasse.position)
+	strahlen.set_shader_parameter("fortschritt", 0.0)
+	$Zelle/Strahlen.visible = true
 	var licht: Tween = create_tween()
-	licht.tween_property($Zelle/Lichtpunkt, "scale", Vector2.ONE * licht_groesse, sprung_dauer).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-	licht.parallel().tween_property($Zelle/Weiss, "modulate:a", 1.0, sprung_dauer / 2.0).set_delay(sprung_dauer / 2.0)
+	licht.tween_method(func(wert: float) -> void: strahlen.set_shader_parameter("fortschritt", wert), 0.0, 1.0, sprung_dauer).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await licht.finished
+	# Ganz weiss: Das weisse Rechteck uebernimmt (es blendet in zelle_zeigen aus), die Strahlen werden nicht mehr gebraucht.
+	$Zelle/Weiss.modulate.a = 1.0
+	$Zelle/Strahlen.visible = false
+	await get_tree().create_timer(weiss_halten).timeout
 
 
 # Die Zelle (Space Prison, gerechnet in Blender, assets/zelle/): Aus dem Weiss blendet der Film ein, die Tuer schlaegt zu.
 # Das letzte Bild bleibt danach stehen: Die Animation laeuft nicht im Kreis (loop false in ende.tscn).
 func zelle_zeigen() -> void:
-	$Zelle/Lichtpunkt.visible = false
 	$Zelle/Schwenk/Film.visible = true
 	# frame_changed meldet jeden Bildwechsel; tuer_pruefen spielt bei tuer_bild den Ton der Tuer.
 	if not $Zelle/Schwenk/Film.frame_changed.is_connected(tuer_pruefen):

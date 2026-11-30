@@ -60,12 +60,20 @@
 [ext_resource type="Texture2D" path="res://assets/zelle/zelle-weiter.jpg" id="zelle_weiter"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/zellentuer.wav" id="zellentuer_ton"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/untertasse_weg.wav" id="untertasse_ton"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/untertasse_abflug.wav" id="abflug_ton"]
+[ext_resource type="Shader" path="res://shader/strahlen.gdshader" id="strahlen_shader"]
 
 [sub_resource type="Gradient" id="Gradient_konfetti"]
 interpolation_mode = 1
 offsets = PackedFloat32Array(0, 0.17, 0.34, 0.51, 0.68, 0.85)
 colors = PackedColorArray(0.95, 0.22, 0.22, 1, 0.98, 0.78, 0.12, 1, 0.2, 0.55, 0.95, 1, 0.25, 0.8, 0.4, 1, 0.95, 0.4, 0.85, 1, 0.98, 0.55, 0.15, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_strahlen"]
+shader = ExtResource("strahlen_shader")
+shader_parameter/mitte = Vector2(720, 300)
+shader_parameter/groesse = Vector2(1440, 1080)
+shader_parameter/fortschritt = 0.0
+shader_parameter/strahlen = 26.0
+shader_parameter/spitz = 4.0
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_zelle"]
 animations = [{
@@ -94,19 +102,19 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("zelle_07")
 }, {
-"duration": 1.0,
+"duration": 2.4,
 "texture": ExtResource("zelle_08")
 }, {
-"duration": 1.0,
+"duration": 2.0,
 "texture": ExtResource("zelle_09")
 }, {
-"duration": 1.0,
+"duration": 1.65,
 "texture": ExtResource("zelle_10")
 }, {
-"duration": 1.0,
+"duration": 1.35,
 "texture": ExtResource("zelle_11")
 }, {
-"duration": 1.0,
+"duration": 1.15,
 "texture": ExtResource("zelle_12")
 }, {
 "duration": 1.0,
@@ -213,10 +221,6 @@ animations = [{
 "speed": 24.0
 }]
 
-[sub_resource type="Gradient" id="Gradient_licht"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
-
 [sub_resource type="Gradient" id="Gradient_bleiche"]
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
 
@@ -225,14 +229,6 @@ gradient = SubResource("Gradient_bleiche")
 width = 4
 height = 256
 fill_to = Vector2(0, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_licht"]
-gradient = SubResource("Gradient_licht")
-width = 256
-height = 256
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
 
 [node name="Ende" type="Node2D" unique_id=1330316233]
 script = ExtResource("1_ende")
@@ -270,11 +266,6 @@ texture = ExtResource("u1")
 
 [node name="TonUntertasse" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("untertasse_ton")
-volume_db = -6.0
-bus = &"Effekte"
-
-[node name="TonAbflug" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("abflug_ton")
 volume_db = -6.0
 bus = &"Effekte"
 
@@ -340,9 +331,12 @@ offset_right = 1440.0
 offset_bottom = 4320.0
 mouse_filter = 2
 
-[node name="Lichtpunkt" type="Sprite2D" parent="Zelle" unique_id=906205191]
-scale = Vector2(1e-05, 1e-05)
-texture = SubResource("GradientTexture2D_licht")
+[node name="Strahlen" type="ColorRect" parent="Zelle"]
+visible = false
+material = SubResource("ShaderMaterial_strahlen")
+offset_right = 1440.0
+offset_bottom = 1080.0
+mouse_filter = 2
 
 [node name="Weiss" type="ColorRect" parent="Zelle" unique_id=740462502]
 modulate = Color(1, 1, 1, 0)

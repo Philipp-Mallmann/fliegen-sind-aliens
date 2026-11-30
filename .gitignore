@@ -303,3 +303,6 @@ assets/fliegen/spiel/bockkaefer-skizze-schlag-2.png.import
 
 # Philipps Original-Aufnahmen (DJI, Audacity): bleiben unveraendert auf dem Laptop, nicht im oeffentlichen Repo.
 assets/audio/sfx/raw/
+# Untertassen-Abflug-Ton: seit 30.11. nicht mehr benutzt (Philipp), bleibt nur lokal.
+assets/audio/sfx/untertasse_abflug.wav
+assets/audio/sfx/untertasse_abflug.wav.import

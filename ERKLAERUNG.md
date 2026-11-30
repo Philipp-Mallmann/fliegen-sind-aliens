@@ -10786,3 +10786,20 @@ Angeschaut: Bilder nach 0,3, 0,8, 1,4 und 6 s: erst bunt, dann blasser, am Platz
 **Leistung** (Philipp: "nicht performance-heavy"). Die 70 Sterne sind keine eigenen Knoten, ein einziges `_draw` malt sie als Quadrate. Weil sie sich drehen, laeuft es jetzt jedes Bild weiter. Darum gibt es einen kurzen Weg fuer gelandete Sterne: Ist `seit >= anlauf`, stehen Ort (`ziele`) und Farbe (`stern_farbe`) fest; gerechnet wird nur noch die Drehung, gemalt wird direkt, `continue` springt zum naechsten Stern. Gemessen auf dem Laptop: Rechnung fuer alle 70 Sterne vorher 0,28 ms pro Bild, gelandet jetzt 0,15 ms (ein Bild hat bei 60 Bildern pro Sekunde 16,7 ms).
 
 **Fragen.** 1. Warum haengt die Farbe an `u` und nicht an `anteil`?
+
+
+## Ende: Wegflug-Ton raus, Lichtsprung als Strahlen-Stern, Tuer startet langsamer (30.11.2026)
+
+Philipp: Der Ton beim Wegfliegen gefaellt ihm nicht (er sucht einen neuen), also raus. Der weisse Uebergang soll keine einfache Blende sein, sondern zackig, "wie so ein Stern oder ... Speedlines", etwas schneller, und danach etwas laenger weiss. Die Zellentuer soll am Anfang, wenn sie noch weit offen ist, langsamer zugehen und weich schneller werden; ab der Haelfte wie bisher.
+
+**Wegflug-Ton.** Knoten `TonAbflug`, seine `ext_resource` und `$TonAbflug.play()` in `starten()` sind raus. Die Datei `untertasse_abflug.wav` bleibt liegen (sie wird nicht mehr benutzt und kommt darum nicht in den Export).
+
+**Neue Datei `shader/strahlen.gdshader`.** Auf einem ColorRect ueber dem ganzen Bild (`Zelle/Strahlen`). Fuer jeden Bildpunkt: `p` ist der Abstand zum Lichtpunkt (`mitte`), `r` dieser Abstand gemessen an der Bilddiagonale, `a` der Winkel um den Lichtpunkt (`atan`). Drei Sinuswellen ueber dem Winkel ergeben unregelmaessige Zacken (`welle`), `pow(..., spitz)` macht sie spitz: nur wenige Richtungen reichen weit. `strahl` ist, wie weit es in diese Richtung weiss ist, `kern` eine runde weisse Mitte, die mit `fortschritt * fortschritt` waechst. `step(r, max(strahl, kern))` ist 1 (weiss) innerhalb, sonst 0 (durchsichtig). Bei `fortschritt` 1 ist das ganze Bild weiss.
+
+**`ende.gd`, `lichtsprung()`.** Gibt dem Shader die Position der Untertasse und zieht `fortschritt` mit `tween_method` in `sprung_dauer` (jetzt 0,45 statt 0,7 s, `EASE_IN`) von 0 auf 1. Danach uebernimmt das weisse Rechteck (`Weiss`, deckend), die Strahlen werden ausgeblendet, und es bleibt `weiss_halten` (neu, 0,25 s) ganz weiss, bevor `zelle_zeigen` den Film einblendet. Der alte runde Lichtpunkt (Knoten `Lichtpunkt`, sein Verlauf, `licht_groesse`) ist entfernt.
+
+**Tuer.** In `ende.tscn`, `SpriteFrames_zelle`, haben die Bilder 8 bis 12 (der Anfang der Schliessbewegung) laengere Dauern: 2,4 / 2,0 / 1,65 / 1,35 / 1,15 statt 1 (Dauer ist ein Vielfaches eines Bildes bei 24 pro Sekunde). Die Abstufung macht den Uebergang weich; ab Bild 13 (Haelfte) bleibt alles bei 1. Der Ton (`tuer_bild` 16) haengt an der Bildnummer und trifft darum weiter Bild 18.
+
+Angeschaut: Strahlen bei 25, 50, 70, 90 Prozent: duenne Zacken mit kleinem Kern, dann breiter, bei 70 fast, bei 90 ganz weiss. Tuer gerechnet: Bewegung ab 0,33 s, Haelfte (Bild 13) bei 0,69 s (vorher Bild 8 bis 13 in 0,21 s, jetzt 0,36 s), Knall bei 0,90 s (vorher 0,75), Tuer-Ton-Spitze 0,90 s. `ende.gd` laedt, Import ohne Fehler.
+
+**Fragen.** 1. Warum ist es bei `fortschritt` 1 sicher ueberall weiss? 2. Warum muss am Tuer-Ton nichts geaendert werden, obwohl die Tuer jetzt spaeter zuschlaegt?
