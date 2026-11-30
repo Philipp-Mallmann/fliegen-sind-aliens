@@ -10824,3 +10824,14 @@ Angeschaut: Bilder bei 20, 40, 60, 80 Prozent: kleine Mitte mit zwoelf geschlaen
 - Der weiche Rand (`smoothstep`) gilt fuer die ganze Kontur, auch die Strahlen; er ist am Anfang schmal und waechst mit.
 - `ende.tscn`: `welligkeit` 0,12, `wellen` 6, neu `strahl_laenge` 0,9, `weich` 0,04.
 Angeschaut: Bilder bei 20, 40, 60, 80 Prozent: kleine Sonne mit Spitzen, dann grosse Sonne mit geschwungenen Strahlen und runden Boegen dazwischen, dann fast, dann ganz weiss; kein Ball, weiche Raender.
+
+
+## Schwenk aus der Zelle: kein sichtbares Ende der Wand mehr (30.11.2026)
+
+Philipp: Beim Schwenk nach unten "sieht man genau, wo die Textur aufhoert"; das Weiss muss schon vorher staerker sein.
+
+**Ursache.** Ueber dem unteren Teil der Wand (`Weiter`) liegt die Bleiche (`Bleiche`, ein Verlauf von durchsichtig zu weiss, `Gradient_bleiche`). Er wurde gleichmaessig weisser und war erst genau an der Unterkante der Wand deckend. Kurz davor war das Muster noch blass zu sehen und hoerte an einer waagerechten Linie auf.
+
+**Aenderung.** `szenen/ende.tscn`, `Gradient_bleiche`: vier Stufen statt zwei, `offsets` (0, 0,4, 0,75, 1) mit der Deckkraft (0, 0,6, 1, 1). Der Verlauf ist also schon nach drei Vierteln ganz weiss; das letzte Viertel bis zur Kante ist rein weiss, und die Kante faellt nicht mehr auf.
+
+Angeschaut: Bilder an drei Stellen des Schwenks, vorher und nachher. Vorher: an der Unterkante blasses Muster mit harter Linie, darunter weiss. Nachher: das Muster verblasst weich, an der Unterkante ist schon alles weiss.

@@ -226,7 +226,8 @@ animations = [{
 }]
 
 [sub_resource type="Gradient" id="Gradient_bleiche"]
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
+offsets = PackedFloat32Array(0, 0.4, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.6, 1, 1, 1, 1, 1, 1, 1, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_bleiche"]
 gradient = SubResource("Gradient_bleiche")
