@@ -34,7 +34,9 @@ const NADEL: GDScript = preload("res://skripte/nadel.gd")
 # (die Musik-Schleife sind 5,8 MB). Gemessen 30.11. im Browser mit 4-facher CPU-Drossel: Der Uebergang zum Spiel
 # (genau dann startet die Schleife, musik.gd, laut) fror 2,2 Sekunden in einem Bild ein, nativ 20 ms. Stumm heisst
 # hier -80 dB (nichts hoerbar), nach bilder_lang Bildern wieder gestoppt: Die Daten liegen dann bereit.
-@export var toene: Array[AudioStreamPlayer] = []
+# Der Typ ist Node, weil es zwei Arten von Playern gibt: AudioStreamPlayer (Musik, Toene) und AudioStreamPlayer2D
+# (der Schwarm-Chor am Faecher). Beide haben play, stop und volume_db.
+@export var toene: Array[Node] = []
 
 # true heisst: Es wurde schon einmal vorgewaermt. Beim Neustart (reload_current_scene) ist alles noch da, das reicht.
 static var fertig: bool = false

@@ -53,11 +53,23 @@ func einrahmen(knoten: Node) -> void:
 		einrahmen(kind)
 
 
+# Was schon einmal geprueft wurde: Textur -> Ergebnis (bis an den Rand?). get_image() holt die Bildpunkte
+# vom Grafikspeicher zurueck, und das kostet: Beim Neustart (reload_current_scene) laufen alle Bretter der
+# Menues wieder durch diese Pruefung, obwohl die Antwort fuer jede Textur dieselbe bleibt (gemessen 30.11. im
+# Web-Langtest: Stalls bis 583 ms im Neustart, nativ 20-22 ms Aufbau). static bleibt beim Szenenwechsel stehen.
+static var rand_geprueft: Dictionary = {}
+
+
 # true heisst: Das Bild ist an seinem Rand deckend (links in der Mitte und oben in der Mitte gemessen).
+# Jede Textur wird nur einmal wirklich gemessen (rand_geprueft), danach steht das Ergebnis im Merker.
 func bis_an_den_rand(bild: Texture2D) -> bool:
 	if bild == null:
 		return false
+	if rand_geprueft.has(bild):
+		return rand_geprueft[bild]
 	var pixel: Image = bild.get_image()
 	var links: float = pixel.get_pixel(0, pixel.get_height() / 2).a
 	var oben: float = pixel.get_pixel(pixel.get_width() / 2, 0).a
-	return links > 0.5 and oben > 0.5
+	var ergebnis: bool = links > 0.5 and oben > 0.5
+	rand_geprueft[bild] = ergebnis
+	return ergebnis
