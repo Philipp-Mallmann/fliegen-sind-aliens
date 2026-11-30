@@ -43,8 +43,10 @@ func _ready() -> void:
 	if fertig:
 		queue_free()
 		return
-	# Fast durchsichtig: gezeichnet wird trotzdem (und damit jeder Shader uebersetzt), man sieht es aber nicht.
-	modulate.a = 0.01
+	# Fast durchsichtig: gezeichnet wird trotzdem (und damit jeder Shader uebersetzt), man sieht es hinter dem Logo nicht.
+	# Nicht 0,01: Was weniger als 1 Prozent deckt, laesst Godot beim Zeichnen ganz weg (0,01 liegt als Kommazahl knapp
+	# darunter). Gemessen 30.11. im Fenster: mit 0,01 ruckelte der erste Boss weiter (29 ms), mit 0,02 nicht (17 ms).
+	modulate.a = 0.02
 
 
 func _process(_delta: float) -> void:
@@ -96,20 +98,48 @@ func vorwaermen(echt: Node, loeschen: bool = true) -> void:
 
 # Schaltet in der Kopie alles sichtbar, was sonst erst spaeter angeht (halber Nagel, Warnumriss, Leuchtringe ...),
 # und loescht Toene, Animationen und Kameras: Die sollen beim Vorwaermen nichts tun.
+# Eine Animation (AnimationPlayer, AnimatedSprite2D) tauscht Bilder aus, zum Beispiel beim Fluegelschlag. Diese Bilder
+# wuerden sonst erst im Spiel zum ersten Mal gezeichnet. Darum kommt jedes davon als eigenes Sprite2D dazu.
+# Gemessen 30.11. im Fenster: Der erste Boss ruckelte trotz Vorwaermen (29 ms), ein zweiter gleich danach nicht.
 func alles_zeigen(knoten: Node) -> void:
 	for kind in knoten.get_children():
-		if kind is AudioStreamPlayer or kind is AudioStreamPlayer2D or kind is AnimationPlayer or kind is Camera2D:
+		if kind is AnimationPlayer:
+			animations_bilder(kind, knoten)
+			kind.free()
+		elif kind is AudioStreamPlayer or kind is AudioStreamPlayer2D or kind is Camera2D:
 			kind.free()
 		else:
 			alles_zeigen(kind)
 	if knoten is CanvasItem:
 		knoten.visible = true
+	if knoten is AnimatedSprite2D and knoten.sprite_frames != null:
+		for name in knoten.sprite_frames.get_animation_names():
+			for nummer in knoten.sprite_frames.get_frame_count(name):
+				bild_dazu(knoten, knoten.sprite_frames.get_frame_texture(name, nummer), null)
+
+
+# Haengt fuer jedes Bild, das in einer Animation des AnimationPlayer vorkommt, ein Sprite2D an ziel.
+func animations_bilder(spieler: AnimationPlayer, ziel: Node) -> void:
+	for name in spieler.get_animation_list():
+		var animation: Animation = spieler.get_animation(name)
+		for spur in animation.get_track_count():
+			for schluessel in animation.track_get_key_count(spur):
+				var wert: Variant = animation.track_get_key_value(spur, schluessel)
+				if wert is Texture2D:
+					bild_dazu(ziel, wert, null)
+
+
+# Ein Sprite2D mit diesem Bild (und Material) unter ziel.
+func bild_dazu(ziel: Node, bild: Texture2D, material_dazu: Material) -> void:
+	if bild == null:
+		return
+	var sprite: Sprite2D = Sprite2D.new()
+	sprite.texture = bild
+	sprite.material = material_dazu
+	ziel.add_child(sprite)
 
 
 # Zeichnet alle Bilder aus bilder auf einmal, jedes als eigenes Sprite2D mit bilder_material.
 func bilder_zeichnen() -> void:
 	for bild in bilder:
-		var sprite: Sprite2D = Sprite2D.new()
-		sprite.texture = bild
-		sprite.material = bilder_material
-		add_child(sprite)
+		bild_dazu(self, bild, bilder_material)
