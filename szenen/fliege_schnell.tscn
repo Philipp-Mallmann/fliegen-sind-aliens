@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://d2eogqcpybr77" path="res://assets/fliegen/spiel/umriss/gefahr-schnell-2.png" id="g_2"]
 [ext_resource type="Texture2D" path="res://assets/fliegen/spiel/fliege-skizze-schlag-1-hell.png" id="k_1"]
 [ext_resource type="Texture2D" path="res://assets/fliegen/spiel/fliege-skizze-schlag-2-hell.png" id="k_2"]
+[ext_resource type="AudioStream" uid="uid://80lmfaiag847" path="res://assets/audio/sfx/fliege_summen.wav" id="summen_neu"]
 
 [sub_resource type="Animation" id="Animation_flattern"]
 resource_name = "flattern"
@@ -87,6 +88,7 @@ _data = {
 z_index = 1
 scale = Vector2(1.25, 1.244)
 script = ExtResource("1_fliege")
+tonhoehe = 1.5659
 trefferflaeche = 140.0
 tempo_langsam = 380.0
 tempo_schnell = 684.0
@@ -150,8 +152,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Summen" type="AudioStreamPlayer2D" parent="." unique_id=1864886215]
+stream = ExtResource("summen_neu")
 volume_db = -20.0
-autoplay = true
 max_distance = 760.0
 bus = &"Effekte"
 

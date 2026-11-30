@@ -10835,3 +10835,24 @@ Philipp: Beim Schwenk nach unten "sieht man genau, wo die Textur aufhoert"; das 
 **Aenderung.** `szenen/ende.tscn`, `Gradient_bleiche`: vier Stufen statt zwei, `offsets` (0, 0,4, 0,75, 1) mit der Deckkraft (0, 0,6, 1, 1). Der Verlauf ist also schon nach drei Vierteln ganz weiss; das letzte Viertel bis zur Kante ist rein weiss, und die Kante faellt nicht mehr auf.
 
 Angeschaut: Bilder an drei Stellen des Schwenks, vorher und nachher. Vorher: an der Unterkante blasses Muster mit harter Linie, darunter weiss. Nachher: das Muster verblasst weich, an der Unterkante ist schon alles weiss.
+
+## Fliegen-Summen: Philipps Aufnahme, eine Tonhoehe je Art, Chor fuer den Schwarm (30.11.2026)
+
+Philipp: Das Summen soll ohne hoerbare Naht loopen, jede Art eine eigene Tonhoehe haben, zwei Fliegen auf einer Ebene harmonisch klingen und zur Musik passen. Am Anfang sind alle Fliegen da, das soll trotzdem gut klingen und nicht zu viel Leistung kosten ("fuer das Main-Ding einfach ein Chor ... von jeder Art 2 oder so").
+
+**Gemessen.** Aufnahme `raw/fliege-summen.wav`: Grundton sehr gleichmaessig 105,25 Hz (Gis2 und 24 Cent, schwankt um weniger als 1 Hz). Musik (`musik_schleife.ogg`): Tonart E-Dur, Menue A-Dur, Stimmung A = 440 Hz. Am staerksten sind die Toene H, E, D, A.
+
+**Die Toene.** Jede Art summt auf einem Ton aus E, A, H, D. Zwischen diesen Toenen liegen nur Quarten, Quinten und Oktaven, keine Terz. Darum passen alle zueinander und zur Musik in E wie zum Menue in A. `pitch_scale` = Zielton / 105,25 Hz:
+normal A2 (1,0451), schnell E3 (1,5659), scheu H2 (1,1731), heuschrecke E2 (0,783), koeder D3 (1,3951), teleport A3 (2,0903), boss D2 (0,6975). Auf einer Ebene: normal + schnell = Quinte, scheu + heuschrecke = Quinte, teleport + boss = Quinte und Oktave.
+
+**Datei.** `tools/summen_bauen.py` macht aus der Aufnahme `assets/audio/sfx/fliege_summen.wav`: Rauschen leiser (Kurzzeit-Spektrum, Rauschprofil aus der stillen ersten halben Sekunde, gemessen -49 auf -62 dB), Stueck 0,8 bis 4,25 s, Schleifenlaenge ein ganzes Vielfaches der Schwingung (2,945 s), die letzten 0,5 s in den Anfang ueberblendet, Lautheit wie alle Effekte (-18 dB). Import `edit/loop_mode=2` (vorwaerts loopen). Dazu `fliege_chor.wav`: von jeder Schwarm-Art zwei Stimmen in ihrem Ton, an verschiedenen Stellen begonnen, links und rechts verteilt, 8 s, ebenfalls nahtlos.
+
+**`fliege.gd`.** `tonhoehe_tief` / `tonhoehe_hoch` (Zufall) sind weg. Neu `@export var tonhoehe`, in jeder `fliege_*.tscn` auf den Ton der Art gesetzt. Neu `var im_schwarm`. In `_ready`: `$Summen.pitch_scale = tonhoehe`; wenn sie nicht zum Schwarm gehoert, `$Summen.play(randf() * $Summen.stream.get_length())`: Sie beginnt an einer zufaelligen Stelle der Schleife, so summen zwei Fliegen derselben Art nicht im Gleichtakt. `autoplay` ist darum in allen sieben Szenen aus.
+
+**`fliege_teleport.gd`.** Statt gleitend tiefer (`tonhoehe_leer`, `eigene_tonhoehe`) springt das Summen mit jedem Sprung einen Ton tiefer: `sprung_toene` = H2, D3, E3, A3 (Stelle = uebrige Spruenge). `mini(uebrig, sprung_toene.size() - 1)` verhindert einen Fehler, falls jemand `spruenge` hoeher stellt als es Toene gibt.
+
+**`erzeuger.gd`, `spiel.tscn`.** Neuer Knoten `Chor` (AudioStreamPlayer ohne Ort, `fliege_chor.wav`, -20 dB, Bus Effekte). Er ist kein Kind des Erzeugers, weil der seine Kinder als Fliegen zaehlt. `schwarm_setzen` setzt `im_schwarm = true`, die bis zu 36 Schwarmfliegen summen also nicht selbst; `_ready` startet den Chor. `schwarm_aufloesen` blendet ihn in `chor_ausblenden` (1,5 s) auf -60 dB aus und stoppt ihn. So laeuft am Anfang ein Abspieler statt bis zu 36.
+
+Geprueft (ohne Fenster): nach dem Intro 28 Schwarmfliegen, keine summt selbst, Chor spielt; nach dem Aufloesen Chor aus; nachfliegende Fliegen spielen mit 1,0451 / 1,5659 / 2,0903. Naht der Schleife: kein Sprung (626 gegen typisch 479 zwischen zwei Samples), Pegel davor und danach gleich. Gehoert im Spiel: nein (UNGEPRUEFT), Hoerprobe auf dem Schreibtisch.
+
+**Fragen.** 1. Warum klingen zwei Fliegen derselben Art nicht wie eine, obwohl sie denselben Ton haben? 2. Warum gibt es fuer den Schwarm einen eigenen Abspieler statt der Summer der Fliegen?

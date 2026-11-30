@@ -181,6 +181,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/name_alina.wav" id="name_alina"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/name_tim.wav" id="name_tim"]
 [ext_resource type="AudioStream" path="res://assets/audio/stimme/name_laura.wav" id="name_laura"]
+[ext_resource type="AudioStream" uid="uid://dui5d77uc28e1" path="res://assets/audio/sfx/fliege_chor.wav" id="fliege_chor"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blass"]
 shader = ExtResource("blass_shader")
@@ -478,8 +479,14 @@ centered = false
 region_enabled = true
 region_rect = Rect2(0, 0, 640, 640)
 
-[node name="Erzeuger" type="Node2D" parent="." unique_id=1628570235 node_paths=PackedStringArray("kanone", "zonen")]
+[node name="Chor" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("fliege_chor")
+volume_db = -20.0
+bus = &"Effekte"
+
+[node name="Erzeuger" type="Node2D" parent="." unique_id=1628570235 node_paths=PackedStringArray("kanone", "zonen", "chor")]
 script = ExtResource("6_erzeuger")
+chor = NodePath("../Chor")
 kanone = NodePath("../Kanone")
 zonen = NodePath("../Zonen")
 schwarm_szenen = Array[PackedScene]([ExtResource("3_fliege"), ExtResource("17_schnell"), ExtResource("18_scheu"), ExtResource("19_koeder"), ExtResource("20_teleport"), ExtResource("40_heuschrecke")])

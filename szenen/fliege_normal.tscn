@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://bqtlyctmvhs6y" path="res://assets/fliegen/spiel/umriss/gefahr-rand-normal-2.png" id="gr_2"]
 [ext_resource type="Texture2D" uid="uid://cxe0tt0vmvo7o" path="res://assets/fliegen/spiel/umriss/gefahr-normal-1.png" id="g_1"]
 [ext_resource type="Texture2D" uid="uid://bay5xacgm5hex" path="res://assets/fliegen/spiel/umriss/gefahr-normal-2.png" id="g_2"]
+[ext_resource type="AudioStream" uid="uid://80lmfaiag847" path="res://assets/audio/sfx/fliege_summen.wav" id="summen_neu"]
 
 [sub_resource type="Animation" id="Animation_flattern"]
 resource_name = "flattern"
@@ -74,6 +75,7 @@ _data = {
 z_index = 1
 scale = Vector2(0.76687163, 0.76687163)
 script = ExtResource("1_fliege")
+tonhoehe = 1.0451
 trefferflaeche = 108.0
 blut_farbe = Color(0.82, 0.3, 0.47, 1)
 blick_folgt = false
@@ -135,8 +137,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Summen" type="AudioStreamPlayer2D" parent="." unique_id=717408276]
+stream = ExtResource("summen_neu")
 volume_db = -20.0
-autoplay = true
 max_distance = 760.0
 bus = &"Effekte"
 

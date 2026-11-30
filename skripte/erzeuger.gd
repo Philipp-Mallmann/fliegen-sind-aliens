@@ -4,6 +4,11 @@ extends Node2D
 @export var kanone: Node2D
 # Der Knoten mit den Zonen. Er sagt, welche Fliegen in der aktuellen Hoehe hereinfliegen.
 @export var zonen: Node
+# Der Chor des Schwarms am Anfang (fliege_chor.wav): von jeder Art zwei Stimmen, fertig gemischt. Er ersetzt die
+# vielen einzelnen Summer des Schwarms (bis zu 36 Fliegen), das spart Rechenzeit, vor allem im Browser am Handy.
+@export var chor: AudioStreamPlayer
+# Wie lange der Chor ausblendet, wenn der Schwarm flieht, in Sekunden.
+@export var chor_ausblenden: float = 1.5
 # Die Fliegen-Szenen fuer den Schwarm am Boden: alle Arten ausser dem Boss.
 @export var schwarm_szenen: Array[PackedScene] = []
 # Wie weit links oder rechts von der Kanone eine Fliege des Schwarms hoechstens startet, in Pixeln.
@@ -58,6 +63,7 @@ func _ready() -> void:
 	schwarm_setzen(-schwarm_breite, schwarm_breite, schwarm_unten, schwarm_oben)
 	schwarm_setzen(-seite_aussen, -seite_innen, seite_unten, seite_oben)
 	schwarm_setzen(seite_innen, seite_aussen, seite_unten, seite_oben)
+	chor.play()
 
 
 # Setzt von jeder Art ein oder zwei Fliegen in einen Bereich. links und rechts: seitlicher Abstand zur Kanone,
@@ -70,6 +76,7 @@ func schwarm_setzen(links: float, rechts: float, unten: float, oben: float) -> v
 			fliege.position.x = kanone.position.x + randf_range(links, rechts)
 			fliege.position.y = kanone.position.y - randf_range(unten, oben)
 			fliege.mitte_x = fliege.position.x
+			fliege.im_schwarm = true
 			add_child(fliege)
 
 
@@ -100,6 +107,10 @@ func schwarm_aufloesen() -> void:
 	schwarm = false
 	for fliege in get_children():
 		fliege.flucht = kanone.position.direction_to(fliege.position)
+	# Der Chor wird leiser, waehrend der Schwarm davonfliegt, und hoert dann auf.
+	var blende: Tween = create_tween()
+	blende.tween_property(chor, "volume_db", -60.0, chor_ausblenden)
+	blende.tween_callback(chor.stop)
 
 
 func hereinfliegen(szene: PackedScene) -> void:

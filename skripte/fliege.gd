@@ -14,9 +14,12 @@ extends Node2D
 @export var flieht: bool = true
 # In welcher Farbe ihr Blut ist, wenn der Nagel sie trifft. Wie ihre Fluegel: Jede Zone hat ihre eigene Farbe.
 @export var blut_farbe: Color = Color(0.75, 0.05, 0.05)
-# Wie tief und wie hoch das Summen hoechstens klingt. 1 ist die Tonhoehe der Datei. Jede Fliege wuerfelt ihre eigene.
-@export var tonhoehe_tief: float = 0.8
-@export var tonhoehe_hoch: float = 1.4
+# Wie hoch das Summen klingt, als pitch_scale. 1 ist die Tonhoehe der Datei (fliege_summen.wav, 105,25 Hz).
+# Jede Art hat ihren eigenen Ton aus E, A, H und D, passend zur Musik (Tabelle in tools/summen_bauen.py, TOENE).
+@export var tonhoehe: float = 1.0
+# true heisst: Die Fliege gehoert zum Schwarm am Anfang und summt nicht selbst. Fuer den Schwarm spielt der Chor
+# (Knoten Chor am Erzeuger). Setzt der Erzeuger, bevor die Fliege ins Spiel kommt.
+var im_schwarm: bool = false
 # Wie schnell jede Fliege aus dem Bild flieht, in Pixeln pro Sekunde. Gilt fuer alle Arten gleich:
 # Wer auf der falschen Hoehe ist oder nicht zur Zone gehoert, ist schnell weg und laesst sich nicht mehr einholen.
 @export var flucht_tempo: float = 1800.0
@@ -83,7 +86,10 @@ func _ready() -> void:
 	grund_y = position.y
 	if mitte_x < position.x:
 		richtung = -1.0
-	$Summen.pitch_scale = randf_range(tonhoehe_tief, tonhoehe_hoch)
+	$Summen.pitch_scale = tonhoehe
+	# Jede Fliege faengt an einer anderen Stelle der Schleife an. So summen zwei Fliegen derselben Art nicht im Gleichtakt.
+	if not im_schwarm:
+		$Summen.play(randf() * $Summen.stream.get_length())
 	losfliegen()
 	# Gleich zu Anfang in die Richtung schauen, in die sie losfliegt.
 	blick_x = position.x

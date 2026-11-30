@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/aura-boss-1.png" id="au_1"]
 [ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/aura-boss-2.png" id="au_2"]
 [ext_resource type="Shader" path="res://shader/aura.gdshader" id="s_aura"]
+[ext_resource type="AudioStream" uid="uid://80lmfaiag847" path="res://assets/audio/sfx/fliege_summen.wav" id="summen_neu"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_aura"]
 shader = ExtResource("s_aura")
@@ -105,6 +106,7 @@ _data = {
 z_index = 1
 scale = Vector2(1.5550389, 1.5550389)
 script = ExtResource("1_fliege")
+tonhoehe = 0.6975
 trefferflaeche = 500.0
 blut_farbe = Color(0.82, 0.56, 0.29, 1)
 tempo_langsam = 110.0
@@ -177,8 +179,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Summen" type="AudioStreamPlayer2D" parent="." unique_id=803731454]
+stream = ExtResource("summen_neu")
 volume_db = -20.0
-autoplay = true
 max_distance = 760.0
 bus = &"Effekte"
 

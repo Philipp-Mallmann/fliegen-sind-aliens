@@ -25,8 +25,9 @@ extends "res://skripte/fliege.gd"
 # Wie weit sie mindestens und hoechstens springt, in Pixeln.
 @export var sprung_nah: float = 200.0
 @export var sprung_weit: float = 350.0
-# Wie tief das Summen ohne Spruenge klingt, als Anteil ihrer eigenen Tonhoehe. 0.6 heisst: deutlich tiefer.
-@export var tonhoehe_leer: float = 0.6
+# Das Summen je nach uebrigen Spruengen, als pitch_scale: Stelle 0 ohne Spruenge (waehrend der Erholung), Stelle 3 mit allen.
+# Jeder Sprung geht einen Ton tiefer: A3, E3, D3, H2. Alles Toene der Musik (tools/summen_bauen.py, TOENE).
+@export var sprung_toene: Array[float] = [1.1731, 1.3951, 1.5659, 2.0903]
 # Die Farben der drei Leuchtringe, von innen nach aussen. Aus ihrem eigenen Bild gemessen: Gruen vom Koerper,
 # Blau von den Beinen, Violett vom Hinterleib.
 @export var leucht_farben: Array[Color] = [Color(0.44, 0.69, 0.27), Color(0.44, 0.5, 0.78), Color(0.48, 0.28, 0.6)]
@@ -42,13 +43,10 @@ var erholt_in: float = 0.0
 var flackert_noch: float = 0.0
 # Wie viele Sekunden sie nach dem Sprung noch auftaucht. 0 oder weniger heisst: Sie ist ganz da.
 var taucht_noch: float = 0.0
-# Ihre eigene Tonhoehe, wie sie beim Start ausgewuerfelt wurde. Davon geht das tiefere Summen aus.
-var eigene_tonhoehe: float = 1.0
 
 
 func losfliegen() -> void:
 	uebrig = spruenge
-	eigene_tonhoehe = $Summen.pitch_scale
 	# Die Ringe sofort einfaerben. Sonst sind sie weiss, bis sie das erste Mal frei fliegt:
 	# Eine Fliege, die gerade ins Bild hereinflieht, ruft fliegen() noch nicht auf.
 	leuchten_zeigen(ladung_jetzt())
@@ -66,7 +64,8 @@ func fliegen(delta: float) -> void:
 		glitchen(taucht_noch / auftauch_zeit)
 	var ladung: float = ladung_jetzt()
 	leuchten_zeigen(ladung)
-	$Summen.pitch_scale = eigene_tonhoehe * lerpf(tonhoehe_leer, 1.0, ladung)
+	# In Stufen statt gleitend, damit sie immer genau auf einem Ton der Musik summt.
+	$Summen.pitch_scale = sprung_toene[mini(uebrig, sprung_toene.size() - 1)]
 	if uebrig == 0:
 		erholt_in -= delta
 		if erholt_in <= 0.0:

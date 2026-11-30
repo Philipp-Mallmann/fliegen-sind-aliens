@@ -36,3 +36,4 @@ Philipp (29.11.2026): "alle bisherigen Soundeffekte, die vor meinen jetzt drin w
 ## Wieder drin
 
 - **29.11.2026, Logo-Toene (`TonAn`, `TonAus`):** auf Philipps Wunsch zurueck, mit seiner Kritik umgesetzt: -10 dB statt 0 dB, `TonAn` erst, wenn das Logo ganz zu sehen ist (`intro.gd`, `zeigen`).
+- **30.11.2026, Summen (alle sieben `fliege_*.tscn`):** Philipps Aufnahme `fliege_summen.wav` statt `summen.ogg`, jede Art mit eigenem Ton, Schwarm am Anfang ueber den Chor (`fliege_chor.wav`, Knoten `Chor` in `spiel.tscn`). Siehe ERKLAERUNG.md, "Fliegen-Summen". Zum Vergleich mit dem alten: `stream` am Knoten Summen wieder auf `ExtResource("2_summen")`.

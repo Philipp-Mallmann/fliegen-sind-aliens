@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://skripte/fliege_koeder.gd" id="1_fliege"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/summen.ogg" id="2_summen"]
@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-koeder-2.png" id="g_2"]
 [ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-rand-koeder-1.png" id="gr_1"]
 [ext_resource type="Texture2D" path="res://assets/fliegen/spiel/umriss/gefahr-rand-koeder-2.png" id="gr_2"]
+[ext_resource type="AudioStream" uid="uid://80lmfaiag847" path="res://assets/audio/sfx/fliege_summen.wav" id="summen_neu"]
 
 [sub_resource type="Animation" id="Animation_flattern"]
 resource_name = "flattern"
@@ -87,6 +88,7 @@ _data = {
 [node name="Fliege" type="Node2D" groups=["fliegen"]]
 z_index = 1
 script = ExtResource("1_fliege")
+tonhoehe = 1.3951
 trefferflaeche = 185.0
 blut_farbe = Color(0.69, 0.3, 0.78, 1)
 tempo_langsam = 120.0
@@ -152,8 +154,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Summen" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("summen_neu")
 volume_db = -20.0
-autoplay = true
 max_distance = 760.0
 bus = &"Effekte"
 
