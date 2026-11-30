@@ -11012,3 +11012,13 @@ Ausserdem gemessen: Beginn des Endes jetzt 38 ms (vorher 63); das ist Rechenzeit
 
 **Nachtrag Vorwaermen: Es hat bisher nichts gezeichnet (30.11.2026).** Vierter Playtest: Der Ruckler in der Boss-Zone kam diesmal bei 78 Flugkraft, die neue Pappe erst bei 86. Die Pappe war es also nicht. Er kam genau in dem Bild, in dem der Boss hereinkommt. Gemessen im Fenster: Erzeugen und `_ready` des Boss kosten zusammen 1 ms, das Bild danach 29 ms; ein zweiter Boss gleich danach 17 ms. Es ist also das allererste Zeichnen. Eine Kopie des Boss mit voller Deckkraft vorher gezeichnet: kein Ruckler mehr. Mit 0,01 Deckkraft: weiter 29 ms, mit 0,02: 17 ms. **Ursache:** Was weniger als 1 Prozent deckt, laesst Godot beim Zeichnen weg, und 0,01 liegt als Kommazahl knapp darunter. `vorwaermen.gd` zeichnete also bisher gar nichts. Jetzt `modulate.a = 0.02`. Dazu zeichnet `alles_zeigen` auch alle Bilder, die eine Animation austauscht (AnimationPlayer, AnimatedSprite2D, z. B. der Fluegelschlag), als eigenes Sprite2D (`animations_bilder`, `bild_dazu`).
 Gemessen im Fenster mit dem ganzen Ablauf (Vorwaermen waehrend des Logos, dann Boss): erster Boss 17,2 und 17,0 ms (vorher 29). Bild waehrend des Logos angesehen: nur das Logo auf dunklem Grund, vom Vorwaermen ist nichts zu sehen. Die frueheren Messungen (zweiter und dritter Playtest) waren also ohne wirksames Vorwaermen; ihre Verbesserungen kamen vom Neustart-Fix und den ruhigen Faeden.
+
+## Reihenfolge im Dank-Brett (30.11.2026)
+
+Philipp: Ivan zuerst, dann Mattis, Steffen, Loki, Mischa, Alina, Lysann, Sophie, Amke, Tim, Laura. So im Spiel und auf der itch-Seite.
+
+**`szenen/spiel.tscn`, Knoten `Einstellungen/Wand/Dank/Liste`.** Kein Code geaendert, nur die Listen im Inspector umsortiert. `dank.gd` liest zu jeder Person an derselben Stelle aus mehreren Listen: `namen`, `namen_ansagen` (die Stimme), `links` und `rechts` (die Figuren), `schweben`, `drehen`, `adressen` (der Link). Darum muessen alle Listen in derselben Reihenfolge stehen; sonst bekaeme ein Name die Figur oder den Link von jemand anderem. `dazu` (das dritte Bild, nur bei Steffen) war vorher `[Planet]`, weil Steffen an Stelle 0 stand. Jetzt steht er an Stelle 2, also `[null, null, Planet]`: null heisst kein drittes Bild.
+
+Geprueft: Verify ohne Fenster laedt ohne Fehler. Im Einstellungs-Menue steht nach dem Oeffnen Ivan mit dem Boss links und rechts (Bild aus dem Spiel angesehen).
+
+Fragen zur Selbstkontrolle: Warum reicht es nicht, nur `namen` umzusortieren? Was bedeutet ein `null` in `dazu`? Wer steht an Stelle 0, und was zeigt das Brett darum beim Oeffnen?
