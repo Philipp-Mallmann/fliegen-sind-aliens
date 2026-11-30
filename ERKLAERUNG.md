@@ -11086,3 +11086,22 @@ Was die Zeilen bedeuten: `tick mem=` ist der JS-Speicherverbrauch, wenn der Brow
 
 **Fragen.** 1. Warum reicht es nicht, die Taste zu vergroessern, wenn man weiss, dass der Tipp daneben ging - was passiert bei einem Tipp NEBEN die Flaeche? 2. Warum zeigt das Protokoll nur bei FEHLER einen Kasten an und nicht bei jedem Start? 3. Was wuerde ein leeres Protokoll nach einem Neuladen bedeuten?
 
+
+
+## Speicherlast: Rescaling zurueckgebaut, Mess-Seite raus (30.11.2026)
+
+Philipp (Kontext): "geh einfach davon aus, dass es die Speicherlast ist" (Neuladen am Handy, zweite Meldung). Und nach dem Versuch seine Prueffrage: "schau das die bilder alle nicht verzogen sind oder falsch positioniert im vergleich zu vorher oder falsch skaliert".
+
+**Vorher gemessen (Bot, PC, 2 Runden + Neustart):** 824 MB Texturspeicher (`RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED`), ab der ersten Sekunde konstant - nichts wird im Spiel nachgeladen, auch alle 46 Zellen-Vollbilder, alle Planetenserien und alle Forscher-Posen liegen ab Start im Speicher. Strukturkosten des Packs: 637 MB; groesste Brocken: Zellen 285 MB, Planeten 104 MB, Forscher 83 MB, Fliegen 60 MB, Wolken 32 MB, Riffel 21 MB. Das ist die Arbeitshypothese fuer das harte Neuladen auf iOS-Safari (Tab wird wegen Speicherdruck weggeworfen).
+
+**Der Versuch und warum er zurueckgebaut wurde.** 65 Texturen waren deutlich groesser als ihre groesste Anzeige (bis Faktor 5,6: Fluegel-Textur 1179 px bei 211 px Anzeige). Sie wurden auf Anzeige mal 1,1 verkleinert - das senkte den Texturspeicher (Bot-Messung mit den rescalten Texturen: 774 MB statt 824), aber Godot zeichnet Sprite2D/AnimatedSprite2D als TEXTURGROESSE mal Node-Scale. Die Szenen-Scales blieben unveraendert, also haette jedes der 65 Bilder im Spiel um seinen Faktor zu klein gezeichnet werden muessen. Bewiesen mit einer Wegwerf-Probe: zwei Sprite2D mit identischem scale 0,2333 (wie das Fliegenbild in `fliege_normal.tscn`), links die Original-Textur 600x223, rechts dieselbe auf 120x44 verkleinert (der Rescaling-Stand). Am gespeicherten Bild mit PIL vermessen (nicht-weisse Pixel): links 134x49 px, rechts 26x9 px. Und weil Koerper, Fluegel und Gefahr-Umriss einer Figur je eigenen Faktor hatten (0,17 bis 0,92), haetten die Teile ausserdem nicht mehr zueinander gepasst - verzogen ineinander. Philipps Frage war damit berechtigt: die Bilder waeren falsch skaliert gewesen.
+
+**Rueckbau:** Alle 65 Original-PNGs aus `A:\Sicherung\fliegen-original-texturen-2026-11-30\` zurueckkopiert (65 von 65), `--headless --import`, Spielstand wieder exakt wie auf itch. Vergleichsbild (Beweisprobe und Spielbild vor/zurueck) eine Datei auf dem Desktop: `fliegen-vergleich.png`. Die Original-Kopien bleiben als Zweitkopie in der Sicherung liegen.
+
+**Was als Aenderung bleibt (1): Mess-Seite aus dem Web-Build entfernt** (`export_presets.cfg`, `head_include`): Der `kit-messung`-Skriptblock (Dreifach-Tipp oben links fuer die FPS-Messung - am Handy nicht benutzbar) ist raus. Der `kit-neulad-log`-Block bleibt woertlich drin, bis die Neulad-Ursache geklaert ist.
+
+**Was bleibt (2): Messwerkzeuge.** `tools/messung_bot.gd` misst zusaetzlich `textur_mb`. `tools/pck_liste.gd` listet den Pack-Inhalt auf (WERKZEUGE.md P13). Die Analyse-Skripte (Anzeigegroessen aus allen Szenen, Rescale-Rueckbau) lagen in `%TEMP%` und sind geloescht; die Kandidaten-Tabelle mit allen Anzeigegroessen liegt in `%TEMP%\opencode\anzeige_faktoren.csv`.
+
+**Wie die 38 MB Rescaling-Ersparnis richtig ginge (falls spaeter gewuenscht):** Jede verkleinerte Textur zusammen mit allen referenzierenden Node-Scales aendern (neuer Scale = alter mal Originalgroesse/Neugroesse), inklusive Animation-Tracks und Scales, die Code setzt - ein Umbau ueber rund 15 Szenen mit dem Risiko, eine Stelle zu uebersehen. Der andere Hebel ist VRAM-Kompression (ETC2/ASTC): gleiche Texturgroesse und Position, 4- bis 8-fach weniger Speicher. Die Kompression aendert die Bildwiedergabe leicht (blockweise) und ist damit Philips Optik-Entscheidung.
+
+**Fragen.** 1. Warum zeichnet Sprite2D eine verkleinerte Textur kleiner, obwohl die Node-Scale gleich bleibt? 2. Warum passen Koerper, Fluegel und Umriss nicht mehr zueinander, wenn jede dieser Texturen einen eigenen Verkleinerungsfaktor bekommt? 3. Warum ist ETC2/ASTC von Anzeigegroesse und Position her ungefaehrlich, Textur-Rescaling ohne Szenen-Aenderung aber nicht?
