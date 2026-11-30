@@ -59,6 +59,7 @@
 [ext_resource type="Texture2D" uid="uid://b3ppqurhawyv1" path="res://assets/zelle/zelle-45.jpg" id="zelle_45"]
 [ext_resource type="Texture2D" path="res://assets/zelle/zelle-weiter.jpg" id="zelle_weiter"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/zellentuer.wav" id="zellentuer_ton"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/untertasse_weg.wav" id="untertasse_ton"]
 
 [sub_resource type="Gradient" id="Gradient_konfetti"]
 interpolation_mode = 1
@@ -265,6 +266,11 @@ clip_children = 1
 z_index = 10
 position = Vector2(713, 591)
 texture = ExtResource("u1")
+
+[node name="TonUntertasse" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("untertasse_ton")
+volume_db = -6.0
+bus = &"Effekte"
 
 [node name="Glueckwunsch" type="CanvasLayer" parent="." unique_id=1559721420]
 layer = 4

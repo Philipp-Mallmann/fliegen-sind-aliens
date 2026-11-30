@@ -161,6 +161,8 @@ func starten() -> void:
 	wippt = false
 	$Untertasse.offset = Vector2.ZERO
 	bild_setzen(3)
+	# Philipps Ton: Die Untertasse zittert und fliegt weg (30.11.).
+	$TonUntertasse.play()
 	await zittern()
 	# Ohne await: Der Erzaehler faengt mit dem ersten Schlusssatz an, waehrend sie wegfliegt.
 	if erzaehler != null:
