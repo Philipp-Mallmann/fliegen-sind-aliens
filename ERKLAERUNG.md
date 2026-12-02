@@ -11224,3 +11224,26 @@ Philipp: "der eine haenger am anfang ist immernoch drinn versuch den irgendwie n
 **Ehrliches Ende:** Der erste Fang bleibt im Web ein Einzelbild von rund 116 ms (4x-Drossel; nativ 17-20 ms echte Arbeit). Die grossen Freezes sind alle weg (2183 -> 0, Ende 517 -> max 133, Neustart 583 -> ~117). Die Musik haelt den Rest-Ruckler jetzt mit dem 60-ms-Puffer aus.
 
 **Fragen.** 1. Warum hilft ein groesserer Ton-Puffer gegen Stocken, obwohl die Ursache das Bild ist? 2. Warum ist ein gestreamter Ton (OGG) nach stop kalt, ein Sample (QOA) aber nicht? 3. Warum darf der Vorwaermen die Kamera nur bewegen, waehrend get_tree().paused wahr ist?
+
+## Hänger beim ersten Fang: die Musik wurde bei jedem Start kopiert; Schuss-Taste trifft den ganzen Schriftzug (02.12.2026)
+
+Philipp: Der Hänger beim ersten Fang war nach acht Versuchen (OpenCode, 30.11.) immer noch da, und die Schuss-Taste am Handy reagierte oft nicht.
+
+**Nachgestellt statt vermutet.** Der Web-Build lief im Browser mit 4-facher CPU-Drossel (wie ein schwacher Laptop), ein Bot fuhr nach rechts und schoss alle 0,7 s. Der erste Fang kam jedes Mal bei 28,5 s und dauerte ein Bild lang 100 bis 117 ms. Ein CPU-Profil dieses Bildes zeigte: 206 von 229 Messpunkten lagen in Godots Browser-Tonstart (`_godot_audio_sample_start`, darin `_duplicateAudioBuffer` und `copyToChannel`). Ein Mitschnitt aller Tonpuffer zeigte, welcher Ton: die Musik-Schleife, 296 Sekunden Stereo, 113,7 MB.
+
+**Warum.** Im Browser spielt Godot Toene standardmaessig als "Sample": der ganze Ton liegt entpackt im Speicher, und bei jedem `play()` (auch beim Fortsetzen nach einer Pause) kopiert Godot ihn komplett. `musik.gd` startet die Schleife beim ersten Fang (`laut`, `$Schleife.play()`), also wurden genau dort 113,7 MB kopiert. Das Vorwaermen (Schleife stumm weiterlaufen lassen) konnte das nicht verhindern, weil `laut()` sie trotzdem neu startet.
+
+**`szenen/spiel.tscn`, Knoten `Musik/Menue`, `Musik/Schleife`, `Musik/Ende`, `Musik/EndeSprung`:** `playback_type = 1` heisst "Stream". Die Musik wird dann waehrend des Spielens stueckweise entpackt, nicht als Ganzes im Speicher gehalten und nicht kopiert. Die kurzen Soundeffekte bleiben Samples.
+
+**`skripte/vorwaermen.gd`:** Die Ausnahme fuer OGG-Dateien ist raus. Alle Toene in `toene` werden nach `bilder_lang` Bildern wieder gestoppt und bekommen ihre Lautstaerke zurueck. Dazu war in der Datei noch eine unfertige Aenderung vom 01.12. (die Funktion `ton_ressourcen_anstupsen` hatte `vorwaermen()` in der Mitte zerschnitten, das Skript lud nicht); sie ist entfernt, sie haette den Hänger auch nicht behoben.
+
+Gemessen (Browser, 4-fach gedrosselt, je ein Lauf, Bilder ab 10 s):
+- vorher: laengstes Bild 100 ms (erster Fang), ein Bild ueber 33 ms; Browser belegt 3099 MB
+- nachher: laengstes Bild 17 ms, kein Bild ueber 33 ms; Browser belegt 2428 MB
+- Musik: ein Mithoer-Knoten am Ausgang fand in beiden Fassungen keine Luecke ueber 5 ms, gleiche Lautstaerke (RMS 0,052 und 0,054). Auch 8-fach gedrosselt keine Luecke; dort hat die neue Fassung mehr Bilder zwischen 50 und 67 ms (das stueckweise Entpacken kostet Rechenzeit), die alte dafuer einen Hänger von 233 ms.
+
+**Schuss-Taste (`szenen/spiel.tscn`, `Bedienung/TasteSchuss`, Textur `GradientTexture2D_unsichtbar`).** Eine `TouchScreenButton` ohne `shape` nimmt als Trefferflaeche das Rechteck ihrer Textur, und zwar ab ihrer `position` nach rechts unten. Seit 30.11. lag dieses Rechteck bei 1183/838 bis 1540/1212: zur Haelfte ausserhalb des Bildes (1440 x 1080), und vom Schriftzug "Shoot" (1003/786 bis 1343/956) deckte es nur 33 Prozent ab. Jetzt: Textur 520 x 420, `position` 979/634. Bei Groesse 0,85 ist die Flaeche 979/634 bis 1421/991, ganz im Bild, deckt den Schriftzug zu 100 Prozent und reicht 150 Pixel darueber nach oben. Weil das Label `Wort` ein Kind der Taste ist, wanderte es mit; seine Offsets sind darum um genau 240 (= 204 / 0,85) verschoben, und der Schriftzug steht auf den Pixel genau wo vorher (gemessen).
+
+Geprueft: Verify PASS, Handy-Probe tippt jetzt auf die linke Haelfte des Schriftzugs (1060/870): MOBILE_OK in WebKit und Chromium.
+
+Fragen zur Selbstkontrolle: Warum half es nicht, die Musik vor dem ersten Fang stumm laufen zu lassen? Was ist der Unterschied zwischen "Sample" und "Stream"? Warum mussten die Offsets des Labels geaendert werden, als die Taste verschoben wurde?

@@ -366,8 +366,8 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_unsichtbar"]
 gradient = SubResource("Gradient_unsichtbar")
-width = 420
-height = 440
+width = 520
+height = 420
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glanz"]
 shader = ExtResource("glanz_shader")
@@ -937,17 +937,17 @@ position = Vector2(340, 720)
 script = ExtResource("26_joystick")
 
 [node name="TasteSchuss" type="TouchScreenButton" parent="Bedienung" unique_id=546598092]
-position = Vector2(1183, 838)
+position = Vector2(979, 634)
 scale = Vector2(0.85, 0.85)
 texture_normal = SubResource("GradientTexture2D_unsichtbar")
 action = "schiessen"
 visibility_mode = 1
 
 [node name="Wort" type="Label" parent="Bedienung/TasteSchuss" unique_id=1487322037]
-offset_left = -200.0
-offset_top = -90.0
-offset_right = 200.0
-offset_bottom = 110.0
+offset_left = 40.0
+offset_top = 150.0
+offset_right = 440.0
+offset_bottom = 350.0
 rotation = -0.139626
 pivot_offset = Vector2(200, 100)
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -1343,17 +1343,21 @@ process_mode = 3
 script = ExtResource("30_musik")
 
 [node name="EndeSprung" type="AudioStreamPlayer" parent="Musik"]
+playback_type = 1
 bus = &"Musik"
 
 [node name="Menue" type="AudioStreamPlayer" parent="Musik"]
+playback_type = 1
 stream = ExtResource("musik_menue")
 bus = &"Musik"
 
 [node name="Schleife" type="AudioStreamPlayer" parent="Musik" unique_id=1194137325]
+playback_type = 1
 stream = ExtResource("31_schleife")
 bus = &"Musik"
 
 [node name="Ende" type="AudioStreamPlayer" parent="Musik" unique_id=1083471217]
+playback_type = 1
 stream = ExtResource("32_ende")
 bus = &"Musik"
 

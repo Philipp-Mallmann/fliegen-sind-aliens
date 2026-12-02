@@ -117,23 +117,18 @@ func _process(_delta: float) -> void:
 		return
 	# Die stummen Toene laufen lassen (Im Web dekodiert der erste Start die Daten, das passiert dann hier unsichtbar
 	# hinter dem Logo statt spaeter mitten im Uebergang), nach bilder_lang Bildern stoppen und die Lautstaerken zurueckgeben.
-	# AUSNAHME OGG: Musik wird gestreamt, nicht als ganzes Stueck geladen - stop() gibt den Dekoder frei, und der
-	# erste richtige Start (musik.gd, laut: beim Uebergang nach dem ersten Fang) baut ihn wieder auf: das war der
-	# letzte Rest-Ruckler am Anfang (gemessen 30.11. im 4x-Web-Test: erster Fang 100-133 ms, Render-Statistik
-	# gleich wie ein ruhiges Bild, Logik 0,5 ms - der Block war der Dekoder-Aufbau). Darum laeuft die Musik
-	# stumm weiter (-80 dB); musik.gd setzt die Lautstaerke beim echten Start selbst (laut_db) und startet den
-	# Spieler neu (play) - der Dekoder bleibt die ganze Zeit warm.
+	# Bis 02.12. lief die Musik-Schleife hier stumm weiter, damit ihr Start beim ersten Fang nichts kostet. Das half
+	# nicht: Im Browser kopiert Godot bei JEDEM Start eines Tons (play) den ganzen Ton neu, bei der Schleife 296 Sekunden
+	# Stereo = 113,7 MB (gemessen 02.12., ERKLAERUNG.md). Seitdem spielen die Musikstuecke als Stream (spiel.tscn,
+	# playback_type), und alle Toene hier werden gleich behandelt: stoppen, Lautstaerke zurueck.
 	if toene_bilder >= 0:
 		toene_bilder += 1
 		if toene_bilder >= bilder_lang:
 			for i in toene.size():
 				var ton: Node = toene[i]
 				if ton is AudioStreamPlayer or ton is AudioStreamPlayer2D:
-					if ton.stream is AudioStreamOggVorbis:
-						ton.volume_db = -80.0
-					else:
-						ton.stop()
-						ton.volume_db = toene_lautstaerke[i]
+					ton.stop()
+					ton.volume_db = toene_lautstaerke[i]
 			toene_lautstaerke.clear()
 			toene_bilder = -1
 	# Jedes Bild steht die Kopie in der Mitte des Bildschirms, egal wo die Kamera ist.
